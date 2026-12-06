@@ -103,11 +103,12 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .msg small{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
 .msg.mine{align-self:flex-end;background:#1f4f78}
 #chatform{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--border)}#chatform input{flex:1}#chatform button{flex:none}
+.hsocial{margin-left:auto;display:flex;gap:6px}.hsocial a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--border);transition:transform .15s,border-color .2s,box-shadow .2s}.hsocial a:hover,.hsocial a:active{transform:translateY(-2px);border-color:#6d3bff;box-shadow:0 4px 14px rgba(109,59,255,.35)}
 </style>
 </head>
 <body>
 <main>
-<h1 class="brand"><a href="../hub/" id="brandlogo" aria-label="SRCUP 허브"></a><span class="bt">사설방</span></h1>
+<h1 class="brand"><a href="../hub/" id="brandlogo" aria-label="SRCUP 허브"></a><span class="bt">사설방</span><span class="hsocial" id="hsocial"></span></h1>
 <div id="err"></div>
 <div id="app">불러오는 중…</div>
 <div id="chat" hidden><button id="chatfab" aria-label="채팅">💬<b id="chatbadge" hidden>0</b></button><section id="chatsheet" hidden><header><b>채팅</b><button id="chatclose" class="ghost">닫기</button></header><div id="chatlog"></div><form id="chatform"><input id="chatin" maxlength="200" placeholder="메시지 입력" autocomplete="off"><button>보내기</button></form></section></div>
@@ -558,6 +559,7 @@ function wire(room, sl) {
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && roomId && me) { sb.rpc('touch_room', { p_room: roomId }); refreshRoom(); } });
 document.getElementById('brandlogo').innerHTML = srLogo(true);
+if (window.srIconLinks) document.getElementById('hsocial').innerHTML = srIconLinks();
 boot();
 </script>
 </body>
