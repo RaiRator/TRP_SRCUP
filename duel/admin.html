@@ -75,7 +75,7 @@ async function render() {
   h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 양/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
-    <button data-rev="${s.id}">검수 완료</button></div>`).join('') : '<p class="mute">없습니다.</p>');
+    <button data-rev="${s.id}">검수 완료 · 사진 삭제</button></div>`).join('') : '<p class="mute">없습니다.</p>');
 
   const cnt = {}; sn.data.forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
@@ -91,7 +91,17 @@ async function render() {
   const act = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; await render(); } catch (e) { fail(e); } };
   drawUsers(); document.getElementById('usq').oninput = drawUsers;
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const id = b.dataset.rep, k = document.getElementById('k-' + id).value; act('resolve_report', { p_report: id, p_uphold: !!k, p_kind: k || null, p_days: parseInt(document.getElementById('d-' + id).value, 10) || 7 }); });
-  document.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => act('review_submission', { p_id: b.dataset.rev }));
+  document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
+    try {
+      $err.textContent = '';
+      if (!confirm('검수를 완료하면 사진이 영구 삭제됩니다. 계속할까요?')) return;
+      const s = sub.data.find(x => x.id === b.dataset.rev);
+      const rm = await sb.storage.from('results').remove([s.photo_path]);
+      if (rm.error) throw rm.error;
+      if (!rm.data || !rm.data.length) throw new Error('사진을 삭제하지 못했습니다. 이 방에 처리되지 않은 신고가 있는지 확인해 주세요.');
+      await act('review_submission', { p_id: s.id });
+    } catch (e) { fail(e); }
+  });
 }
 boot();
 </script></body></html>
