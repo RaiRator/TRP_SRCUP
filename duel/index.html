@@ -125,9 +125,33 @@ function renderLogin(msg) {
   document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds', redirectTo: location.origin + location.pathname } });
 }
 
-async function renderLobby() {
+async function renderMy() {
   clearInterval(timer);
-  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
+  const { data, error } = await sb.from('hiroba_snapshots').select('*').eq('profile_id', me.id).order('created_at', { ascending: false }).limit(1);
+  const cur = data && data[0];
+  const st = error ? '불러오지 못했습니다' : !cur ? '아직 제출하지 않았습니다' : cur.approved_by ? '승인됨 · ' + esc(cur.nickname) + (cur.dan ? ' · ' + esc(cur.dan) : '') : '승인 대기 중 · ' + esc(cur.nickname);
+  $app.innerHTML = `<div class="row"><a class="pill" href="./">← 로비</a></div><h1><span>마이</span>페이지</h1>
+  <div class="card"><div>${esc(me.display_name)}</div><div class="mute">기준 성적: ${st}</div></div>
+  <h2>기준 성적 제출</h2><div class="card"><div class="mute">동더히로바 마이페이지 화면을 촬영해 올리면 운영진이 확인합니다. 확인 후 사진은 삭제됩니다.</div>
+  <div class="row" style="margin-top:8px"><input id="sn-n" placeholder="히로바 닉네임" maxlength="20"><input id="sn-d" placeholder="단위 (예: 10단)" maxlength="10"></div>
+  <input id="sn-t" placeholder="칭호 (선택)" maxlength="30" style="margin-top:8px"><input id="sn-f" type="file" accept="image/*" style="margin-top:8px">
+  <div class="row" style="margin-top:8px"><button id="sn-go">제출</button></div></div><div id="err"></div>`;
+  document.getElementById('sn-go').onclick = async () => {
+    const $e = document.getElementById('err'); $e.textContent = '';
+    try {
+      const n = document.getElementById('sn-n').value.trim(); if (!n) throw new Error('닉네임을 입력해 주세요.');
+      const f = document.getElementById('sn-f').files[0]; if (!f) throw new Error('사진을 선택해 주세요.');
+      const path = me.id + '/snap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await sb.storage.from('results').upload(path, f, { upsert: false, contentType: f.type || 'image/jpeg' }); if (up.error) throw up.error;
+      const r = await sb.rpc('submit_snapshot', { p_nick: n, p_dan: document.getElementById('sn-d').value.trim() || null, p_title: document.getElementById('sn-t').value.trim() || null, p_image: path }); if (r.error) throw r.error;
+      renderMy();
+    } catch (e) { $e.textContent = e.message || String(e); }
+  };
+}
+async function renderLobby() {
+  if (new URLSearchParams(location.search).get('mypage')) return renderMy();
+  clearInterval(timer);
+  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?mypage=1">마이페이지</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
   <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 대결</option><option value="pick">자선곡 대결</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>`;
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
