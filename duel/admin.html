@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SRCUP 운영</title>
+<style>
+:root{--bg:#faf9f6;--fg:#1d1d1b;--mute:#6b6a65;--line:#dcd9d0;--acc:#c8402a;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#eceae4;--mute:#9a978e;--line:#34332f;--acc:#ef7a63;--card:#1f1f1c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:20px;margin:8px 0 16px}h2{font-size:16px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+button.ghost{background:none;color:var(--fg);border:1px solid var(--line)}button:disabled{opacity:.45}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:none}
+.mute{color:var(--mute);font-size:13px}.big{font-size:28px;font-weight:700}.win{color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+#err{color:var(--acc);margin:8px 0;white-space:pre-wrap}
+footer{margin-top:40px;font-size:12px;color:var(--mute)}
+a{color:var(--acc)}
+</style>
+</head><body><main>
+<h1>SRCUP 운영</h1><div class="row"><a href="./">← 사설방</a></div><div id="err"></div><div id="app">불러오는 중…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+const $app = document.getElementById('app'), $err = document.getElementById('err');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fail = e => { $err.textContent = (e && e.message) || String(e); };
+const songs = new Map();
+const songName = n => { const s = songs.get(n); return s ? (s.title_ko || s.title) : '곡 #' + n; };
+
+async function boot() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $app.innerHTML = '<div class="card">먼저 <a href="./">사설방</a>에서 로그인해 주세요.</div>'; return; }
+    const { data: me, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+    if (error) throw error;
+    if (me.role !== 'admin') { $app.innerHTML = '<div class="card">운영진만 볼 수 있습니다.</div>'; return; }
+    const sg = await sb.from('songs').select('song_no,title,title_ko').range(0, 3000); sg.data.forEach(x => songs.set(x.song_no, x));
+    await render();
+  } catch (e) { fail(e); }
+}
+
+async function render() {
+  const [rp, sub, pf] = await Promise.all([
+    sb.from('reports').select('*, rooms(code)').eq('status', 'open').order('created_at'),
+    sb.from('submissions').select('*, rooms(code)').is('reviewed_at', null).not('photo_path', 'is', null).order('uploaded_at'),
+    sb.from('profiles').select('id,display_name,status')
+  ]);
+  [rp, sub, pf].forEach(x => { if (x.error) throw x.error; });
+  const nm = Object.fromEntries(pf.data.map(p => [p.id, p.display_name]));
+  const urls = {};
+  await Promise.all(sub.data.map(async s => { const r = await sb.storage.from('results').createSignedUrl(s.photo_path, 600); urls[s.id] = r.data?.signedUrl; }));
+  let h = `<h2>열린 신고 (${rp.data.length})</h2>` + (rp.data.length ? rp.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))}</div>
+    <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div>${esc(r.reason)}</div>
+    <div class="row" style="margin-top:8px"><select id="k-${r.id}"><option value="">기각</option><option value="warning">인정 · 경고</option><option value="void_record">인정 · 기록 무효</option><option value="suspend">인정 · 일시 정지</option><option value="ban">인정 · 영구 정지</option></select>
+    <input id="d-${r.id}" type="number" value="7" style="max-width:80px" title="정지 일수"><button data-rep="${r.id}">처리</button></div></div>`).join('') : '<p class="mute">없습니다.</p>');
+  h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
+    <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 양/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
+    ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
+    <button data-rev="${s.id}">검수 완료</button></div>`).join('') : '<p class="mute">없습니다.</p>');
+  $app.innerHTML = h;
+  const act = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; await render(); } catch (e) { fail(e); } };
+  document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const id = b.dataset.rep, k = document.getElementById('k-' + id).value; act('resolve_report', { p_report: id, p_uphold: !!k, p_kind: k || null, p_days: parseInt(document.getElementById('d-' + id).value, 10) || 7 }); });
+  document.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => act('review_submission', { p_id: b.dataset.rev }));
+}
+boot();
+</script></body></html>
