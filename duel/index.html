@@ -387,18 +387,25 @@ function wire(room, sl) {
     const ord = b.dataset.read, g = id => document.getElementById(id + '-' + ord), info = document.getElementById('info-' + ord);
     try {
       const ph = g('ph'), file = ph.files[0]; if (!file) throw new Error('사진을 먼저 선택해 주세요.');
-      b.disabled = true; info.textContent = '읽는 중…';
+      b.disabled = true; info.style.color = ''; info.textContent = '읽는 중… (몇 초 걸립니다)';
       if (!ph._up || ph._up.file !== file) {
         const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
         const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
         ph._up = { file, path };
       }
       const r = await sb.functions.invoke('read-result', { body: { path: ph._up.path } });
-      if (r.error || !r.data || r.data.error) throw new Error(r.data && r.data.error === 'daily limit' ? '오늘 자동 읽기 횟수를 모두 썼습니다. 직접 입력해 주세요.' : '읽지 못했습니다. 직접 입력해 주세요.');
+      let body = r.data;
+      if (r.error && r.error.context && typeof r.error.context.json === 'function') { try { body = await r.error.context.json(); } catch (e) {} }
+      if (r.error || !body || body.error) {
+        const why = body && body.error === 'daily limit' ? '오늘 자동 읽기 횟수를 모두 썼습니다. 직접 입력해 주세요.' : '읽지 못했습니다. 직접 입력해 주세요. (' + ((body && (body.detail || body.error)) || (r.error && r.error.message) || '응답 없음') + ')';
+        throw new Error(why);
+      }
+      r.data = body;
       const d = r.data, set = (id, v) => { g(id).value = v ?? ''; };
+      if (d.score == null) throw new Error('점수를 찾지 못했습니다. 사진이 흐리거나 화면이 작게 찍혔을 수 있습니다. 가까이서 다시 찍거나 직접 입력해 주세요.');
       set('sc', d.score); set('gd', d.good); set('ok', d.ok); set('ng', d.ng);
       info.textContent = '읽은 값입니다. 사진과 비교해서 틀린 곳을 고친 뒤 제출하세요.' + (d.song ? ' · 곡: ' + d.song : '') + (d.nick ? ' · 닉네임: ' + d.nick : '');
-    } catch (e) { info.textContent = ''; fail(e); } finally { b.disabled = false; }
+    } catch (e) { info.style.color = 'var(--red)'; info.textContent = e.message || String(e); } finally { b.disabled = false; }
   });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
