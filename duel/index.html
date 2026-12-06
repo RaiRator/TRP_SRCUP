@@ -148,12 +148,45 @@ async function renderMy() {
     } catch (e) { $e.textContent = e.message || String(e); }
   };
 }
+function matchResult(room, players, subs, myId) {
+  const acc = room.config.win === 'accuracy', ids = players.map(p => p.profile_id);
+  if (ids.length < 2) return '무효';
+  const tot = {}, miss = {}; ids.forEach(i => { tot[i] = 0; miss[i] = false; });
+  const n = room.config.song_count || 2;
+  ids.forEach(i => { for (let o = 1; o <= n; o++) { const x = subs.find(y => y.ord === o && y.profile_id === i); if (x) tot[i] += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss[i] = true; } });
+  const o = ids.find(i => i !== myId); if (miss[myId] && miss[o]) return '무효'; if (miss[myId]) return '패'; if (miss[o]) return '승';
+  const d = acc ? tot[o] - tot[myId] : tot[myId] - tot[o]; return d > 0 ? '승' : d < 0 ? '패' : '무';
+}
+async function loadHist() {
+  const box = document.getElementById('hist');
+  try {
+    const mine = await sb.from('room_players').select('room_id').eq('profile_id', me.id); if (mine.error) throw mine.error;
+    const ids = mine.data.map(x => x.room_id); if (!ids.length) { box.textContent = '아직 기록이 없습니다.'; return; }
+    const rm = await sb.from('rooms').select('id,code,name,mode,config,status,created_at').in('id', ids).in('status', ['done']).order('created_at', { ascending: false }).limit(15); if (rm.error) throw rm.error;
+    if (!rm.data.length) { box.textContent = '끝난 경기가 없습니다.'; return; }
+    const rid = rm.data.map(r => r.id);
+    const [pl, su] = await Promise.all([sb.from('room_players').select('room_id,profile_id,status,profiles(display_name)').in('room_id', rid), sb.from('submissions').select('room_id,ord,profile_id,score,ok,ng').in('room_id', rid)]);
+    if (pl.error) throw pl.error; if (su.error) throw su.error;
+    let w = 0, l = 0, d = 0;
+    const rows = rm.data.map(r => {
+      const ps = pl.data.filter(p => p.room_id === r.id && p.status !== 'kicked' && p.status !== 'left'), res = matchResult(r, ps, su.data.filter(x => x.room_id === r.id), me.id);
+      if (res === '승') w++; else if (res === '패') l++; else if (res === '무') d++;
+      const opp = ps.find(p => p.profile_id !== me.id)?.profiles?.display_name || '-';
+      const col = res === '승' ? 'var(--gold)' : res === '패' ? 'var(--red)' : 'var(--dim)';
+      return `<tr style="cursor:pointer" data-go="${r.id}"><td style="color:${col};font-weight:800">${res}</td><td>vs ${esc(opp)}</td><td class="mute">${esc(modeLabel(r.mode))}${r.config.win === 'accuracy' ? ' · 가+불가' : ''}</td><td class="mute">${esc(new Date(r.created_at).toLocaleDateString('ko-KR'))}</td></tr>`;
+    }).join('');
+    box.innerHTML = `<div class="card"><div class="mute" style="margin-bottom:6px">최근 ${rm.data.length}경기 · ${w}승 ${l}패 ${d}무</div><table>${rows}</table></div>`;
+    box.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
+  } catch (e) { box.textContent = '전적을 불러오지 못했습니다: ' + (e.message || e); }
+}
 async function renderLobby() {
   if (new URLSearchParams(location.search).get('mypage')) return renderMy();
   clearInterval(timer);
   $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?mypage=1">마이페이지</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
   <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 대결</option><option value="pick">자선곡 대결</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
-  <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>`;
+  <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
+  <h2>내 전적</h2><div id="hist" class="mute">불러오는 중…</div>`;
+  loadHist();
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
   document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.getElementById('mode').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
