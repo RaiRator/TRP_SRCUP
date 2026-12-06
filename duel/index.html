@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRCUP 사설방</title>
+<style>
+:root{--bg:#faf9f6;--fg:#1d1d1b;--mute:#6b6a65;--line:#dcd9d0;--acc:#c8402a;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#eceae4;--mute:#9a978e;--line:#34332f;--acc:#ef7a63;--card:#1f1f1c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:20px;margin:8px 0 16px}h2{font-size:16px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+button.ghost{background:none;color:var(--fg);border:1px solid var(--line)}button:disabled{opacity:.45}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:none}
+.mute{color:var(--mute);font-size:13px}.big{font-size:28px;font-weight:700}.win{color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+#err{color:var(--acc);margin:8px 0;white-space:pre-wrap}
+footer{margin-top:40px;font-size:12px;color:var(--mute)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>SRCUP 사설방</h1>
+<div id="err"></div>
+<div id="app">불러오는 중…</div>
+<footer>비공식 팬 서비스 안내: 본 사이트는 반다이남코 엔터테인먼트, 반다이남코 익스피리언스 및 「태고의 달인」 공식 서비스와 무관한 비공식 팬메이드 커뮤니티 웹서비스입니다. 「태고의 달인」 및 「ドンだーひろば」 관련 상표·저작권은 각 권리자에게 귀속되며, 본 서비스는 무료이며 유료 기능이나 이용 혜택이 없습니다. 만 14세 이상만 이용할 수 있습니다.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const C = window.DUEL_CONFIG;
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+const $app = document.getElementById('app'), $err = document.getElementById('err');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fail = e => { $err.textContent = (e && e.message) || String(e); };
+let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
+
+async function loadSongs() {
+  const { data, error } = await sb.from('songs').select('song_no,title,title_ko,oni,ura').range(0, 3000);
+  if (error) throw error;
+  data.forEach(s => songs.set(s.song_no, s));
+}
+const songName = n => { const s = songs.get(n); return s ? (s.title_ko || s.title) : '곡 #' + n; };
+
+async function boot() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    const u = session.user, meta = u.user_metadata || {};
+    let inGuild = sessionStorage.getItem('guildOk') === '1';
+    if (!inGuild) {
+      if (!session.provider_token) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
+      const r = await fetch('https://discord.com/api/users/@me/guilds', { headers: { Authorization: 'Bearer ' + session.provider_token } });
+      if (!r.ok) throw new Error('디스코드 서버 목록을 확인하지 못했습니다. 다시 로그인해 주세요.');
+      inGuild = (await r.json()).some(g => g.id === C.DISCORD_GUILD_ID);
+      if (!inGuild) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
+      sessionStorage.setItem('guildOk', '1');
+    }
+    const name = meta.custom_claims?.global_name || meta.full_name || meta.name || 'user';
+    const did = meta.provider_id || meta.sub || u.id;
+    const { data, error } = await sb.rpc('ensure_profile', { p_discord_id: String(did), p_name: name, p_in_guild: true });
+    if (error) throw error;
+    me = data;
+    if (me.status !== 'approved') { $app.innerHTML = '<div class="card">계정 상태: ' + esc(me.status) + '. 운영진에게 문의해 주세요.</div>'; return; }
+    await loadSongs();
+    roomId ? renderRoom() : renderLobby();
+  } catch (e) { fail(e); }
+}
+
+function renderLogin(msg) {
+  $app.innerHTML = '<div class="card"><p>SR컵 디스코드 멤버만 이용할 수 있습니다. 만 14세 이상만 이용할 수 있습니다.</p><button id="go">디스코드로 로그인</button><p class="mute">' + esc(msg || '') + '</p></div>';
+  document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds', redirectTo: location.origin + location.pathname } });
+}
+
+async function renderLobby() {
+  clearInterval(timer);
+  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><button class="ghost" id="out">로그아웃</button></div>
+  <h2>방 만들기</h2><div class="card"><div class="row"><select id="mode"><option value="random">서버 랜덤 곡</option><option value="pick" disabled>서로 1곡 선택 (준비 중)</option></select><button id="mk">만들기</button></div></div>
+  <h2>코드로 참가</h2><div class="card"><div class="row"><input id="code" placeholder="방 코드 5자리" maxlength="5"><button id="jn">참가</button></div></div>
+  <h2>내가 참가한 방</h2><div id="mine" class="mute">불러오는 중…</div>`;
+  document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
+  document.getElementById('mk').onclick = async () => { try { const { data, error } = await sb.rpc('create_room', { p_mode: document.getElementById('mode').value }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
+  document.getElementById('jn').onclick = async () => { try { const { data, error } = await sb.rpc('join_room', { p_code: document.getElementById('code').value.trim() }); if (error) throw error; go(data); } catch (e) { fail(e); } };
+  const { data: mine } = await sb.from('room_players').select('room_id, rooms(code,status,created_at)').eq('profile_id', me.id).neq('status', 'kicked');
+  const el = document.getElementById('mine');
+  const list = (mine || []).filter(x => x.rooms).sort((a, b) => b.rooms.created_at.localeCompare(a.rooms.created_at));
+  el.innerHTML = list.length ? list.map(x => `<div class="card"><a href="?room=${x.room_id}">방 ${esc(x.rooms.code)}</a> <span class="mute">${esc(x.rooms.status)}</span></div>`).join('') : '아직 없습니다.';
+}
+function go(id) { location.href = location.pathname + '?room=' + id; }
+
+async function renderRoom() {
+  await refreshRoom();
+  clearInterval(timer);
+  timer = setInterval(refreshRoom, 3000);
+}
+
+function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+async function refreshRoom() {
+  try {
+    const [rm, pl, so, su, ev] = await Promise.all([
+      sb.from('rooms').select('*').eq('id', roomId).single(),
+      sb.from('room_players').select('profile_id,seat,status,profiles(display_name)').eq('room_id', roomId).order('seat'),
+      sb.from('room_songs').select('*').eq('room_id', roomId).order('ord'),
+      sb.from('submissions').select('*').eq('room_id', roomId),
+      sb.from('events').select('*').eq('room_id', roomId).order('created_at')
+    ]);
+    [rm, pl, so, su, ev].forEach(x => { if (x.error) throw x.error; });
+    const room = rm.data, players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
+    const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2;
+    const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
+    const now = Date.now();
+    const cur = sl[sl.length - 1];
+    const curOpen = cur && new Date(cur.deadline_at).getTime() > now;
+    const mySub = cur && subs.find(s => s.ord === cur.ord && s.profile_id === me.id);
+
+    // verdict
+    let verdict = '';
+    const allDue = sl.length === nSongs && sl.every(s => new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+    if (room.status === 'void') verdict = '경기 무효';
+    else if (players.length === 2 && allDue) {
+      const tot = Object.fromEntries(players.map(p => [p.profile_id, 0]));
+      const miss = Object.fromEntries(players.map(p => [p.profile_id, false]));
+      sl.forEach(s => players.forEach(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (x) tot[p.profile_id] += x.score; else miss[p.profile_id] = true; }));
+      const [a, b] = players;
+      if (miss[a.profile_id] && miss[b.profile_id]) verdict = '양측 미제출 — 경기 무효';
+      else if (miss[a.profile_id]) verdict = pname(b.profile_id) + ' 승 (상대 미제출)';
+      else if (miss[b.profile_id]) verdict = pname(a.profile_id) + ' 승 (상대 미제출)';
+      else { const d = tot[a.profile_id] - tot[b.profile_id]; verdict = d === 0 ? '무승부' : `${pname(d > 0 ? a.profile_id : b.profile_id)} 승 (${Math.abs(d).toLocaleString()}점 차)`; }
+    }
+    const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
+    const canReport = lastSub && now < lastSub + 86400000;
+
+    let h = `<div class="row"><a href="${location.pathname}">← 로비</a><span class="mute">방 ${esc(room.code)} · ${esc(room.status)}</span></div>`;
+    h += '<div class="card"><b>참가자</b><table>' + players.map(p => `<tr><td>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' (방장)' : ''}</td><td>${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<button class="ghost" data-kick="${p.profile_id}">강퇴</button>` : ''}</td></tr>`).join('') + '</table>' +
+      (players.length < 2 ? `<p class="mute">상대를 기다리는 중입니다. 방 코드 <b>${esc(room.code)}</b> 를 공유하세요.</p>` : '') + '</div>';
+
+    if (cur) {
+      h += `<div class="card"><div class="mute">${cur.ord} / ${nSongs} 곡째</div><div class="big">${esc(songName(cur.song_no))}</div><div class="mute">${cur.difficulty === 'ura' ? '우라' : '오니'}</div><div class="big" id="left" data-dl="${esc(cur.deadline_at)}">${fmtLeft(new Date(cur.deadline_at) - now)}</div></div>`;
+      if (curOpen && !mySub && room.status === 'playing') {
+        h += `<div class="card"><b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
+        <input type="file" id="ph" accept="image/*" capture="environment">
+        <div class="row" style="margin-top:8px"><input id="sc" type="number" inputmode="numeric" placeholder="점수"><input id="gd" type="number" placeholder="양"><input id="ok" type="number" placeholder="가"><input id="ng" type="number" placeholder="불가"></div>
+        <button id="sub" style="margin-top:8px">제출</button></div>`;
+      } else if (mySub) h += '<div class="card mute">제출 완료</div>';
+    }
+    if (isHost && room.status !== 'done' && room.status !== 'void' && players.length === 2) {
+      const next = sl.length + 1, prevOver = !cur || !curOpen || players.every(p => subs.some(x => x.ord === cur.ord && x.profile_id === p.profile_id));
+      if (next <= nSongs && prevOver) h += `<button id="draw">${next}번째 곡 뽑기 (서버 랜덤)</button> `;
+      if (verdict) h += `<button class="ghost" id="fin">경기 종료</button> `;
+      if (sl.length && !verdict) h += `<button class="ghost" id="void">경기 무효·대기로 복귀</button>`;
+    }
+    if (verdict) h += `<div class="card"><div class="win">${esc(verdict)}</div></div>`;
+
+    if (sl.length) {
+      h += '<h2>경기 기록</h2>' + sl.map(s => `<div class="card"><b>${s.ord}. ${esc(songName(s.song_no))}</b><table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); return `<tr><td>${esc(p.profiles?.display_name)}</td><td>${x ? Number(x.score).toLocaleString() : '—'}</td><td class="mute">${x ? [x.good, x.ok, x.ng].map(v => v ?? '-').join(' / ') : ''}</td></tr>`; }).join('') + '</table></div>').join('');
+    }
+    if (canReport && players.length === 2) {
+      const other = players.find(p => p.profile_id !== me.id);
+      if (other && players.some(p => p.profile_id === me.id)) h += `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있습니다.</p><input id="rr" placeholder="사유"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">상대 신고</button></div>`;
+    }
+    h += '<h2>이벤트</h2><div class="card mute">' + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString('ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div>';
+    if ($app.dataset.sig !== h) { const keep = ['ph', 'sc', 'gd', 'ok', 'ng', 'rr'].map(i => { const el = document.getElementById(i); return [i, el && el.value]; }); $app.innerHTML = h; $app.dataset.sig = h; keep.forEach(([i, v]) => { const el = document.getElementById(i); if (el && v && el.type !== 'file') el.value = v; }); wire(room, cur); }
+    const L = document.getElementById('left'); if (L) L.textContent = fmtLeft(new Date(L.dataset.dl) - Date.now());
+  } catch (e) { fail(e); }
+}
+function evText(e, pname) {
+  const who = e.actor ? pname(e.actor) : '';
+  return ({ joined: who + ' 입장', kicked: who + ' 이(가) 강퇴함', song_revealed: '곡 공개 (' + songName(e.payload.song_no) + ')', submitted: who + ' 제출', reported: who + ' 신고', finished: '경기 종료', void: '경기 무효' })[e.type] || e.type;
+}
+function wire(room, cur) {
+  const q = s => document.querySelector(s), rpc = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
+  document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
+  const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: (cur ? cur.ord : 0) + 1 });
+  const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
+  const v = q('#void'); if (v) v.onclick = () => rpc('reset_room', { p_room: roomId });
+  const s = q('#sub'); if (s) s.onclick = async () => {
+    try {
+      const file = q('#ph').files[0], score = parseInt(q('#sc').value, 10);
+      if (!file) throw new Error('사진을 선택해 주세요.');
+      if (!Number.isFinite(score)) throw new Error('점수를 입력해 주세요.');
+      s.disabled = true;
+      const path = `${me.id}/${roomId}_${cur.ord}.jpg`;
+      const up = await sb.storage.from('results').upload(path, file, { upsert: true, contentType: file.type });
+      if (up.error) throw up.error;
+      const n = id => { const x = parseInt(q(id).value, 10); return Number.isFinite(x) ? x : null; };
+      await rpc('submit_result', { p_room: roomId, p_ord: cur.ord, p_photo: path, p_score: score, p_good: n('#gd'), p_ok: n('#ok'), p_ng: n('#ng') });
+    } catch (e) { fail(e); s.disabled = false; }
+  };
+  const r = q('#rep'); if (r) r.onclick = () => { const t = q('#rr').value.trim(); if (!t) return fail(new Error('사유를 입력해 주세요.')); rpc('file_report', { p_room: roomId, p_target: r.dataset.t, p_reason: t }); };
+}
+setInterval(() => { const L = document.getElementById('left'); if (L) L.textContent = fmtLeft(new Date(L.dataset.dl) - Date.now()); }, 1000);
+boot();
+</script>
+</body>
+</html>
