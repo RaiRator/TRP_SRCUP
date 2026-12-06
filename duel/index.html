@@ -114,7 +114,7 @@ async function boot() {
       if (error) throw error;
       me = data;
     }
-    if (me.status !== 'approved') { $app.innerHTML = '<div class="card">계정 상태: ' + esc(me.status) + '. 운영진에게 문의해 주세요.</div>'; return; }
+    if (me.status !== 'approved') { await renderBlocked(); return; }
     await loadSongs();
     roomId ? renderRoom() : renderLobby();
   } catch (e) { fail(e); }
@@ -142,7 +142,7 @@ async function renderMy() {
       const n = document.getElementById('sn-n').value.trim(); if (!n) throw new Error('닉네임을 입력해 주세요.');
       const f = document.getElementById('sn-f').files[0]; if (!f) throw new Error('사진을 선택해 주세요.');
       const path = me.id + '/snap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-      const up = await sb.storage.from('results').upload(path, f, { upsert: false, contentType: f.type || 'image/jpeg' }); if (up.error) throw up.error;
+      const up = await sb.storage.from('results').upload(path, await shrink(f), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
       const r = await sb.rpc('submit_snapshot', { p_nick: n, p_dan: document.getElementById('sn-d').value.trim() || null, p_title: document.getElementById('sn-t').value.trim() || null, p_image: path }); if (r.error) throw r.error;
       renderMy();
     } catch (e) { $e.textContent = e.message || String(e); }
@@ -178,6 +178,25 @@ async function loadHist() {
     box.innerHTML = `<div class="card"><div class="mute" style="margin-bottom:6px">최근 ${rm.data.length}경기 · ${w}승 ${l}패 ${d}무</div><table>${rows}</table></div>`;
     box.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
   } catch (e) { box.textContent = '전적을 불러오지 못했습니다: ' + (e.message || e); }
+}
+async function renderBlocked() {
+  let why = '';
+  try { const r = await sb.from('sanctions').select('kind,reason,created_at').eq('profile_id', me.id).in('kind', ['suspend', 'ban']).order('created_at', { ascending: false }).limit(1); if (r.data && r.data[0] && r.data[0].reason) why = r.data[0].reason; } catch (e) {}
+  const t = me.status === 'banned' ? '이용이 영구 정지되었습니다.' : me.status === 'suspended' ? '이용이 일시 정지되었습니다.' : '이용 승인 대기 중입니다.';
+  const until = me.status === 'suspended' && me.suspended_until ? '<div class="mute" style="margin-top:6px">정지 해제: ' + esc(new Date(me.suspended_until).toLocaleString('ko-KR')) + ' 이후 다시 로그인하면 이용할 수 있습니다.</div>' : '';
+  $app.innerHTML = '<div class="card"><div class="win" style="color:var(--red)">' + t + '</div>' + until + (why ? '<div style="margin-top:8px">사유: ' + esc(why) + '</div>' : '') + '<div class="mute" style="margin-top:8px">이의가 있으면 SR컵 공식 디스코드로 문의해 주세요.</div><div class="row" style="margin-top:10px"><button class="ghost" id="out2">로그아웃</button></div></div>';
+  document.getElementById('out2').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
+}
+async function shrink(file, maxSide = 1600, quality = 0.82) {
+  try {
+    if (!file || !file.type.startsWith('image/') || file.size < 600 * 1024) return file;
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', quality));
+    return blob && blob.size < file.size ? blob : file;
+  } catch (e) { return file; }
 }
 async function renderMatches() {
   clearInterval(timer);
@@ -397,7 +416,7 @@ function wire(room, sl) {
       if (room.config.win === 'accuracy' && (!Number.isFinite(parseInt(g('ok').value, 10)) || !Number.isFinite(parseInt(g('ng').value, 10)))) throw new Error('이 방은 가/불가 개수를 입력해야 합니다.');
       btn.disabled = true;
       const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
-      const up = await sb.storage.from('results').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
+      const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
       if (up.error) throw up.error;
       const n = id => { const x = parseInt(g(id).value, 10); return Number.isFinite(x) ? x : null; };
       g('ph').value = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
