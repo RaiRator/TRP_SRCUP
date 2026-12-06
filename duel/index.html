@@ -443,7 +443,7 @@ async function refreshRoom() {
     sb.rpc('touch_room', { p_room: roomId });
     if (rm.data.host_id !== me.id && ev.data.some(e => e.type === 'host_left')) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 나가서 방이 닫혔습니다.'); location.href = location.pathname; return; }
     if (rm.data.closed && rm.data.host_id !== me.id) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 방을 닫았습니다.'); location.href = location.pathname; return; }
-    const room = rm.data; curRoom = room; const players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
+    const room = rm.data; curRoom = room; const _sc = document.querySelector('.setcard'), prevSet = _sc ? _sc.open : null; const players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
     const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id), cap = capOf(room), isFree = room.mode === 'free';
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
@@ -516,7 +516,7 @@ async function refreshRoom() {
       const tl = room.config.time_limits_sec || [300, 240];
       const dv = (k, d) => (draft[k] !== undefined ? draft[k] : d), seg = (name, cur, opts) => `<div class="seg">${opts.map(o => `<label><input type="radio" name="${name}" value="${o[0]}" data-keep-radio ${cur === o[0] ? 'checked' : ''}><span>${o[1]}<small>${o[2] || ''}</small></span></label>`).join('')}</div>`;
       const cm = dv('s-mode', room.mode), totalMin = Math.round(tl.reduce((x, y) => x + y, 0) / 60);
-      h += `<details class="card setcard" ${canStart ? '' : 'open'}><summary style="cursor:pointer;font-weight:700">방 설정 <span class="mute" style="font-weight:400">대기 중에만 바꿀 수 있어요</span></summary>
+      h += `<details class="card setcard" ${(prevSet !== null ? prevSet : !canStart) ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">방 설정 <span class="mute" style="font-weight:400">대기 중에만 바꿀 수 있어요</span></summary>
       <div class="set">
       <div class="sgroup"><div class="sh">기본</div>
         <label class="field"><span>방 이름</span><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="예: 편하게 한 판" maxlength="30"></label>
@@ -601,7 +601,7 @@ async function refreshRoom() {
     const busy = [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
     if ($app.dataset.sig !== h && !busy) {
       const keep = [...document.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
-      $app.innerHTML = h; $app.dataset.sig = h;
+      const sy = window.scrollY; $app.innerHTML = h; $app.dataset.sig = h; window.scrollTo(0, sy);
       keep.forEach(([i, v]) => { const el = document.getElementById(i); if (el && v) el.value = v; });
       wire(room, sl);
     }
