@@ -80,15 +80,15 @@ function renderLogin(msg) {
 async function renderLobby() {
   clearInterval(timer);
   $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span>${me.role === 'admin' ? '<a href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
-  <h2>방 만들기</h2><div class="card"><div class="row"><select id="mode"><option value="random">서버 랜덤 곡</option><option value="pick">서로 1곡 선택</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
+  <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 (단판)</option><option value="pick">서로 1곡 선택 (2곡)</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>`;
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
-  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.getElementById('mode').value, p_password: document.getElementById('pw').value || null }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
+  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.getElementById('mode').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
-      const { data, error } = await sb.from('rooms').select('id,code,mode,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
+      const { data, error } = await sb.from('rooms').select('id,code,name,mode,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
         .in('status', ['waiting', 'picking', 'playing']).gte('created_at', since).order('created_at', { ascending: false });
       if (error) throw error;
       const el = document.getElementById('rooms'); if (!el) return;
@@ -98,7 +98,7 @@ async function renderLobby() {
         const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
         const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= 2;
         const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
-        return `<div class="card"><div class="row"><div><b>${esc(host)}</b> 님의 방 ${r.locked ? '🔒' : ''}<div class="mute">${r.mode === 'pick' ? '서로 1곡 선택' : '서버 랜덤'} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
+        return `<div class="card"><div class="row"><div><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '🔒' : ''}<div class="mute">${esc(host)} · ${modeLabel(r.mode)} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
       }).join('') : '열린 방이 없습니다. 방을 만들어 보세요.';
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
@@ -124,6 +124,7 @@ async function renderRoom() {
   timer = setInterval(refreshRoom, 3000);
 }
 
+function modeLabel(m) { return m === 'pick' ? '서로 1곡 선택' : '랜덤 선곡 (단판)'; }
 function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
 let resolving = false;
@@ -167,10 +168,19 @@ async function refreshRoom() {
     const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
     const canReport = lastSub && now < lastSub + 86400000;
 
-    let h = `<div class="row"><button class="ghost" id="leave">나가기</button><span class="mute">방 ${esc(room.code)} · ${esc(room.status)}${room.locked ? ' 🔒' : ''}</span></div>`;
+    let h = `<div class="row"><button class="ghost" id="leave">나가기</button><span class="mute">${esc(room.name || '방')} · ${esc(modeLabel(room.mode))} · ${esc(room.code)} · ${esc(room.status)}${room.locked ? ' 🔒' : ''}</span></div>`;
     h += '<div class="card"><b>참가자</b><table>' + players.map(p => `<tr><td>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' (방장)' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' — 선곡 완료' : ' — 선곡 중') : ''}</td><td>${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<button class="ghost" data-kick="${p.profile_id}">강퇴</button>` : ''}</td></tr>`).join('') + '</table>' +
       (players.length < 2 ? '<p class="mute">상대를 기다리는 중입니다. 로비의 열린 방 목록에 표시됩니다.</p>' : '') + '</div>';
 
+    if (room.status === 'waiting' && isHost) {
+      const tl = room.config.time_limits_sec || [300, 240];
+      h += `<div class="card"><b>방 설정</b> <span class="mute">대기 중에만 바꿀 수 있습니다.</span>
+      <div style="margin-top:8px"><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="방 이름" maxlength="30"></div>
+      <div class="row" style="margin-top:8px"><select id="s-mode"><option value="random" ${room.mode === 'random' ? 'selected' : ''}>랜덤 선곡 (단판)</option><option value="pick" ${room.mode === 'pick' ? 'selected' : ''}>서로 1곡 선택 (2곡)</option></select></div>
+      <div class="row" style="margin-top:8px"><input id="s-pw" data-keep type="text" placeholder="${room.locked ? '새 비밀번호 (비우면 유지)' : '비밀번호 (선택)'}" maxlength="20">${room.locked ? '<label class="mute" style="flex:none"><input type="checkbox" id="s-clr" style="width:auto"> 비밀번호 제거</label>' : ''}</div>
+      <div class="row" style="margin-top:8px"><label class="mute">1곡째 제한(분)<input id="s-t1" data-keep type="number" min="1" max="60" value="${Math.round(tl[0] / 60)}"></label><label class="mute">2곡째 제한(분, 선택 모드)<input id="s-t2" data-keep type="number" min="1" max="60" value="${Math.round((tl[1] || 240) / 60)}"></label><label class="mute">선곡 제한(초)<input id="s-pk" data-keep type="number" min="15" max="600" value="${room.config.pick_secs || 120}"></label></div>
+      <button id="saveset" style="margin-top:8px">설정 저장</button></div>`;
+    }
     if (room.status === 'waiting' && room.mode === 'pick' && isHost && players.length === 2) h += '<button id="startpick">선곡 시작</button>';
     if (room.status === 'picking') {
       h += `<div class="card"><b>곡 선택</b> <span class="mute">두 사람이 모두 고르면 동시에 공개됩니다. 시간 안에 못 고르면 패배합니다.</span><div class="big" id="left" data-dl="${esc(room.pick_deadline_at)}">${fmtLeft(new Date(room.pick_deadline_at) - now)}</div>`;
@@ -217,12 +227,13 @@ async function refreshRoom() {
 function tick() { document.querySelectorAll('[data-dl]').forEach(L => { L.textContent = fmtLeft(new Date(L.dataset.dl) - Date.now()); }); }
 function evText(e, pname) {
   const who = e.actor ? pname(e.actor) : '';
-  return ({ joined: who + ' 입장', kicked: who + ' 이(가) 강퇴함', song_revealed: '곡 공개 (' + songName(e.payload.song_no) + ')', submitted: who + ' 제출', reported: who + ' 신고', finished: '경기 종료', void: '경기 무효', picks_started: '선곡 시작', picked: who + ' 선곡 완료', forfeit: who + ' 곡 미선택 (패배)', report_resolved: '운영진 신고 처리' })[e.type] || e.type;
+  return ({ joined: who + ' 입장', kicked: who + ' 이(가) 강퇴함', song_revealed: '곡 공개 (' + songName(e.payload.song_no) + ')', submitted: who + ' 제출', reported: who + ' 신고', finished: '경기 종료', void: '경기 무효', picks_started: '선곡 시작', settings_changed: '방 설정 변경', picked: who + ' 선곡 완료', forfeit: who + ' 곡 미선택 (패배)', report_resolved: '운영진 신고 처리' })[e.type] || e.type;
 }
 function wire(room, sl) {
   const q = s => document.querySelector(s), rpc = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const lv = q('#leave'); if (lv) lv.onclick = async () => { try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
+  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.round(Number(q('#s-t1').value) * 60), p_t2: Math.round(Number(q('#s-t2').value) * 60), p_pick: Math.round(Number(q('#s-pk').value)) });
   const sp = q('#startpick'); if (sp) sp.onclick = () => rpc('start_picks', { p_room: roomId });
   const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: sl.length + 1 });
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
@@ -234,8 +245,8 @@ function wire(room, sl) {
       if (!file) throw new Error('사진을 선택해 주세요.');
       if (!Number.isFinite(score)) throw new Error('점수를 입력해 주세요.');
       btn.disabled = true;
-      const path = `${me.id}/${roomId}_${ord}.jpg`;
-      const up = await sb.storage.from('results').upload(path, file, { upsert: true, contentType: file.type });
+      const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
+      const up = await sb.storage.from('results').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
       if (up.error) throw up.error;
       const n = id => { const x = parseInt(g(id).value, 10); return Number.isFinite(x) ? x : null; };
       await rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: n('gd'), p_ok: n('ok'), p_ng: n('ng') });
