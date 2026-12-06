@@ -359,7 +359,8 @@ async function refreshRoom() {
     }
     if (canReport && players.length === 2 && amIn) {
       const other = players.find(p => p.profile_id !== me.id);
-      h += `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있습니다.</p><input id="rr" data-keep placeholder="사유"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">상대 신고</button></div>`;
+      let didRep = false; try { didRep = sessionStorage.getItem('rep_' + roomId) === '1'; } catch (e) {}
+      h += didRep ? `<h2>신고</h2><div class="card"><b>신고가 처리되었습니다.</b><p class="mute">운영진이 확인합니다. 같은 방에서는 한 번만 신고할 수 있습니다.</p></div>` : `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있으며, 같은 방에서는 한 번만 신고할 수 있습니다.</p><input id="rr" data-keep placeholder="사유" maxlength="500"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">상대 신고</button></div>`;
     }
     h += '<h2>이벤트</h2><div class="card mute">' + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString('ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div>';
     const busy = [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
@@ -403,7 +404,16 @@ function wire(room, sl) {
       await rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: n('gd'), p_ok: n('ok'), p_ng: n('ng') });
     } catch (e) { fail(e); btn.disabled = false; }
   });
-  const r = q('#rep'); if (r) r.onclick = () => { const t = q('#rr').value.trim(); if (!t) return fail(new Error('사유를 입력해 주세요.')); rpc('file_report', { p_room: roomId, p_target: r.dataset.t, p_reason: t }); };
+  const r = q('#rep'); if (r) r.onclick = async () => {
+    const t = q('#rr').value.trim(); if (!t) return fail(new Error('사유를 입력해 주세요.'));
+    r.disabled = true;
+    try {
+      const { error } = await sb.rpc('file_report', { p_room: roomId, p_target: r.dataset.t, p_reason: t });
+      if (error && !/already reported/.test(error.message)) throw error;
+      try { sessionStorage.setItem('rep_' + roomId, '1'); } catch (e) {}
+      $app.dataset.sig = ''; refreshRoom();
+    } catch (e) { r.disabled = false; fail(e); }
+  };
   const qi = q('#q');
   if (qi) {
     const draw = () => {
