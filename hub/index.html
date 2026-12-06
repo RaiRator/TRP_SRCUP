@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14161c">
 <title>SRCUP 허브</title>
 <script src="./shared.js"></script>
+<script src="./i18n.js"></script>
 <style>
 :root{--bg:#14161c;--panel:#1c1f28;--border:#2e3340;--text:#eceef2;--dim:#8b91a3;--vio:#6d3bff;--blue:#3aa0e3}
 *{box-sizing:border-box}
@@ -23,19 +24,30 @@ main{width:100%;max-width:560px}
 .ic{font-size:30px;flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--vio),var(--blue));display:grid;place-items:center}
 .tile b{display:block;font-size:17px}.tile span{color:var(--dim);font-size:13px;line-height:1.4}
 .go{margin-left:auto;color:var(--dim);font-size:20px}
+.langrow{display:flex;justify-content:flex-end;margin-bottom:6px}.langsw{display:inline-flex;border:1px solid var(--line,#2b3040);border-radius:999px;overflow:hidden}.lsb{font:inherit;font-size:12px;font-weight:800;padding:0 10px;height:36px;border:0;background:transparent;color:var(--dim);cursor:pointer}.lsb.on{background:var(--blue);color:#fff}
 footer{margin-top:28px;font-size:12px;color:var(--dim);line-height:1.6;text-align:center}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"></head><body><main>
+<div class="langrow" id="lang"></div>
 <div id="logo"></div>
 <p class="sub">태고의 달인 · SR컵 커뮤니티 허브</p>
 <div class="menu">
   <a class="tile" id="t-random"><div class="ic">🎲</div><div><b>랜덤 선곡</b><span>조건에 맞는 곡을 무작위로 뽑아요</span></div><div class="go">›</div></a>
-  <a class="tile" id="t-duel"><div class="ic">⚔️</div><div><b>사설방 대결</b><span>디스코드 멤버끼리 1대1 대결 · 자선곡/랜덤</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-duel"><div class="ic">⚔️</div><div><b>사설방 대결</b><span>디스코드 멤버끼리 대결 · 최대 16명</span></div><div class="go">›</div></a>
 </div>
 <div id="links"></div>
 </main>
 <script>
+SRI.add({
+  'SRCUP 허브': ['SRCUP Hub', 'SRCUP ハブ'],
+  '태고의 달인 · SR컵 커뮤니티 허브': ['Taiko no Tatsujin · SR Cup Community Hub', '太鼓の達人 · SRカップ コミュニティハブ'],
+  '랜덤 선곡': ['Random Song Picker', 'ランダム選曲'],
+  '조건에 맞는 곡을 무작위로 뽑아요': ['Draw a random song that fits your filters', '条件に合う曲をランダムに引きます'],
+  '사설방 대결': ['Private Room Battles', 'プライベートルーム対戦'],
+  '디스코드 멤버끼리 대결 · 최대 16명': ['Battle among Discord members · up to 16 players', 'Discordメンバー同士で対戦・最大16人'],
+});
+document.getElementById('lang').innerHTML = SRI.switcher(); SRI.bindSwitcher();
 document.getElementById('logo').innerHTML = srLogo();
 document.getElementById('links').innerHTML = srLinks();
 document.getElementById('t-random').href = SRCUP.sites.random;
