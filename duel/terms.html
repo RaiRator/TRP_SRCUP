@@ -16,6 +16,14 @@ h2{font-size:16px;margin:28px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 th{color:var(--dim);font-weight:600;white-space:nowrap}
 li{margin:4px 0}.dim{color:var(--dim);font-size:13px}a{color:var(--blue)}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{animation:rise .35s ease both}
+input,select,button,textarea{min-height:44px;font-size:16px}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+img{max-width:100%;height:auto}
+@media(max-width:480px){h1{font-size:19px}.row{flex-direction:column;align-items:stretch}.row>button,.row>a{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body><main>
