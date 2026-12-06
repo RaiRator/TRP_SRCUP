@@ -57,19 +57,17 @@ async function boot() {
 }
 
 async function render() {
-  const [rp, sub, pf, sn, sp, hr] = await Promise.all([
+  const [rp, sub, pf, sn, hr] = await Promise.all([
     sb.from('reports').select('*, rooms(code)').eq('status', 'open').order('created_at'),
     sb.from('submissions').select('*, rooms(code)').is('reviewed_at', null).not('photo_path', 'is', null).order('uploaded_at'),
     sb.from('profiles').select('*').order('created_at', { ascending: false }),
     sb.from('sanctions').select('profile_id,kind,reason,created_at').order('created_at', { ascending: false }),
-    sb.from('hiroba_snapshots').select('*').is('approved_by', null).order('created_at'),
     sb.from('reports').select('*, rooms(code)').neq('status', 'open').order('created_at', { ascending: false }).limit(30)
   ]);
-  [rp, sub, pf, sn, sp, hr].forEach(x => { if (x.error) throw x.error; });
+  [rp, sub, pf, sn, hr].forEach(x => { if (x.error) throw x.error; });
   const nm = Object.fromEntries(pf.data.map(p => [p.id, p.display_name]));
   const meId = (await sb.auth.getSession()).data.session.user.id;
   const urls = {};
-  await Promise.all(sp.data.map(async s => { if (s.image_path) { const r = await sb.storage.from('results').createSignedUrl(s.image_path, 600); urls['sp' + s.id] = r.data?.signedUrl; } }));
   await Promise.all(sub.data.map(async s => { const r = await sb.storage.from('results').createSignedUrl(s.photo_path, 600); urls[s.id] = r.data?.signedUrl; }));
   let h = `<h2>열린 신고 (${rp.data.length})</h2>` + (rp.data.length ? rp.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div>${esc(r.reason)}</div>
@@ -77,9 +75,6 @@ async function render() {
     <input id="d-${r.id}" type="number" value="7" style="max-width:80px;display:none" title="정지 일수(일)" placeholder="일수"><button data-rep="${r.id}">처리</button></div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div></div>`).join('') : '<p class="mute">없습니다.</p>');
-  h += `<h2>기준 성적 승인 대기 (${sp.data.length})</h2>` + (sp.data.length ? sp.data.map(s => `<div class="card"><div><b>${esc(nm[s.profile_id])}</b> · 히로바 ${esc(s.nickname)} · ${esc(s.dan || '-')} ${esc(s.title || '')}</div>
-    ${urls['sp' + s.id] ? `<a href="${esc(urls['sp' + s.id])}" target="_blank" rel="noopener"><img src="${esc(urls['sp' + s.id])}" alt="기준 성적" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진 없음</p>'}
-    <div class="row"><button data-sa="${s.id}" data-p="${esc(s.image_path || '')}">승인 · 사진 삭제</button><button class="ghost" data-sr="${s.id}" data-p="${esc(s.image_path || '')}">반려</button></div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 양/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
@@ -99,10 +94,6 @@ async function render() {
   const act = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; await render(); } catch (e) { fail(e); } };
   drawUsers(); document.getElementById('usq').oninput = drawUsers;
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const id = b.dataset.rep, k = document.getElementById('k-' + id).value; act('resolve_report', { p_report: id, p_uphold: !!k, p_kind: k || null, p_days: parseInt(document.getElementById('d-' + id).value, 10) || 7 }); });
-  document.querySelectorAll('[data-sa],[data-sr]').forEach(b => b.onclick = async () => {
-    const ok = !!b.dataset.sa; if (!confirm(ok ? '승인하고 사진을 삭제할까요?' : '반려할까요? 사진도 삭제됩니다.')) return;
-    try { if (b.dataset.p) { const r = await sb.storage.from('results').remove([b.dataset.p]); if (r.error || !(r.data || []).length) throw new Error('사진 삭제 실패'); }
-      await act('review_snapshot', { p_id: b.dataset.sa || b.dataset.sr, p_approve: ok }); } catch (e) { alert(e.message || e); } });
   document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
     try {
       $err.textContent = '';

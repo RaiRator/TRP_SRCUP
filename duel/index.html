@@ -125,29 +125,6 @@ function renderLogin(msg) {
   document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds', redirectTo: location.origin + location.pathname } });
 }
 
-async function renderMy() {
-  clearInterval(timer);
-  const { data, error } = await sb.from('hiroba_snapshots').select('*').eq('profile_id', me.id).order('created_at', { ascending: false }).limit(1);
-  const cur = data && data[0];
-  const st = error ? '불러오지 못했습니다' : !cur ? '아직 제출하지 않았습니다' : cur.approved_by ? '승인됨 · ' + esc(cur.nickname) + (cur.dan ? ' · ' + esc(cur.dan) : '') : '승인 대기 중 · ' + esc(cur.nickname);
-  $app.innerHTML = `<div class="row"><a class="pill" href="./">← 로비</a></div><h1><span>마이</span>페이지</h1>
-  <div class="card"><div>${esc(me.display_name)}</div><div class="mute">기준 성적: ${st}</div></div>
-  <h2>기준 성적 제출</h2><div class="card"><div class="mute">동더히로바 마이페이지 화면을 촬영해 올리면 운영진이 확인합니다. 확인 후 사진은 삭제됩니다.</div>
-  <div class="row" style="margin-top:8px"><input id="sn-n" placeholder="히로바 닉네임" maxlength="20"><input id="sn-d" placeholder="단위 (예: 10단)" maxlength="10"></div>
-  <input id="sn-t" placeholder="칭호 (선택)" maxlength="30" style="margin-top:8px"><input id="sn-f" type="file" accept="image/*" style="margin-top:8px">
-  <div class="row" style="margin-top:8px"><button id="sn-go">제출</button></div></div><div id="err"></div>`;
-  document.getElementById('sn-go').onclick = async () => {
-    const $e = document.getElementById('err'); $e.textContent = '';
-    try {
-      const n = document.getElementById('sn-n').value.trim(); if (!n) throw new Error('닉네임을 입력해 주세요.');
-      const f = document.getElementById('sn-f').files[0]; if (!f) throw new Error('사진을 선택해 주세요.');
-      const path = me.id + '/snap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-      const up = await sb.storage.from('results').upload(path, await shrink(f), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
-      const r = await sb.rpc('submit_snapshot', { p_nick: n, p_dan: document.getElementById('sn-d').value.trim() || null, p_title: document.getElementById('sn-t').value.trim() || null, p_image: path }); if (r.error) throw r.error;
-      renderMy();
-    } catch (e) { $e.textContent = e.message || String(e); }
-  };
-}
 function matchResult(room, players, subs, myId) {
   const acc = room.config.win === 'accuracy', ids = players.map(p => p.profile_id);
   if (ids.length < 2) return '무효';
@@ -220,9 +197,8 @@ async function renderMatches() {
 }
 async function renderLobby() {
   if (new URLSearchParams(location.search).get('matches')) return renderMatches();
-  if (new URLSearchParams(location.search).get('mypage')) return renderMy();
   clearInterval(timer);
-  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?matches=1">전체 전적</a><a class="pill" href="?mypage=1">마이페이지</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
+  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?matches=1">전체 전적</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
   <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 대결</option><option value="pick">자선곡 대결</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
   <h2>내 전적</h2><div id="hist" class="mute">불러오는 중…</div>`;
@@ -360,7 +336,7 @@ async function refreshRoom() {
         h += `<b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
         <input type="file" id="ph-${s.ord}" accept="image/*" capture="environment">
         <div class="row" style="margin-top:8px"><input id="sc-${s.ord}" data-keep type="number" inputmode="numeric" placeholder="점수"><input id="gd-${s.ord}" data-keep type="number" placeholder="양"><input id="ok-${s.ord}" data-keep type="number" placeholder="가"><input id="ng-${s.ord}" data-keep type="number" placeholder="불가"></div>
-        <button data-sub="${s.ord}" style="margin-top:8px">제출</button>`;
+        <div class="row" style="margin-top:8px"><button class="ghost" data-read="${s.ord}">사진에서 점수 읽기</button><button data-sub="${s.ord}">제출</button></div><div id="info-${s.ord}" class="mute" style="margin-top:6px"></div>`;
       } else if (mine) h += '<p class="mute">제출 완료</p>';
       h += '</div>';
     });
@@ -407,6 +383,23 @@ function wire(room, sl) {
   const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: sl.length + 1 });
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
   const v = q('#void'); if (v) v.onclick = () => rpc('reset_room', { p_room: roomId });
+  document.querySelectorAll('[data-read]').forEach(b => b.onclick = async () => {
+    const ord = b.dataset.read, g = id => document.getElementById(id + '-' + ord), info = document.getElementById('info-' + ord);
+    try {
+      const ph = g('ph'), file = ph.files[0]; if (!file) throw new Error('사진을 먼저 선택해 주세요.');
+      b.disabled = true; info.textContent = '읽는 중…';
+      if (!ph._up || ph._up.file !== file) {
+        const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
+        const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
+        ph._up = { file, path };
+      }
+      const r = await sb.functions.invoke('read-result', { body: { path: ph._up.path } });
+      if (r.error || !r.data || r.data.error) throw new Error(r.data && r.data.error === 'daily limit' ? '오늘 자동 읽기 횟수를 모두 썼습니다. 직접 입력해 주세요.' : '읽지 못했습니다. 직접 입력해 주세요.');
+      const d = r.data, set = (id, v) => { g(id).value = v ?? ''; };
+      set('sc', d.score); set('gd', d.good); set('ok', d.ok); set('ng', d.ng);
+      info.textContent = '읽은 값입니다. 사진과 비교해서 틀린 곳을 고친 뒤 제출하세요.' + (d.nick ? ' (닉네임: ' + d.nick + ')' : '');
+    } catch (e) { info.textContent = ''; fail(e); } finally { b.disabled = false; }
+  });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
     try {
@@ -415,9 +408,13 @@ function wire(room, sl) {
       if (!Number.isFinite(score)) throw new Error('점수를 입력해 주세요.');
       if (room.config.win === 'accuracy' && (!Number.isFinite(parseInt(g('ok').value, 10)) || !Number.isFinite(parseInt(g('ng').value, 10)))) throw new Error('이 방은 가/불가 개수를 입력해야 합니다.');
       btn.disabled = true;
-      const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
-      const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
-      if (up.error) throw up.error;
+      let path;
+      if (g('ph')._up && g('ph')._up.file === file) path = g('ph')._up.path;
+      else {
+        path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
+        const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+      }
       const n = id => { const x = parseInt(g(id).value, 10); return Number.isFinite(x) ? x : null; };
       g('ph').value = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       await rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: n('gd'), p_ok: n('ok'), p_ng: n('ng') });
