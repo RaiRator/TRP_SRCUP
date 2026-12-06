@@ -237,11 +237,13 @@ async function refreshRoom() {
     else if (room.forfeit_by) verdict = pname(players.find(p => p.profile_id !== room.forfeit_by)?.profile_id) + ' 승 (상대 곡 미선택)';
     else if (players.length === 2 && allDue) {
       const tot = Object.fromEntries(players.map(p => [p.profile_id, 0])), miss = Object.fromEntries(players.map(p => [p.profile_id, false]));
-      sl.forEach(s => players.forEach(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (x) tot[p.profile_id] += x.score; else miss[p.profile_id] = true; }));
+      const acc = room.config.win === 'accuracy';
+      sl.forEach(s => players.forEach(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (x) tot[p.profile_id] += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss[p.profile_id] = true; }));
       const [a, b] = players;
       if (miss[a.profile_id] && miss[b.profile_id]) verdict = '양측 미제출 — 경기 무효';
       else if (miss[a.profile_id]) verdict = pname(b.profile_id) + ' 승 (상대 미제출)';
       else if (miss[b.profile_id]) verdict = pname(a.profile_id) + ' 승 (상대 미제출)';
+      else if (acc) { const d = tot[b.profile_id] - tot[a.profile_id]; verdict = d === 0 ? '무승부' : `${pname(d > 0 ? a.profile_id : b.profile_id)} 승 (가 환산 ${tot[a.profile_id]} vs ${tot[b.profile_id]})`; }
       else { const d = tot[a.profile_id] - tot[b.profile_id]; verdict = d === 0 ? '무승부' : `${pname(d > 0 ? a.profile_id : b.profile_id)} 승 (${Math.abs(d).toLocaleString()}점 차)`; }
     }
     const urls = {};
@@ -258,6 +260,7 @@ async function refreshRoom() {
       const tl = room.config.time_limits_sec || [300, 240];
       h += `<div class="card"><b>방 설정</b> <span class="mute">대기 중에만 바꿀 수 있습니다.</span>
       <div style="margin-top:8px"><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="방 이름" maxlength="30"></div>
+      <div class="row" style="margin-top:8px"><select id="s-win"><option value="score" ${(room.config.win || 'score') === 'score' ? 'selected' : ''}>승리 조건: 점수 합계</option><option value="accuracy" ${room.config.win === 'accuracy' ? 'selected' : ''}>승리 조건: 가+불가(×2) 적은 쪽</option></select></div>
       <div class="row" style="margin-top:8px"><select id="s-diff"><option value="oni" ${(room.config.diff || 'oni') === 'oni' ? 'selected' : ''}>랜덤 난이도: 오니만</option><option value="any" ${room.config.diff === 'any' ? 'selected' : ''}>랜덤 난이도: 우라 포함</option></select></div>
       <div class="row" style="margin-top:8px"><select id="s-mode"><option value="random" ${room.mode === 'random' ? 'selected' : ''}>랜덤 선곡 대결</option><option value="pick" ${room.mode === 'pick' ? 'selected' : ''}>자선곡 대결</option></select></div>
       <div class="row" style="margin-top:8px"><input id="s-pw" data-keep type="text" placeholder="${room.locked ? '새 비밀번호 (비우면 유지)' : '비밀번호 (선택)'}" maxlength="20">${room.locked ? '<label class="mute" style="flex:none"><input type="checkbox" id="s-clr" style="width:auto"> 비밀번호 제거</label>' : ''}</div>
@@ -321,7 +324,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? prompt('비밀번호를 입력하세요') : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
   const lv = q('#leave'); if (lv) lv.onclick = async () => { try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
-  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.round(Number(q('#s-t1').value) * 60), p_t2: Math.round(Number(q('#s-t2').value) * 60), p_pick: Math.round(Number(q('#s-pk').value)), p_diff: q('#s-diff').value });
+  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.round(Number(q('#s-t1').value) * 60), p_t2: Math.round(Number(q('#s-t2').value) * 60), p_pick: Math.round(Number(q('#s-pk').value)), p_diff: q('#s-diff').value, p_win: q('#s-win').value });
   const sp = q('#startpick'); if (sp) sp.onclick = () => rpc('start_picks', { p_room: roomId });
   const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: sl.length + 1 });
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
@@ -332,6 +335,7 @@ function wire(room, sl) {
       const file = g('ph').files[0], score = parseInt(g('sc').value, 10);
       if (!file) throw new Error('사진을 선택해 주세요.');
       if (!Number.isFinite(score)) throw new Error('점수를 입력해 주세요.');
+      if (room.config.win === 'accuracy' && (!Number.isFinite(parseInt(g('ok').value, 10)) || !Number.isFinite(parseInt(g('ng').value, 10)))) throw new Error('이 방은 가/불가 개수를 입력해야 합니다.');
       btn.disabled = true;
       const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
       const up = await sb.storage.from('results').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
