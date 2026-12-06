@@ -2,30 +2,55 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14161c"><meta name="google" content="notranslate">
 <title>SRCUP 사설방</title>
 <style>
-:root{--bg:#faf9f6;--fg:#1d1d1b;--mute:#6b6a65;--line:#dcd9d0;--acc:#c8402a;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#eceae4;--mute:#9a978e;--line:#34332f;--acc:#ef7a63;--card:#1f1f1c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
-h1{font-size:20px;margin:8px 0 16px}h2{font-size:16px;margin:24px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
-button,input,select{font:inherit;color:inherit}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
-button.ghost{background:none;color:var(--fg);border:1px solid var(--line)}button:disabled{opacity:.45}
-input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:none}
-.mute{color:var(--mute);font-size:13px}.big{font-size:28px;font-weight:700}.win{color:var(--acc);font-weight:700}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
-#err{color:var(--acc);margin:8px 0;white-space:pre-wrap}
-footer{margin-top:40px;font-size:12px;color:var(--mute)}
-a{color:var(--acc)}
+:root{--bg:#14161c;--panel:#1c1f28;--panel-alt:#232733;--border:#2e3340;--red:#e3364a;--blue:#3aa0e3;--gold:#f0b429;--text:#eceef2;--dim:#8b91a3;--oni:#e0559c;--ura:#7b4fd1;--ok:#2ecc71}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text)}
+body{padding:24px 16px 96px;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:640px}
+h1{font-size:22px;margin:0 0 16px;padding-bottom:16px;border-bottom:2px solid var(--border);letter-spacing:.5px}
+h1 span{color:var(--red)}
+h2{font-size:14px;margin:22px 0 10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:10px 0;box-shadow:0 4px 24px rgba(0,0,0,.25)}
+button{font-family:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 14px;cursor:pointer;transition:transform .08s ease,opacity .15s ease}
+button:active{transform:scale(.96)}button:disabled{opacity:.35;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--dim);border-color:var(--border)}
+button.danger{background:var(--red);border-color:var(--red)}
+input,select{font-family:inherit;font-size:14px;color:var(--text);background:var(--panel-alt);border:1px solid var(--border);border-radius:8px;padding:9px 10px;width:100%}
+input::placeholder{color:var(--dim)}input:focus,select:focus{outline:none;border-color:var(--blue)}
+label{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button,.row>a{flex:none}
+.mute{color:var(--dim);font-size:13px}.big{font-size:28px;font-weight:800;margin:2px 0}.win{color:var(--gold);font-weight:800;font-size:18px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;background:var(--dim)}
+.chip.oni{background:var(--oni)}.chip.ura{background:var(--ura)}.chip.lock{background:var(--panel-alt);color:var(--gold);border:1px solid var(--border)}
+.chip.status{background:var(--panel-alt);color:var(--dim);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+tr:last-child td{border-bottom:0}
+#err{color:var(--red);margin:8px 0;white-space:pre-wrap;font-weight:600}
+a{color:var(--blue)}
+footer{margin-top:40px;font-size:12px;color:var(--dim);line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+.pill:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:480px){.big{font-size:24px}body{padding:16px 12px 96px}}
+
+.song-card{display:flex;align-items:stretch;background:var(--panel-alt);border:2px solid #000;border-radius:16px;overflow:hidden;min-height:96px;box-shadow:0 6px 18px rgba(0,0,0,.35);margin:10px 0}
+.song-diff-badge{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding-bottom:16px}
+.song-diff-badge .diff-level{font-size:32px;font-weight:900;color:#fff;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.4)}
+.song-diff-badge .diff-name{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.05em;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.song-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 20px;background:#f2eee4;position:relative;min-width:0;overflow:hidden}
+.song-title-jp{font-size:22px;font-weight:900;color:#1a1a1a;text-align:center;line-height:1.25;word-break:keep-all;max-width:100%}
+.song-title-kr{font-size:13px;font-weight:600;color:#6b6b6b;text-align:center;word-break:keep-all}
+.song-cat-dot{position:absolute;right:-22px;bottom:-22px;width:64px;height:64px;border-radius:50%}
+.song-meta{font-size:12px;color:#6b6b6b;font-weight:600}
+.diff-오니{background:var(--oni)}.diff-우라{background:var(--ura)}
+.cat-남코오리지널{background:#e3364a}.cat-게임뮤직{background:#7b4fd1}.cat-보컬로이드{background:#f4f4f4;border:1px solid #ccc}.cat-버라이어티{background:#3bb273}.cat-동요{background:#ef7fb0}.cat-애니메이션{background:#f0872f}.cat-클래식{background:#f0c419}.cat-팝{background:#4fc3f7}.cat-기타{background:#8b91a3}
 </style>
 </head>
 <body>
 <main>
-<h1>SRCUP 사설방</h1>
+<h1>SRCUP <span>사설방</span></h1>
 <div id="err"></div>
 <div id="app">불러오는 중…</div>
 <footer>비공식 팬 서비스 안내: 본 사이트는 반다이남코 엔터테인먼트, 반다이남코 익스피리언스 및 「태고의 달인」 공식 서비스와 무관한 비공식 팬메이드 커뮤니티 웹서비스입니다. 「태고의 달인」 및 「ドンだーひろば」 관련 상표·저작권은 각 권리자에게 귀속되며, 본 서비스는 무료이며 유료 기능이나 이용 혜택이 없습니다. 만 14세 이상만 이용할 수 있습니다.</footer>
@@ -41,9 +66,12 @@ const fail = e => { $err.textContent = (e && e.message) || String(e); };
 let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
 
 async function loadSongs() {
-  const { data, error } = await sb.from('songs').select('song_no,title,title_ko,oni,ura').range(0, 3000);
-  if (error) throw error;
-  data.forEach(s => songs.set(s.song_no, s));
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,oni,ura,category').order('song_no').range(from, from + 999);
+    if (error) throw error;
+    data.forEach(s => songs.set(s.song_no, s));
+    if (data.length < 1000) break;
+  }
 }
 const songName = n => { const s = songs.get(n); return s ? (s.title_ko || s.title) : '곡 #' + n; };
 
@@ -79,7 +107,7 @@ function renderLogin(msg) {
 
 async function renderLobby() {
   clearInterval(timer);
-  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span>${me.role === 'admin' ? '<a href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
+  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
   <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 대결</option><option value="pick">자선곡 대결</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>`;
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
@@ -98,7 +126,7 @@ async function renderLobby() {
         const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
         const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= 2;
         const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
-        return `<div class="card"><div class="row"><div><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '🔒' : ''}<div class="mute">${esc(host)} · ${modeLabel(r.mode)} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
+        return `<div class="card"><div class="row"><div><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="mute">${esc(host)} · ${modeLabel(r.mode)} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
       }).join('') : '열린 방이 없습니다. 방을 만들어 보세요.';
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
@@ -124,6 +152,12 @@ async function renderRoom() {
   timer = setInterval(refreshRoom, 3000);
 }
 
+const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
+function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
+function songCard(no, diff, meta) {
+  const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? s.title : '곡 #' + no, kr = s && s.title_ko ? s.title_ko : '';
+  return `<div class="song-card"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
+}
 function modeLabel(m) { return m === 'pick' ? '자선곡 대결' : '랜덤 선곡 대결'; }
 function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
@@ -183,14 +217,15 @@ async function refreshRoom() {
     }
     if (room.status === 'waiting' && room.mode === 'pick' && isHost && players.length === 2) h += '<button id="startpick">선곡 시작</button>';
     if (room.status === 'picking') {
-      h += `<div class="card"><b>곡 선택</b> <span class="mute">두 사람이 모두 고르면 동시에 공개됩니다. 시간 안에 못 고르면 패배합니다.</span><div class="big" id="left" data-dl="${esc(room.pick_deadline_at)}">${fmtLeft(new Date(room.pick_deadline_at) - now)}</div>`;
+      h += `<div class="card"><b>곡 선택</b> <span class="mute">두 사람이 모두 고르면 동시에 공개됩니다. 시간 안에 못 고르면 패배합니다.</span><div class="big" id="left" data-dl="${esc(room.pick_deadline_at)}">&nbsp;</div>`;
       if (amIn && !picked.includes(me.id)) h += '<input id="q" data-keep placeholder="곡 이름 검색 (일본어·한국어)"><div id="pk"></div>';
       else if (amIn) h += '<p class="mute">선곡 완료. 상대를 기다리는 중입니다. (다시 고르려면 아래에서 바꿀 수 있습니다)</p><input id="q" data-keep placeholder="곡 이름 검색"><div id="pk"></div>';
       h += '</div>';
     }
     sl.forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
-      h += `<div class="card"><div class="mute">${s.ord} / ${nSongs} 곡째</div><div class="big">${esc(songName(s.song_no))}</div><div class="mute">${s.difficulty === 'ura' ? '우라' : '오니'}${s.picked_by ? ' · ' + esc(pname(s.picked_by)) + ' 선곡' : ''}</div><div class="big" ${left > 0 ? `id="left-${s.ord}" data-dl="${esc(s.deadline_at)}"` : ''}>${fmtLeft(left)}</div>`;
+      h += `<div class="mute" style="margin-top:14px">${s.ord} / ${nSongs} 곡째</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
+      h += `<div class="card"><div class="big" ${left > 0 ? `id="left-${s.ord}" data-dl="${esc(s.deadline_at)}"` : ''}>&nbsp;</div>`;
       if (open.includes(s) && amIn && room.status === 'playing') {
         h += `<b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
         <input type="file" id="ph-${s.ord}" accept="image/*" capture="environment">
@@ -215,7 +250,8 @@ async function refreshRoom() {
       h += `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있습니다.</p><input id="rr" data-keep placeholder="사유"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">상대 신고</button></div>`;
     }
     h += '<h2>이벤트</h2><div class="card mute">' + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString('ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div>';
-    if ($app.dataset.sig !== h) {
+    const busy = [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+    if ($app.dataset.sig !== h && !busy) {
       const keep = [...document.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
       $app.innerHTML = h; $app.dataset.sig = h;
       keep.forEach(([i, v]) => { const el = document.getElementById(i); if (el && v) el.value = v; });
