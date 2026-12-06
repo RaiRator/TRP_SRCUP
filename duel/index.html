@@ -105,6 +105,8 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 #chatform{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--border)}#chatform input{flex:1}#chatform button{flex:none}
 .hsocial{margin-left:auto;display:flex;gap:6px}.hsocial a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--border);transition:transform .15s,border-color .2s,box-shadow .2s}.hsocial a:hover,.hsocial a:active{transform:translateY(-2px);border-color:#6d3bff;box-shadow:0 4px 14px rgba(109,59,255,.35)}
 .set{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}.fchip{font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--border);background:var(--panel-alt);color:var(--dim);cursor:pointer;min-height:34px}.fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fpool .fchip{flex:1;border-radius:10px;padding:11px 6px;min-height:44px;text-align:center}.fgr{margin-top:10px}.fcount{margin-top:10px;font-size:13px}
 .sgroup{padding:12px;border:1px solid var(--border);border-radius:12px;background:#191c24;display:flex;flex-direction:column;gap:10px}
 .sh{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.06em}.sl{font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px}
 .seg span small{display:block;font-size:11px;font-weight:500;color:var(--dim);margin-top:2px}.seg input:checked+span small{color:#9fc7e6}
@@ -373,7 +375,7 @@ function startChat() {
   };
   poll(); setInterval(poll, 2500);
 }
-let chatStarted = false, draft = {};
+let chatStarted = false, draft = {}, curRoom = null;
 async function renderRoom() {
   await refreshRoom();
   if (!chatStarted) { chatStarted = true; startChat(); }
@@ -386,6 +388,41 @@ function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim())
 function songCard(no, diff, meta) {
   const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? s.title : '곡 #' + no, kr = s && s.title_ko ? s.title_ko : '';
   return `<div class="song-card"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
+}
+
+const GR = { 8: ['하','중하','중','중상','상','최상','등급없음'], 9: ['하','중하','중','중상','상','최상','등급없음'], 10: ['하','중하','중','중상','상','최상','최상+','졸업','졸업+','개인차','등급없음'] };
+function normFilter(f, diff) { f = f || {}; const g = f.grades || {}; return { pool: ['oni', 'ura', 'any'].includes(f.pool) ? f.pool : (diff === 'any' ? 'any' : 'oni'), levels: (f.levels || []).map(Number), grades: { 8: g[8] || [], 9: g[9] || [], 10: g[10] || [] }, cats: f.cats || [] }; }
+function curFilter() { const c = (curRoom && curRoom.config) || {}; return draft.f ? normFilter(draft.f) : normFilter(c.filter, c.diff); }
+function filterUI(f) {
+  const chip = (kind, val, on, label) => `<button type="button" class="fchip${on ? ' on' : ''}" data-f="${kind}" data-v="${esc(String(val))}">${esc(String(label ?? val))}</button>`;
+  const all = !f.levels.length;
+  const gr = [8, 9, 10].filter(n => all || f.levels.includes(n)).map(n => `<div class="fgr"><div class="sl">${n}레벨 서열등급 <span class="mute">(비우면 전체)</span></div><div class="fchips">${GR[n].map(k => chip('g' + n, k, f.grades[n].includes(k))).join('')}</div></div>`).join('');
+  const dirty = f.levels.length || f.cats.length || f.grades[8].length || f.grades[9].length || f.grades[10].length || f.pool !== 'oni';
+  return `<div class="sl">곡 조건 <span class="mute">랜덤 선곡 사이트와 같은 기준 · 비워 두면 전체</span></div>
+  <div class="fchips fpool" style="margin-bottom:10px">${[['oni', '오니만'], ['ura', '우라만'], ['any', '오니+우라']].map(o => chip('pool', o[0], f.pool === o[0], o[1])).join('')}</div>
+  <div class="sl">레벨</div><div class="fchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => chip('lv', n, f.levels.includes(n), '★' + n)).join('')}</div>
+  <div class="fgrs">${gr}</div>
+  <div class="sl" style="margin-top:10px">카테고리</div><div class="fchips">${CATS.map(([k]) => chip('cat', k, f.cats.includes(k))).join('')}</div>
+  <div class="fcount mute" id="fcount">…</div>
+  ${dirty ? '<button type="button" class="ghost" id="freset" style="margin-top:6px">조건 초기화</button>' : ''}`;
+}
+let fcTimer = 0;
+function bindFilter() {
+  const box = document.querySelector('.fpanel'); if (!box) return;
+  const redraw = f => { draft.f = f; box.innerHTML = filterUI(f); bindFilter(); };
+  box.querySelectorAll('.fchip').forEach(b => b.onclick = () => {
+    const f = curFilter(), k = b.dataset.f, v = b.dataset.v, tog = arr => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
+    if (k === 'pool') f.pool = v;
+    else if (k === 'lv') { const n = Number(v), i = f.levels.indexOf(n); i >= 0 ? f.levels.splice(i, 1) : f.levels.push(n); }
+    else if (k === 'cat') tog(f.cats);
+    else tog(f.grades[Number(k.slice(1))]);
+    redraw(f);
+  });
+  const rs = box.querySelector('#freset'); if (rs) rs.onclick = () => redraw(normFilter({ pool: 'oni' }));
+  const f = curFilter(), el = box.querySelector('#fcount'); clearTimeout(fcTimer);
+  fcTimer = setTimeout(async () => {
+    try { const { data, error } = await sb.rpc('count_filter', { p_cfg: f }); if (error) throw error; if (el.isConnected) { el.textContent = data > 0 ? `조건에 맞는 곡 ${data}곡` : '조건에 맞는 곡이 없어요. 조건을 넓혀 주세요.'; el.style.color = data > 0 ? '' : 'var(--bad, #e57373)'; } } catch (e) { if (el.isConnected) el.textContent = ''; }
+  }, 250);
 }
 function modeLabel(m) { return m === 'pick' ? '자선곡 듀얼' : m === 'free' ? '일반 모드' : '랜덤 선곡'; }
 function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -406,7 +443,7 @@ async function refreshRoom() {
     sb.rpc('touch_room', { p_room: roomId });
     if (rm.data.host_id !== me.id && ev.data.some(e => e.type === 'host_left')) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 나가서 방이 닫혔습니다.'); location.href = location.pathname; return; }
     if (rm.data.closed && rm.data.host_id !== me.id) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 방을 닫았습니다.'); location.href = location.pathname; return; }
-    const room = rm.data, players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
+    const room = rm.data; curRoom = room; const players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
     const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id), cap = capOf(room), isFree = room.mode === 'free';
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
@@ -488,7 +525,7 @@ async function refreshRoom() {
       </div>
       <div class="sgroup"><div class="sh">대결 방식</div>
         ${seg('s-mode', cm, [['random', '랜덤 선곡', '서버가 곡 추첨'], ['free', '일반 모드', '방장이 곡을 1곡씩'], ['pick', '자선곡 듀얼', '2인 · 각자 1곡']])}
-        <div class="pickonly-not" style="margin-top:10px"><div class="sl">랜덤 난이도</div>${seg('s-diff', dv('s-diff', room.config.diff || 'oni'), [['oni', '오니만', ''], ['any', '우라 포함', '']])}</div>
+        <div class="pickonly-not fpanel" style="margin-top:10px">${filterUI(curFilter())}</div>
       </div>
       <div class="sgroup"><div class="sh">승리 조건</div>
         ${seg('s-win', dv('s-win', room.config.win || 'score'), [['score', '점수 합계', '높은 쪽 승'], ['accuracy', '가+불가×2', '적은 쪽 승']])}
@@ -583,7 +620,8 @@ function wire(room, sl) {
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? prompt('비밀번호를 입력하세요') : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
   const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?')) return; try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
   document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
-  const ss = q('#saveset'); if (ss) ss.onclick = () => { const rv = n => (q(`input[name="${n}"]:checked`) || {}).value; const mode = rv('s-mode'); draft = {}; rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: mode, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (mode === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_diff: rv('s-diff'), p_win: rv('s-win') }); };
+  bindFilter();
+  const ss = q('#saveset'); if (ss) ss.onclick = async () => { const rv = n => (q(`input[name="${n}"]:checked`) || {}).value; const mode = rv('s-mode'), f = curFilter(); draft = {}; try { $err.textContent = ''; const r0 = await sb.rpc('set_filter', { p_room: roomId, p_filter: f }); if (r0.error) throw r0.error; } catch (e) { return fail(e); } rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: mode, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (mode === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_win: rv('s-win') }); };
   const sp = q('#startpick'); if (sp) sp.onclick = () => rpc('start_picks', { p_room: roomId });
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = async () => { try { const { data, error } = await sb.rpc('rematch_room', { p_room: roomId }); if (error) throw error; go(data); } catch (e) { fail(e); } };
