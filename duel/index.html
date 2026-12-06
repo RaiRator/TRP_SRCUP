@@ -104,6 +104,32 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .msg.mine{align-self:flex-end;background:#1f4f78}
 #chatform{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--border)}#chatform input{flex:1}#chatform button{flex:none}
 .hsocial{margin-left:auto;display:flex;gap:6px}.hsocial a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--border);transition:transform .15s,border-color .2s,box-shadow .2s}.hsocial a:hover,.hsocial a:active{transform:translateY(-2px);border-color:#6d3bff;box-shadow:0 4px 14px rgba(109,59,255,.35)}
+.set{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.sgroup{padding:12px;border:1px solid var(--border);border-radius:12px;background:#191c24;display:flex;flex-direction:column;gap:10px}
+.sh{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.06em}.sl{font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px}
+.seg span small{display:block;font-size:11px;font-weight:500;color:var(--dim);margin-top:2px}.seg input:checked+span small{color:#9fc7e6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field>.unitbox,.unitbox{display:flex;align-items:center;gap:6px}.unitbox input{flex:1;min-width:0}.unitbox em{font-style:normal;color:var(--dim);font-size:14px;flex:none}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}.checkrow input{width:auto;min-height:0}
+.setcard:has(input[name=s-mode][value=pick]:checked) .pickonly-not{display:none}
+.setcard:has(input[name=s-mode][value=random]:checked) .pickonly{display:none}
+.seg3 span{padding:10px 4px;font-size:13px}.seg3 span small{font-size:10px}
+.mkcard:has(input[name=mode][value=pick]:checked) .caprow{display:none}
+.setcard:not(:has(input[name=s-mode][value=random]:checked)) .pickonly-not{display:none}
+.setcard:not(:has(input[name=s-mode][value=pick]:checked)) .pickonly{display:none}
+.setcard:has(input[name=s-mode][value=pick]:checked) .tl-one,.setcard:not(:has(input[name=s-mode][value=pick]:checked)) .tl-pick{display:none}
+.seatno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel-alt);border:1px solid var(--border);font-size:11px;font-weight:800;color:var(--dim);margin-right:8px}
+.slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:12px}
+.slot{min-height:44px;padding:6px 8px;font-size:13px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,border-color .2s,background .2s}
+.slot b{font-size:11px;opacity:.7}
+.slot.open{background:transparent;border:1px dashed #4a5163;color:var(--dim)}.slot.open:not(:disabled):hover{border-color:var(--blue);color:var(--text)}
+.slot.closed{background:#16181e;border:1px solid var(--border);color:#5b6275}.slot.closed:not(:disabled):hover{border-color:var(--blue)}
+.slot:disabled{opacity:.6;cursor:default}
+.ranklist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rankrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel-alt);text-align:left;animation:rise .3s ease both}
+.rankrow .rk{flex:none;width:36px;text-align:center;font-weight:800;font-size:18px}.rankrow .rn{flex:1;min-width:0;font-weight:700;word-break:break-all}.rankrow .rt{flex:none;font-weight:800}
+.rankrow.r1{background:linear-gradient(90deg,#3a2f12,#232733);border:1px solid #6b5416}
+.histcard .ranklist{margin-top:6px}
 </style>
 </head>
 <body>
@@ -194,27 +220,40 @@ function matchResult(room, players, subs, myId) {
   const o = ids.find(i => i !== myId); if (miss[myId] && miss[o]) return '무효'; if (miss[myId]) return '패'; if (miss[o]) return '승';
   const d = acc ? tot[o] - tot[myId] : tot[myId] - tot[o]; return d > 0 ? '승' : d < 0 ? '패' : '무';
 }
+// ---- 순위/슬롯 도우미 (2인 방도, 16인 방도 같은 방식)
+function rankOf(win, players, ords, subs) {
+  const acc = win === 'accuracy';
+  const rows = players.map(p => { let tot = 0, miss = false; ords.forEach(o => { const x = subs.find(y => y.ord === o && y.pid === p.id); if (x) tot += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss = true; }); return { id: p.id, name: p.name, tot, miss }; });
+  rows.sort((a, b) => (a.miss - b.miss) || (acc ? a.tot - b.tot : b.tot - a.tot));
+  rows.forEach((x, i) => { x.rank = i > 0 && x.miss === rows[i - 1].miss && x.tot === rows[i - 1].tot ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+function rankHtml(rows, win) {
+  const acc = win === 'accuracy', medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r + '위';
+  return '<div class="ranklist">' + rows.map(x => `<div class="rankrow r${Math.min(x.rank, 4)}"><span class="rk">${x.miss ? '—' : medal(x.rank)}</span><span class="rn">${esc(x.name)}</span><span class="rt">${x.miss ? '미제출' : (acc ? '가 환산 ' + x.tot : Number(x.tot).toLocaleString())}</span></div>`).join('') + '</div>';
+}
+const capOf = room => 16 - ((room.config && room.config.closed) || []).length;
 async function loadHist() {
   const box = document.getElementById('hist');
   try {
     const mine = await sb.from('room_players').select('room_id').eq('profile_id', me.id); if (mine.error) throw mine.error;
-    const ids = mine.data.map(x => x.room_id); if (!ids.length) { box.textContent = '아직 기록이 없습니다.'; return; }
-    const rm = await sb.from('rooms').select('id,code,name,mode,config,status,created_at').in('id', ids).in('status', ['done']).order('created_at', { ascending: false }).limit(15); if (rm.error) throw rm.error;
-    if (!rm.data.length) { box.textContent = '끝난 경기가 없습니다.'; return; }
+    const ids = mine.data.map(x => x.room_id); if (!ids.length) { box.textContent = '아직 대전 내역이 없습니다.'; return; }
+    const rm = await sb.from('rooms').select('id,name,mode,config,created_at').in('id', ids).eq('status', 'done').order('created_at', { ascending: false }).limit(15); if (rm.error) throw rm.error;
+    if (!rm.data.length) { box.textContent = '끝난 대전이 없습니다.'; return; }
     const rid = rm.data.map(r => r.id);
-    const [pl, su] = await Promise.all([sb.from('room_players').select('room_id,profile_id,status,profiles(display_name)').in('room_id', rid), sb.from('submissions').select('room_id,ord,profile_id,score,ok,ng').in('room_id', rid)]);
-    if (pl.error) throw pl.error; if (su.error) throw su.error;
-    let w = 0, l = 0, d = 0;
-    const rows = rm.data.map(r => {
-      const ps = pl.data.filter(p => p.room_id === r.id && p.status !== 'kicked' && p.status !== 'left'), res = matchResult(r, ps, su.data.filter(x => x.room_id === r.id), me.id);
-      if (res === '승') w++; else if (res === '패') l++; else if (res === '무') d++;
-      const opp = ps.find(p => p.profile_id !== me.id)?.profiles?.display_name || '-';
-      const col = res === '승' ? 'var(--gold)' : res === '패' ? 'var(--red)' : 'var(--dim)';
-      return `<tr style="cursor:pointer" data-go="${r.id}"><td style="color:${col};font-weight:800">${res}</td><td>vs ${esc(opp)}</td><td class="mute">${esc(modeLabel(r.mode))}${r.config.win === 'accuracy' ? ' · 가+불가' : ''}</td><td class="mute">${esc(new Date(r.created_at).toLocaleDateString('ko-KR'))}</td></tr>`;
+    const [pl, su, so] = await Promise.all([sb.from('room_players').select('room_id,profile_id,status,profiles(display_name)').in('room_id', rid), sb.from('submissions').select('room_id,ord,profile_id,score,ok,ng').in('room_id', rid), sb.from('room_songs').select('room_id,ord').in('room_id', rid)]);
+    if (pl.error) throw pl.error; if (su.error) throw su.error; if (so.error) throw so.error;
+    box.innerHTML = rm.data.map(r => {
+      const ps = pl.data.filter(p => p.room_id === r.id && p.status !== 'kicked').map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' }));
+      const subs = su.data.filter(x => x.room_id === r.id).map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng }));
+      const ords = so.data.filter(x => x.room_id === r.id).map(x => x.ord);
+      const rows = rankOf(r.config.win, ps, ords, subs);
+      const myRank = (rows.find(x => x.id === me.id) || {}).rank;
+      return `<div class="card histcard" data-go="${r.id}" style="cursor:pointer"><div class="row"><b>${esc(r.name || '사설방')}</b><span class="mute" style="text-align:right">${esc(modeLabel(r.mode))} · ${esc(new Date(r.created_at).toLocaleDateString('ko-KR'))}</span></div>
+        <div class="mute" style="margin:4px 0">${ps.length}명 · 내 순위 ${myRank ? myRank + '위' : '-'}</div>${rankHtml(rows.slice(0, 3), r.config.win)}</div>`;
     }).join('');
-    box.innerHTML = `<div class="card"><div class="mute" style="margin-bottom:6px">최근 ${rm.data.length}경기 · ${w}승 ${l}패 ${d}무</div><table>${rows}</table></div>`;
     box.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
-  } catch (e) { box.textContent = '전적을 불러오지 못했습니다: ' + (e.message || e); }
+  } catch (e) { box.textContent = '대전 내역을 불러오지 못했습니다: ' + (e.message || e); }
 }
 async function renderBlocked() {
   let why = '';
@@ -237,38 +276,35 @@ async function shrink(file, maxSide = 1600, quality = 0.82) {
 }
 async function renderMatches() {
   clearInterval(timer);
-  $app.innerHTML = `<div class="row"><a class="pill" href="./">← 로비</a></div><h1><span>전체</span> 전적</h1><div class="mute" style="margin-bottom:8px">끝난 경기의 점수와 판정 수입니다. 결과 사진은 참가자와 운영진만 볼 수 있습니다.</div><div id="ml" class="mute">불러오는 중…</div>`;
+  $app.innerHTML = `<div class="row"><a class="pill" href="./">← 로비</a></div><h1><span>대전</span> 내역</h1><div class="mute" style="margin-bottom:8px">끝난 대전의 순위와 점수입니다. 결과 사진은 참가자와 운영진만 볼 수 있습니다.</div><div id="ml" class="mute">불러오는 중…</div>`;
   const box = document.getElementById('ml');
   try {
     const { data, error } = await sb.rpc('public_matches', { p_limit: 50 }); if (error) throw error;
-    if (!data.length) { box.textContent = '끝난 경기가 없습니다.'; return; }
+    if (!data.length) { box.textContent = '끝난 대전이 없습니다.'; return; }
     box.innerHTML = data.map(m => {
-      const acc = m.win === 'accuracy', [a, b] = m.players;
-      const nm = id => (m.players.find(p => p.id === id) || {}).name || '?';
-      const tot = {}, miss = {}; m.players.forEach(p => { tot[p.id] = 0; miss[p.id] = false; });
-      for (let o = 1; o <= m.n; o++) m.players.forEach(p => { const x = m.subs.find(y => y.ord === o && y.pid === p.id); if (x) tot[p.id] += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss[p.id] = true; });
-      let res = '무효';
-      if (a && b && !(miss[a.id] && miss[b.id])) { if (miss[a.id]) res = b.name + ' 승'; else if (miss[b.id]) res = a.name + ' 승'; else { const d = acc ? tot[b.id] - tot[a.id] : tot[a.id] - tot[b.id]; res = d === 0 ? '무승부' : (d > 0 ? a.name : b.name) + ' 승'; } }
-      const rows = m.songs.map(s => `<tr><td class="mute">${s.ord}곡 · ${esc(songName(s.no))}</td>` + m.players.map(p => { const x = m.subs.find(y => y.ord === s.ord && y.pid === p.id); return `<td>${x ? Number(x.score).toLocaleString() + `<div class="mute">${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</div>` : '<span class="mute">미제출</span>'}</td>`; }).join('') + '</tr>').join('');
-      return `<div class="card"><div class="row"><b>${esc(m.name || '사설방')}</b><span class="mute" style="text-align:right">${esc(modeLabel(m.mode))} · ${acc ? '가+불가' : '점수'} · ${esc(new Date(m.at).toLocaleDateString('ko-KR'))}</span></div>
-      <div class="win" style="margin:6px 0">${esc(res)}</div><table><tr><th></th>${m.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr>${rows}</table></div>`;
+      const ords = m.songs.map(s => s.ord), rows = rankOf(m.win, m.players, ords, m.subs);
+      const songRows = m.songs.map(s => `<tr><td class="mute">${s.ord}곡 · ${esc(songName(s.no))}</td>` + m.players.map(p => { const x = m.subs.find(y => y.ord === s.ord && y.pid === p.id); return `<td>${x ? Number(x.score).toLocaleString() + `<div class="mute">${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</div>` : '<span class="mute">미제출</span>'}</td>`; }).join('') + '</tr>').join('');
+      return `<div class="card"><div class="row"><b>${esc(m.name || '사설방')}</b><span class="mute" style="text-align:right">${esc(modeLabel(m.mode))} · ${m.win === 'accuracy' ? '가+불가' : '점수'} · ${esc(new Date(m.at).toLocaleDateString('ko-KR'))}</span></div>
+      <div class="mute" style="margin:4px 0">${m.players.length}명 참가</div>${rankHtml(rows, m.win)}
+      <details class="evlog"><summary>곡별 점수 보기</summary><div style="overflow-x:auto"><table><tr><th></th>${m.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr>${songRows}</table></div></details></div>`;
     }).join('');
   } catch (e) { box.textContent = '불러오지 못했습니다: ' + (e.message || e); }
 }
 async function renderLobby() {
   if (new URLSearchParams(location.search).get('matches')) return renderMatches();
   clearInterval(timer);
-  $app.innerHTML = `<div class="top"><div class="grow"><b>${esc(me.display_name)}</b> 님<div class="mute">방을 만들거나 열린 방에 참가하세요.</div></div><a class="pill" href="?matches=1">전체 전적</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px">로그아웃</button></div>
-  <h2>방 만들기</h2><div class="card">
+  $app.innerHTML = `<div class="top"><div class="grow"><b>${esc(me.display_name)}</b> 님<div class="mute">방을 만들거나 열린 방에 참가하세요.</div></div><a class="pill" href="?matches=1">대전 내역</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px">로그아웃</button></div>
+  <h2>방 만들기</h2><div class="card mkcard">
     <label class="field"><span>방 이름 (선택)</span><input id="nm" placeholder="예: 편하게 한 판" maxlength="30"></label>
-    <div class="seg" style="margin-top:10px"><label><input type="radio" name="mode" value="random" checked><span>랜덤 선곡 대결<br><small style="font-weight:400;color:var(--dim)">서버가 1곡 추첨</small></span></label><label><input type="radio" name="mode" value="pick"><span>자선곡 대결<br><small style="font-weight:400;color:var(--dim)">각자 1곡, 2곡 합산</small></span></label></div>
+    <div class="seg seg3" style="margin-top:10px"><label><input type="radio" name="mode" value="random" checked><span>랜덤 선곡<small>서버가 곡 추첨</small></span></label><label><input type="radio" name="mode" value="free"><span>일반 모드<small>방장이 곡을 고름</small></span></label><label><input type="radio" name="mode" value="pick"><span>자선곡 듀얼<small>2인 · 각자 1곡</small></span></label></div>
+    <label class="field caprow" style="margin-top:10px"><span>최대 인원 (2~16명 · 방 안에서 바꿀 수 있어요)</span><span class="unitbox"><input id="cap" type="number" inputmode="numeric" min="2" max="16" value="2"><em>명</em></span></label>
     <label class="field" style="margin-top:10px"><span>비밀번호 (선택 · 비우면 누구나 참가)</span><input id="pw" placeholder="비밀번호" maxlength="20"></label>
     <button id="mk" class="btn-block">방 만들기</button></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
-  <h2>내 전적</h2><div id="hist" class="mute">불러오는 중…</div>`;
+  <h2>내 대전 내역</h2><div id="hist" class="mute">불러오는 중…</div>`;
   loadHist();
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
-  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
+  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null, p_slots: Math.max(2, Math.min(16, Number(document.getElementById('cap').value) || 2)) }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
@@ -281,9 +317,9 @@ async function renderLobby() {
       el.innerHTML = data.length ? data.map(r => {
         const pl = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready');
         const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
-        const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= 2;
+        const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= capOf(r);
         const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
-        return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/2명</span></div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''} style="flex:none">${label}</button></div></div>`;
+        return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span></div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''} style="flex:none">${label}</button></div></div>`;
       }).join('') : '<div class="card mute" style="text-align:center">지금 열린 방이 없습니다.<br>위에서 방을 만들어 상대를 기다려 보세요.</div>';
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
@@ -337,7 +373,7 @@ function startChat() {
   };
   poll(); setInterval(poll, 2500);
 }
-let chatStarted = false;
+let chatStarted = false, draft = {};
 async function renderRoom() {
   await refreshRoom();
   if (!chatStarted) { chatStarted = true; startChat(); }
@@ -351,7 +387,7 @@ function songCard(no, diff, meta) {
   const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? s.title : '곡 #' + no, kr = s && s.title_ko ? s.title_ko : '';
   return `<div class="song-card"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
 }
-function modeLabel(m) { return m === 'pick' ? '자선곡 대결' : '랜덤 선곡 대결'; }
+function modeLabel(m) { return m === 'pick' ? '자선곡 듀얼' : m === 'free' ? '일반 모드' : '랜덤 선곡'; }
 function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
 let resolving = false;
@@ -371,9 +407,11 @@ async function refreshRoom() {
     if (rm.data.host_id !== me.id && ev.data.some(e => e.type === 'host_left')) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 나가서 방이 닫혔습니다.'); location.href = location.pathname; return; }
     if (rm.data.closed && rm.data.host_id !== me.id) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 방을 닫았습니다.'); location.href = location.pathname; return; }
     const room = rm.data, players = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), sl = so.data, subs = su.data;
-    const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id);
+    const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id), cap = capOf(room), isFree = room.mode === 'free';
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
-    const now = Date.now(), preview = room.status === 'waiting' && room.mode === 'random' && sl.length > 0;
+    const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
+    const roundOver = s => !!s.deadline_at && (new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+    const oldPath = room.mode === 'pick' || (room.mode === 'random' && players.length <= 2);
     const open = sl.filter(s => new Date(s.deadline_at).getTime() > now && !subs.some(x => x.ord === s.ord && x.profile_id === me.id));
 
     let picked = [];
@@ -384,10 +422,10 @@ async function refreshRoom() {
     }
 
     let verdict = '', totals = null;
-    const allDue = !preview && sl.length === nSongs && sl.every(s => new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+    const allDue = !preview && rounds.length === nSongs && sl.length === nSongs && sl.every(s => new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
     if (room.status === 'void') verdict = '경기 무효';
     else if (room.forfeit_by) verdict = pname(players.find(p => p.profile_id !== room.forfeit_by)?.profile_id) + ' 승 (상대 곡 미선택)';
-    else if (players.length === 2 && allDue) {
+    else if (oldPath && players.length === 2 && allDue) {
       const tot = Object.fromEntries(players.map(p => [p.profile_id, 0])), miss = Object.fromEntries(players.map(p => [p.profile_id, false]));
       const acc = room.config.win === 'accuracy';
       sl.forEach(s => players.forEach(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (x) tot[p.profile_id] += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss[p.profile_id] = true; }));
@@ -399,37 +437,67 @@ async function refreshRoom() {
       else if (acc) { const d = tot[b.profile_id] - tot[a.profile_id]; verdict = d === 0 ? '무승부' : `${pname(d > 0 ? a.profile_id : b.profile_id)} 승 (가 환산 ${tot[a.profile_id]} vs ${tot[b.profile_id]})`; }
       else { const d = tot[a.profile_id] - tot[b.profile_id]; verdict = d === 0 ? '무승부' : `${pname(d > 0 ? a.profile_id : b.profile_id)} 승 (${Math.abs(d).toLocaleString()}점 차)`; }
     }
+    let ranking = null, finishable = !!verdict;
+    if (!oldPath && room.status !== 'void' && rounds.length && (isFree || (rounds.length >= nSongs && rounds.every(roundOver)))) {
+      ranking = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), rounds.map(s => s.ord), subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng })));
+      if (!isFree || roundOver(rounds[rounds.length - 1])) finishable = true;
+    }
     const urls = {};
     await Promise.all(subs.filter(x => x.photo_path).map(async x => { urls[x.id] = await photoUrl(x.photo_path); }));
     const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
     const canReport = lastSub && now < lastSub + 86400000;
 
     const rule = room.config.win === 'accuracy' ? '가+불가' : '점수 합계';
-    let h = `<div class="top"><button class="ghost" id="leave" data-warn="${isHost && room.status !== 'done' && room.status !== 'void' ? 1 : 0}" style="min-height:40px">← 나가기</button><div class="grow"></div><span class="mute">방 코드 ${esc(room.code)}</span></div>
+    let h = `<div class="top"><button class="ghost" id="leave" data-warn="${isHost && players.length > 1 ? 1 : 0}" style="min-height:40px">← 나가기</button><div class="grow"></div><span class="mute">방 코드 ${esc(room.code)}</span></div>
       <h1 class="room-title" style="border:0;padding:0;margin:4px 0 0;font-size:20px">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>
       <div class="chips"><span class="chip s-${esc(room.status)}">${esc(STATUS_KO[room.status] || room.status)}</span><span class="chip status">${esc(modeLabel(room.mode))}</span><span class="chip status">${rule}</span></div>`;
     // 지금 할 일 안내
     let g = null;
     const full2 = players.length === 2;
+    const canStart = players.length >= 2;
     if (!amIn && room.status === 'waiting') g = ['이 방에 참가할 수 있습니다', '아래 "이 방에 참가" 버튼을 누르세요.'];
-    else if (room.status === 'waiting' && !full2) g = ['상대를 기다리는 중입니다', '친구에게 방 이름이나 코드(' + room.code + ')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.'];
-    else if (room.status === 'waiting' && full2) g = isHost ? (room.mode === 'random' ? ['준비됐습니다', '아래 "곡 뽑기" 버튼을 누르면 곡이 먼저 정해집니다. 리롤을 거친 뒤 "경기 시작"을 누르면 시간이 흐릅니다. 설정을 바꾸려면 지금 바꾸세요.'] : ['준비됐습니다', '아래 "선곡 시작" 버튼을 누르면 각자 곡을 고릅니다. 설정을 바꾸려면 지금 바꾸세요.']) : ['방장이 시작하길 기다리는 중입니다', '곧 곡이 정해집니다. 화면을 켜 둔 채로 기다려 주세요.'];
+    else if (room.status === 'waiting' && !canStart) g = ['사람을 기다리는 중입니다', '친구에게 방 이름이나 코드(' + room.code + ')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.' + (isHost && room.mode !== 'pick' ? ' 자리는 아래 "빈 자리"를 눌러 닫거나 열 수 있어요.' : '')];
+    else if (room.status === 'waiting' && preview) g = isHost ? ['곡이 정해졌어요', (room.mode === 'random' ? '곡이 마음에 안 들면 전원이 리롤에 찬성해야 바뀝니다. ' : '다른 곡으로 바꾸려면 아래에서 다시 고르세요. ') + '준비되면 "경기 시작"을 누르세요.'] : ['곡이 정해졌어요', '방장이 시작하면 타이머가 시작됩니다.' + (room.mode === 'random' ? ' 곡이 마음에 안 들면 리롤에 찬성하세요.' : '')];
+    else if (room.status === 'waiting' && room.mode === 'pick') g = players.length === 2 ? (isHost ? ['준비됐습니다', '아래 "선곡 시작" 버튼을 누르면 각자 곡을 고릅니다. 설정을 바꾸려면 지금 바꾸세요.'] : ['방장이 시작하기를 기다려요', '방장이 선곡을 시작하면 곡을 고를 수 있어요.']) : ['듀얼은 2명이 필요해요', '3명 이상이면 일반 모드나 랜덤 선곡으로 바꿔 주세요.'];
+    else if (room.status === 'waiting' && isFree) g = isHost ? [rounds.length ? '다음 곡을 골라 주세요' : '곡을 골라 주세요', '아래에서 곡 이름을 검색해 난이도를 누르면 정해집니다.' + (rounds.length ? ' 그만하려면 "경기 종료"를 누르세요.' : '')] : ['방장이 곡을 고르는 중입니다', '잠시만 기다려 주세요.'];
+    else if (room.status === 'waiting') g = isHost ? ['준비됐습니다', '아래 "곡 뽑기" 버튼을 누르면 곡이 먼저 정해집니다. 리롤을 거친 뒤 "경기 시작"을 누르면 시간이 흐릅니다.'] : ['방장이 곡을 뽑기를 기다려요', '곡이 정해지면 여기에 보여요.'];
     else if (room.status === 'picking') g = amIn && !picked.includes(me.id) ? ['곡을 골라 주세요', '이름을 검색해서 곡과 난이도를 선택하세요. 시간 안에 못 고르면 패배입니다.'] : ['상대가 고르는 중입니다', '두 사람이 모두 고르면 곡이 동시에 공개됩니다.'];
     else if (room.status === 'playing' && !verdict) g = open.length && amIn ? ['게임을 플레이하세요', '끝나면 결과 화면을 촬영해 사진과 점수를 제출하세요. 상대와 같은 시간 안에 제출해야 합니다.'] : ['제출 완료', '상대가 제출하면 결과가 나옵니다.'];
     if (g) h += `<div class="guide"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>`;
-    h += '<div class="card"><b>참가자</b><table>' + players.map(p => `<tr><td>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' <span class="chip status">방장</span>' : ''}${p.profile_id === me.id ? ' <span class="chip status">나</span>' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' <span class="chip s-done">선곡 완료</span>' : ' <span class="chip s-picking">선곡 중</span>') : ''}</td><td style="text-align:right">${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button class="ghost" data-xfer="${p.profile_id}" style="min-height:36px;padding:4px 10px;font-size:14px">방장 넘기기</button><button class="ghost" data-kick="${p.profile_id}" style="min-height:36px;padding:4px 10px;font-size:14px">내보내기</button></div>` : ''}</td></tr>`).join('') + '</table>' + (players.length < 2 ? '<div class="mute" style="margin-top:6px">참가자 1/2</div>' : '') + '</div>';
+    {
+      const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
+      const seatMax = room.mode === 'pick' ? 2 : 16, canSlot = isHost && room.status === 'waiting' && room.mode !== 'pick';
+      let slots = '';
+      for (let n = 1; n <= seatMax; n++) { if (bySeat[n]) continue; slots += closedSet.has(n) ? `<button class="slot closed" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>🔒 닫힘</button>` : `<button class="slot open" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>빈 자리</button>`; }
+      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><table>` + [...players].sort((x, y) => x.seat - y.seat).map(p => `<tr><td><span class="seatno">${p.seat}</span>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' <span class="chip status">방장</span>' : ''}${p.profile_id === me.id ? ' <span class="chip status">나</span>' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' <span class="chip s-done">선곡 완료</span>' : ' <span class="chip s-picking">선곡 중</span>') : ''}</td><td style="text-align:right">${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="ghost" data-xfer="${p.profile_id}" style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap">방장 위임</button><button class="ghost" data-kick="${p.profile_id}" style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap">내보내기</button></div>` : ''}</td></tr>`).join('') + '</table>'
+        + (slots ? `<div class="slotgrid">${slots}</div>` + (canSlot ? '<div class="mute" style="margin-top:6px">빈 자리를 누르면 닫히고, 닫힌 자리를 누르면 다시 열려요.</div>' : '') : '')
+        + (isHost && players.length > 1 && room.status !== 'done' && room.status !== 'void' ? '<button class="ghost btn-block" id="closeroom2" style="margin-top:10px">방 닫기 (모두 로비로)</button>' : '') + '</div>';
+    }
 
     if (!amIn && room.status === 'waiting') h += `<button id="rejoin" class="btn-block" data-locked="${room.locked ? 1 : 0}">이 방에 참가</button>`;
-    if (room.status === 'waiting' && isHost) {
+    if (room.status === 'waiting' && isHost && rounds.length === 0) {
       const tl = room.config.time_limits_sec || [300, 240];
-      h += `<details class="card" ${full2 ? '' : 'open'}><summary style="cursor:pointer;font-weight:700">방 설정 <span class="mute" style="font-weight:400">대기 중에만 바꿀 수 있습니다</span></summary>
-      <div style="margin-top:8px"><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="방 이름" maxlength="30"></div>
-      <div class="row" style="margin-top:8px"><select id="s-win"><option value="score" ${(room.config.win || 'score') === 'score' ? 'selected' : ''}>승리 조건: 점수 합계</option><option value="accuracy" ${room.config.win === 'accuracy' ? 'selected' : ''}>승리 조건: 가+불가(×2) 적은 쪽</option></select></div>
-      <div class="row" style="margin-top:8px"><select id="s-diff"><option value="oni" ${(room.config.diff || 'oni') === 'oni' ? 'selected' : ''}>랜덤 난이도: 오니만</option><option value="any" ${room.config.diff === 'any' ? 'selected' : ''}>랜덤 난이도: 우라 포함</option></select></div>
-      <div class="row" style="margin-top:8px"><select id="s-mode"><option value="random" ${room.mode === 'random' ? 'selected' : ''}>랜덤 선곡 대결</option><option value="pick" ${room.mode === 'pick' ? 'selected' : ''}>자선곡 대결</option></select></div>
-      <div class="row" style="margin-top:8px"><input id="s-pw" data-keep type="text" placeholder="${room.locked ? '새 비밀번호 (비우면 유지)' : '비밀번호 (선택)'}" maxlength="20">${room.locked ? '<label class="mute" style="flex:none"><input type="checkbox" id="s-clr" style="width:auto"> 비밀번호 제거</label>' : ''}</div>
-      <div class="row" style="margin-top:8px"><label class="mute">경기 제한 시간(분, 전체 합계)<input id="s-t" data-keep type="number" min="1" max="60" value="${Math.round(tl.reduce((x, y) => x + y, 0) / 60)}"></label><label class="mute">선곡 제한(초)<input id="s-pk" data-keep type="number" min="15" max="600" value="${room.config.pick_secs || 120}"></label></div>
-      <button id="saveset" class="btn-block">설정 저장</button></details>`;
+      const dv = (k, d) => (draft[k] !== undefined ? draft[k] : d), seg = (name, cur, opts) => `<div class="seg">${opts.map(o => `<label><input type="radio" name="${name}" value="${o[0]}" data-keep-radio ${cur === o[0] ? 'checked' : ''}><span>${o[1]}<small>${o[2] || ''}</small></span></label>`).join('')}</div>`;
+      const cm = dv('s-mode', room.mode), totalMin = Math.round(tl.reduce((x, y) => x + y, 0) / 60);
+      h += `<details class="card setcard" ${canStart ? '' : 'open'}><summary style="cursor:pointer;font-weight:700">방 설정 <span class="mute" style="font-weight:400">대기 중에만 바꿀 수 있어요</span></summary>
+      <div class="set">
+      <div class="sgroup"><div class="sh">기본</div>
+        <label class="field"><span>방 이름</span><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="예: 편하게 한 판" maxlength="30"></label>
+        <label class="field"><span>비밀번호 ${room.locked ? '(지금 걸려 있어요 · 비우면 유지)' : '(선택 · 비우면 누구나 참가)'}</span><input id="s-pw" data-keep type="text" placeholder="${room.locked ? '새 비밀번호' : '비밀번호'}" maxlength="20"></label>
+        ${room.locked ? '<label class="checkrow"><input type="checkbox" id="s-clr"> 비밀번호 없애기</label>' : ''}
+      </div>
+      <div class="sgroup"><div class="sh">대결 방식</div>
+        ${seg('s-mode', cm, [['random', '랜덤 선곡', '서버가 곡 추첨'], ['free', '일반 모드', '방장이 곡을 1곡씩'], ['pick', '자선곡 듀얼', '2인 · 각자 1곡']])}
+        <div class="pickonly-not" style="margin-top:10px"><div class="sl">랜덤 난이도</div>${seg('s-diff', dv('s-diff', room.config.diff || 'oni'), [['oni', '오니만', ''], ['any', '우라 포함', '']])}</div>
+      </div>
+      <div class="sgroup"><div class="sh">승리 조건</div>
+        ${seg('s-win', dv('s-win', room.config.win || 'score'), [['score', '점수 합계', '높은 쪽 승'], ['accuracy', '가+불가×2', '적은 쪽 승']])}
+      </div>
+      <div class="sgroup"><div class="sh">시간</div>
+        <div class="grid2"><label class="field"><span><span class="tl-pick">경기 제한 (2곡 합계)</span><span class="tl-one">곡당 제한 시간</span></span><span class="unitbox"><input id="s-t" data-keep type="number" inputmode="numeric" min="1" max="60" value="${totalMin}"><em>분</em></span></label>
+        <label class="field pickonly"><span>선곡 제한 (자선곡)</span><span class="unitbox"><input id="s-pk" data-keep type="number" inputmode="numeric" min="15" max="600" value="${room.config.pick_secs || 120}"><em>초</em></span></label></div>
+      </div>
+      <button id="saveset" class="btn-block">설정 저장</button></div></details>`;
     }
     if (room.status === 'waiting' && room.mode === 'pick' && isHost && players.length === 2) h += '<button id="startpick" class="btn-block">선곡 시작</button>';
     if (room.status === 'picking') {
@@ -438,20 +506,23 @@ async function refreshRoom() {
       else if (amIn) h += '<p class="mute">선곡 완료. 상대를 기다리는 중입니다. (다시 고르려면 아래에서 바꿀 수 있습니다)</p><input id="q" data-keep placeholder="곡 이름 검색"><div id="pk"></div>';
       h += '</div>';
     }
-    if (room.status === 'playing' && sl.length) {
-      const dl = Math.max(...sl.map(s => new Date(s.deadline_at).getTime())), everyoneIn = players.length === 2 && sl.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
-      if (!everyoneIn && dl > now) h += `<div class="timerbar"><span class="mute">남은 시간 (${nSongs}곡 합계)</span><span class="big" data-dl="${new Date(dl).toISOString()}">&nbsp;</span></div>`;
+    if (isFree && isHost && canStart && (room.status === 'waiting' || (room.status === 'playing' && rounds.length && roundOver(rounds[rounds.length - 1])))) {
+      h += `<div class="card"><b>${pre ? '다른 곡으로 바꾸기' : (rounds.length ? '다음 곡 고르기' : '곡 고르기')}</b> <span class="mute">곡 이름으로 검색해 난이도를 누르세요.</span><input id="q" data-keep placeholder="🔍 곡 이름 검색 (일본어·한국어)" style="margin-top:8px"><div id="pk"></div></div>`;
+    }
+    if (room.status === 'playing' && rounds.length) {
+      const curR = rounds[rounds.length - 1], setR = isFree ? [curR] : rounds, dl = new Date(curR.deadline_at).getTime(), everyoneIn = players.length >= 2 && setR.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+      if (!everyoneIn && dl > now) h += `<div class="timerbar"><span class="mute">${isFree ? curR.ord + '번째 곡 남은 시간' : '남은 시간 (' + nSongs + '곡 합계)'}</span><span class="big" data-dl="${new Date(dl).toISOString()}">&nbsp;</span></div>`;
     }
     if (preview) {
-      const s0 = sl[0], myVote = rv.data.some(v => v.profile_id === me.id), nv = rv.data.filter(v => players.some(p => p.profile_id === v.profile_id)).length;
-      h += '<div class="mute" style="margin-top:14px">이번 곡</div>' + songCard(s0.song_no, s0.difficulty, '') +
-        `<div class="card"><b>곡 리롤</b> <span class="mute">플레이할 수 없거나 미수록·삭제된 곡이면 리롤을 요청하세요. 참가자 전원이 찬성해야 바뀝니다.</span><div class="row" style="margin-top:10px">${amIn ? `<button id="rr" data-on="${myVote ? 0 : 1}" class="${myVote ? 'ghost' : ''}">${myVote ? '찬성 취소' : '🔄 리롤 찬성'}</button>` : ''}<span class="mute" style="flex:none">${nv} / ${players.length} 찬성</span></div></div>`;
-      h += isHost ? (players.length === 2 ? '<button id="startplay" class="btn-block">경기 시작 (타이머 시작)</button>' : '<p class="mute">상대가 있어야 시작할 수 있습니다.</p>') : '<p class="mute">방장이 시작하면 타이머가 시작됩니다.</p>';
+      const s0 = pre, myVote = rv.data.some(v => v.profile_id === me.id), nv = rv.data.filter(v => players.some(p => p.profile_id === v.profile_id)).length;
+      h += '<div class="mute" style="margin-top:14px">이번 곡</div>' + songCard(s0.song_no, s0.difficulty, s0.picked_by ? esc(pname(s0.picked_by)) + ' 선곡' : '') +
+        (room.mode === 'random' ? `<div class="card"><b>곡 리롤</b> <span class="mute">플레이할 수 없거나 미수록·삭제된 곡이면 리롤을 요청하세요. 참가자 전원이 찬성해야 바뀝니다.</span><div class="row" style="margin-top:10px">${amIn ? `<button id="rr" data-on="${myVote ? 0 : 1}" class="${myVote ? 'ghost' : ''}">${myVote ? '찬성 취소' : '🔄 리롤 찬성'}</button>` : ''}<span class="mute" style="flex:none">${nv} / ${players.length} 찬성</span></div></div>` : '');
+      h += isHost ? (canStart ? '<button id="startplay" class="btn-block">경기 시작 (타이머 시작)</button>' : '<p class="mute">상대가 있어야 시작할 수 있습니다.</p>') : '<p class="mute">방장이 시작하면 타이머가 시작됩니다.</p>';
     }
-    (preview ? [] : sl).forEach(s => {
+    rounds.forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
-      h += `<div class="mute" style="margin-top:14px">${s.ord} / ${nSongs} 곡째</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
-      const allIn = players.length === 2 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
+      h += `<div class="mute" style="margin-top:14px">${isFree ? s.ord + '번째 곡' : s.ord + ' / ' + nSongs + ' 곡째'}</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
+      const allIn = players.length >= 2 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
       h += `<div class="card">` + (allIn ? '<div class="mute">모두 제출 완료</div>' : '<div class="mute">' + (mine ? '제출 완료 · 상대 대기 중' : '결과를 제출해 주세요') + '</div>');
       if (open.includes(s) && amIn && room.status === 'playing') {
         h += `<b>결과 제출</b>
@@ -463,11 +534,12 @@ async function refreshRoom() {
       h += '</div>';
     });
     if (isHost && room.status !== 'done' && room.status !== 'void' && room.status !== 'picking') {
-      const next = sl.length + 1, cur = sl[sl.length - 1];
-      const prevOver = !cur || new Date(cur.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === cur.ord && x.profile_id === p.profile_id));
-      if (room.mode === 'random' && players.length === 2 && next <= nSongs && prevOver && !preview) h += `<button id="draw" class="btn-block">곡 뽑기 (서버 랜덤)</button> `;
-      if (verdict) h += '<button class="btn-block" id="fin">경기 종료하고 결과 확정</button> ';
-      if (sl.length && !verdict && !preview) h += '<button class="ghost btn-block" id="void">경기 무효 처리 · 대기 화면으로</button>';
+      if (room.mode === 'random' && canStart && !preview && rounds.length === 0) h += `<button id="draw" class="btn-block">곡 뽑기 (서버 랜덤)</button> `;
+      if (finishable) h += '<button class="btn-block" id="fin">경기 종료하고 결과 확정</button> ';
+      if (rounds.length && !finishable && !preview) h += '<button class="ghost btn-block" id="void">경기 무효 처리 · 대기 화면으로</button>';
+    }
+    if (ranking) {
+      h += `<div class="result"><div class="mute">${room.status === 'done' ? '최종 순위' : (isFree ? '현재 순위 (방장이 종료하면 확정)' : '결과 (방장이 종료하면 확정)')}</div>${rankHtml(ranking, room.config.win)}</div>`;
     }
     if (verdict) {
       const acc2 = room.config.win === 'accuracy';
@@ -478,14 +550,14 @@ async function refreshRoom() {
         ? '<button id="again" class="btn-block">계속하기 (같은 설정으로 새 방)</button><button id="closeroom" class="ghost btn-block">방 닫고 나가기</button><div class="mute" style="margin-top:8px">방을 닫으면 상대도 로비로 나갑니다.</div>'
         : (room.next_room ? '<button id="follow" class="btn-block">계속하기 (새 방으로 이동)</button>' : '<div class="mute" style="margin:8px 0">방장이 계속할지 정하는 중입니다.</div>') + '<button id="byebye" class="ghost btn-block">나가기</button>') + '</div>';
     }
-    if (sl.length && !preview) {
-      h += '<h2>경기 기록</h2>' + sl.map(s => `<div class="card"><b>${s.ord}. ${esc(songName(s.song_no))}</b><table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); const ph = x ? (urls[x.id] ? `<a href="${esc(urls[x.id])}" target="_blank" rel="noopener"><img src="${esc(urls[x.id])}" alt="결과 사진" loading="lazy" style="width:100%;max-width:280px;border-radius:8px;margin:4px 0"></a>` : (x.purged_at ? '<span class="mute">사진 파기됨</span>' : '')) : '';
+    if (rounds.length) {
+      h += '<h2>경기 기록</h2>' + rounds.map(s => `<div class="card"><b>${s.ord}. ${esc(songName(s.song_no))}</b><table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); const ph = x ? (urls[x.id] ? `<a href="${esc(urls[x.id])}" target="_blank" rel="noopener"><img src="${esc(urls[x.id])}" alt="결과 사진" loading="lazy" style="width:100%;max-width:280px;border-radius:8px;margin:4px 0"></a>` : (x.purged_at ? '<span class="mute">사진 파기됨</span>' : '')) : '';
         return `<tr><td>${esc(p.profiles?.display_name)}</td><td>${x ? Number(x.score).toLocaleString() : '—'}</td><td class="mute">${x ? [x.good, x.ok, x.ng].map(v => v ?? '-').join(' / ') : ''}</td></tr>${ph ? `<tr><td colspan="3">${ph}</td></tr>` : ''}`; }).join('') + '</table></div>').join('');
     }
-    if (canReport && players.length === 2 && amIn) {
-      const other = players.find(p => p.profile_id !== me.id);
+    if (canReport && players.length >= 2 && amIn) {
+      const others = players.filter(p => p.profile_id !== me.id), other = others[0];
       let didRep = false; try { didRep = sessionStorage.getItem('rep_' + roomId) === '1'; } catch (e) {}
-      h += didRep ? `<h2>신고</h2><div class="card"><b>신고가 처리되었습니다.</b><p class="mute">운영진이 확인합니다. 같은 방에서는 한 번만 신고할 수 있습니다.</p></div>` : `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있으며, 같은 방에서는 한 번만 신고할 수 있습니다.</p><input id="rr" data-keep placeholder="사유" maxlength="500"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">상대 신고</button></div>`;
+      h += didRep ? `<h2>신고</h2><div class="card"><b>신고가 처리되었습니다.</b><p class="mute">운영진이 확인합니다. 같은 방에서는 한 번만 신고할 수 있습니다.</p></div>` : `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있으며, 같은 방에서는 한 번만 신고할 수 있습니다.</p>${others.length > 1 ? `<select id="rt" style="margin-bottom:8px">${others.map(o => `<option value="${o.profile_id}">${esc(o.profiles?.display_name)}</option>`).join('')}</select>` : ''}<input id="rr" data-keep placeholder="사유" maxlength="500"><button id="rep" data-t="${other.profile_id}" style="margin-top:8px">신고하기</button></div>`;
     }
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString('ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
@@ -502,20 +574,22 @@ async function refreshRoom() {
 function tick() { document.querySelectorAll('[data-dl]').forEach(L => { const ms = new Date(L.dataset.dl) - Date.now(); L.textContent = fmtLeft(ms); const bar = L.closest('.timerbar'); if (bar) bar.classList.toggle('warn', ms > 0 && ms < 60000); }); }
 function evText(e, pname) {
   const who = e.actor ? pname(e.actor) : '';
-  return ({ joined: who + ' 입장', host_left: '방장이 나감', host_transferred: '방장 변경', kicked: who + ' 이(가) 강퇴함', rerolled: '곡 리롤됨 (' + songName((e.payload||{}).song_no) + ')', reroll_vote: who + ' 리롤 찬성', game_started: '경기 시작', song_revealed: '곡 공개 (' + songName((e.payload||{}).song_no) + ')', submitted: who + ' 제출', reported: who + ' 신고', finished: '경기 종료', void: '경기 무효', picks_started: '선곡 시작', settings_changed: '방 설정 변경', picked: who + ' 선곡 완료', forfeit: who + ' 곡 미선택 (패배)', report_resolved: '운영진 신고 처리' })[e.type] || e.type;
+  return ({ joined: who + ' 입장', host_left: '방장이 나감', host_transferred: '방장 변경', kicked: who + ' 이(가) 강퇴함', rerolled: '곡 리롤됨 (' + songName((e.payload||{}).song_no) + ')', reroll_vote: who + ' 리롤 찬성', game_started: '경기 시작', slot: '', song_revealed: '곡 공개 (' + songName((e.payload||{}).song_no) + ')', submitted: who + ' 제출', reported: who + ' 신고', finished: '경기 종료', void: '경기 무효', picks_started: '선곡 시작', settings_changed: '방 설정 변경', picked: who + ' 선곡 완료', forfeit: who + ' 곡 미선택 (패배)', report_resolved: '운영진 신고 처리' })[e.type] || e.type;
 }
 function wire(room, sl) {
   const q = s => document.querySelector(s), rpc = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
   document.querySelectorAll('[data-xfer]').forEach(b => b.onclick = () => { if (confirm('방장을 넘길까요?')) rpc('transfer_host', { p_room: roomId, p_target: b.dataset.xfer }); });
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? prompt('비밀번호를 입력하세요') : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
-  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !(lv.dataset.skip === '1') && !confirm('방장이 나가면 방이 사라지고 참가자도 로비로 나갑니다. 나갈까요?')) return; try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
-  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (q('#s-mode').value === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_diff: q('#s-diff').value, p_win: q('#s-win').value });
+  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?')) return; try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
+  document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
+  const ss = q('#saveset'); if (ss) ss.onclick = () => { const rv = n => (q(`input[name="${n}"]:checked`) || {}).value; const mode = rv('s-mode'); draft = {}; rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: mode, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (mode === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_diff: rv('s-diff'), p_win: rv('s-win') }); };
   const sp = q('#startpick'); if (sp) sp.onclick = () => rpc('start_picks', { p_room: roomId });
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = async () => { try { const { data, error } = await sb.rpc('rematch_room', { p_room: roomId }); if (error) throw error; go(data); } catch (e) { fail(e); } };
   const fo = q('#follow'); if (fo) fo.onclick = async () => { try { const { data, error } = await sb.rpc('join_rematch', { p_old: roomId }); if (error) throw error; go(data); } catch (e) { fail(e); } };
-  const cr = q('#closeroom'); if (cr) cr.onclick = () => { if (confirm('방을 닫으면 상대도 로비로 나갑니다. 닫을까요?')) { q('#leave').dataset.skip = '1'; q('#leave').click(); } };
+  [q('#closeroom'), q('#closeroom2')].forEach(b => { if (b) b.onclick = async () => { if (!confirm('방을 닫으면 모두 로비로 나갑니다. 닫을까요?')) return; try { const { error } = await sb.rpc('close_room', { p_room: roomId }); if (error) throw error; location.href = location.pathname; } catch (e) { fail(e); } }; });
+  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => rpc('toggle_slot', { p_room: roomId, p_seat: Number(b.dataset.slot) }));
   const bb = q('#byebye'); if (bb) bb.onclick = () => q('#leave').click();
   const rr = q('#rr'); if (rr) rr.onclick = () => rpc('vote_reroll', { p_room: roomId, p_on: rr.dataset.on === '1' });
   const stp = q('#startplay'); if (stp) stp.onclick = () => rpc('start_play', { p_room: roomId });
@@ -550,7 +624,7 @@ function wire(room, sl) {
     const t = q('#rr').value.trim(); if (!t) return fail(new Error('사유를 입력해 주세요.'));
     r.disabled = true;
     try {
-      const { error } = await sb.rpc('file_report', { p_room: roomId, p_target: r.dataset.t, p_reason: t });
+      const { error } = await sb.rpc('file_report', { p_room: roomId, p_target: (q('#rt') ? q('#rt').value : r.dataset.t), p_reason: t });
       if (error && !/already reported/.test(error.message)) throw error;
       try { sessionStorage.setItem('rep_' + roomId, '1'); } catch (e) {}
       $app.dataset.sig = ''; refreshRoom();
@@ -563,7 +637,7 @@ function wire(room, sl) {
       if (t.length < 1) { box.innerHTML = '<p class="mute">곡 이름을 검색하세요.</p>'; return; }
       const res = [...songs.values()].filter(s => (s.title || '').toLowerCase().includes(t) || (s.title_ko || '').toLowerCase().includes(t)).slice(0, 15);
       box.innerHTML = res.length ? res.map(s => `<div class="row" style="margin:6px 0"><span>${esc(s.title_ko || s.title)}<span class="mute"> ${esc(s.title_ko ? s.title : '')}</span></span>${s.oni ? `<button class="ghost" data-pk="${s.song_no}" data-d="oni">오니 ${s.oni}</button>` : ''}${s.ura ? `<button class="ghost" data-pk="${s.song_no}" data-d="ura">우라 ${s.ura}</button>` : ''}</div>`).join('') : '<p class="mute">결과가 없습니다.</p>';
-      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => rpc('pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }));
+      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => rpc(room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }));
     };
     qi.oninput = draw; draw();
   }
