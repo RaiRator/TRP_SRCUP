@@ -38,6 +38,7 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 img{max-width:100%;height:auto}
 @media(max-width:480px){h1{font-size:19px}.row{flex-direction:column;align-items:stretch}.row>button,.row>a{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.chatbox{margin-top:6px;padding:0 4px;max-height:260px;overflow-y:auto}
 </style>
 </head><body><main>
 <h1>SRCUP <span>운영</span></h1><div class="row"><a class="pill" href="./">← 사설방</a></div><div id="err"></div><div id="app">불러오는 중…</div>
@@ -80,9 +81,9 @@ async function render() {
   let h = `<h2>열린 신고 (${rp.data.length})</h2>` + (rp.data.length ? rp.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div>${esc(r.reason)}</div>
     <div class="row" style="margin-top:8px"><select id="k-${r.id}" onchange="document.getElementById('d-${r.id}').style.display = this.value === 'suspend' ? '' : 'none'"><option value="">기각</option><option value="warning">인정 · 경고</option><option value="void_record">인정 · 기록 무효</option><option value="suspend">인정 · 일시 정지</option><option value="ban">인정 · 영구 정지</option></select>
-    <input id="d-${r.id}" type="number" value="7" style="max-width:80px;display:none" title="정지 일수(일)" placeholder="일수"><button data-rep="${r.id}">처리</button></div></div>`).join('') : '<p class="mute">없습니다.</p>');
+    <input id="d-${r.id}" type="number" value="7" style="max-width:80px;display:none" title="정지 일수(일)" placeholder="일수"><button data-rep="${r.id}">처리</button></div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
-    <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div></div>`).join('') : '<p class="mute">없습니다.</p>');
+    <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 량/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
@@ -92,6 +93,13 @@ async function render() {
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
   h += `<h2>이용자 관리 (${pf.data.length})</h2><div class="card"><input id="usq" placeholder="이름 또는 디스코드 ID 검색"><div id="ulist" style="margin-top:8px"></div></div>`;
   $app.innerHTML = h;
+  document.querySelectorAll('[data-chat]').forEach(b => b.onclick = async () => {
+    const box = document.getElementById('cb-' + b.dataset.chat); if (!box) return;
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    const { data, error } = await sb.from('messages').select('profile_id,body,created_at').eq('room_id', b.dataset.chat).order('id');
+    if (error) { box.textContent = error.message; return; }
+    box.innerHTML = data.length ? data.map(m => `<div class="mute" style="margin:4px 0"><b>${esc(nm[m.profile_id] || '?')}</b> ${esc(new Date(m.created_at).toLocaleTimeString('ko-KR'))}<br><span style="color:var(--text)">${esc(m.body)}</span></div>`).join('') : '<div class="mute">대화가 없습니다.</div>';
+  });
   const drawUsers = () => {
     const t = document.getElementById('usq').value.trim().toLowerCase();
     const list = pf.data.filter(p => !t || (p.display_name || '').toLowerCase().includes(t) || String(p.discord_id).includes(t)).slice(0, 50);
