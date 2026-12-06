@@ -227,7 +227,8 @@ async function refreshRoom() {
     sl.forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
       h += `<div class="mute" style="margin-top:14px">${s.ord} / ${nSongs} 곡째</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
-      h += `<div class="card"><div class="big" ${left > 0 ? `id="left-${s.ord}" data-dl="${esc(s.deadline_at)}"` : ''}>&nbsp;</div>`;
+      const allIn = players.length === 2 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
+      h += `<div class="card">` + (allIn ? '<div class="mute">모두 제출 완료</div>' : `<div class="big" ${left > 0 ? `id="left-${s.ord}" data-dl="${esc(s.deadline_at)}"` : ''}>&nbsp;</div>`);
       if (open.includes(s) && amIn && room.status === 'playing') {
         h += `<b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
         <input type="file" id="ph-${s.ord}" accept="image/*" capture="environment">
