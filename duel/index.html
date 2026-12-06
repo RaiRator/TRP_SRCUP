@@ -393,9 +393,13 @@ function wire(room, sl) {
         const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
         ph._up = { file, path };
       }
-      const r = await sb.functions.invoke('read-result', { body: { path: ph._up.path } });
-      let body = r.data;
-      if (r.error && r.error.context && typeof r.error.context.json === 'function') { try { body = await r.error.context.json(); } catch (e) {} }
+      const sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+      let body = null, r = { error: null, data: null };
+      try {
+        const res = await fetch(C.SUPABASE_URL + '/functions/v1/read-result', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': C.SUPABASE_PUBLISHABLE_KEY }, body: JSON.stringify({ path: ph._up.path }) });
+        body = await res.json().catch(() => null);
+        if (!res.ok && !(body && body.error)) body = { error: 'http ' + res.status };
+      } catch (e) { r.error = e; }
       if (r.error || !body || body.error) {
         const why = body && body.error === 'daily limit' ? '오늘 자동 읽기 횟수를 모두 썼습니다. 직접 입력해 주세요.' : '읽지 못했습니다. 직접 입력해 주세요. (' + ((body && (body.detail || body.error)) || (r.error && r.error.message) || '응답 없음') + ')';
         throw new Error(why);
