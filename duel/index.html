@@ -335,7 +335,7 @@ async function refreshRoom() {
       if (open.includes(s) && amIn && room.status === 'playing') {
         h += `<b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
         <input type="file" id="ph-${s.ord}" accept="image/*" capture="environment">
-        <div class="row" style="margin-top:8px"><input id="sc-${s.ord}" data-keep type="number" inputmode="numeric" placeholder="점수"><input id="gd-${s.ord}" data-keep type="number" placeholder="양"><input id="ok-${s.ord}" data-keep type="number" placeholder="가"><input id="ng-${s.ord}" data-keep type="number" placeholder="불가"></div>
+        <div class="row" style="margin-top:8px"><input id="sc-${s.ord}" data-keep type="number" inputmode="numeric" placeholder="점수"><input id="gd-${s.ord}" data-keep type="number" placeholder="량(얼쑤)"><input id="ok-${s.ord}" data-keep type="number" placeholder="가(좋다)"><input id="ng-${s.ord}" data-keep type="number" placeholder="불가(에구)"></div>
         <div class="row" style="margin-top:8px"><button class="ghost" data-read="${s.ord}">사진에서 점수 읽기</button><button data-sub="${s.ord}">제출</button></div><div id="info-${s.ord}" class="mute" style="margin-top:6px"></div>`;
       } else if (mine) h += '<p class="mute">제출 완료</p>';
       h += '</div>';
@@ -397,7 +397,7 @@ function wire(room, sl) {
       if (r.error || !r.data || r.data.error) throw new Error(r.data && r.data.error === 'daily limit' ? '오늘 자동 읽기 횟수를 모두 썼습니다. 직접 입력해 주세요.' : '읽지 못했습니다. 직접 입력해 주세요.');
       const d = r.data, set = (id, v) => { g(id).value = v ?? ''; };
       set('sc', d.score); set('gd', d.good); set('ok', d.ok); set('ng', d.ng);
-      info.textContent = '읽은 값입니다. 사진과 비교해서 틀린 곳을 고친 뒤 제출하세요.' + (d.nick ? ' (닉네임: ' + d.nick + ')' : '');
+      info.textContent = '읽은 값입니다. 사진과 비교해서 틀린 곳을 고친 뒤 제출하세요.' + (d.song ? ' · 곡: ' + d.song : '') + (d.nick ? ' · 닉네임: ' + d.nick : '');
     } catch (e) { info.textContent = ''; fail(e); } finally { b.disabled = false; }
   });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {

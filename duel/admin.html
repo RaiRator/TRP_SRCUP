@@ -76,7 +76,7 @@ async function render() {
   h += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
-    <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 양/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
+    <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 량/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
     <button data-rev="${s.id}">검수 완료 · 사진 삭제</button></div>`).join('') : '<p class="mute">없습니다.</p>');
 
