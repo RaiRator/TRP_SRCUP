@@ -387,13 +387,17 @@ function wire(room, sl) {
     const ord = b.dataset.read, g = id => document.getElementById(id + '-' + ord), info = document.getElementById('info-' + ord);
     try {
       const ph = g('ph'), file = ph.files[0]; if (!file) throw new Error('사진을 먼저 선택해 주세요.');
+      let stage = '시작'; window.__stage = () => stage;
       b.disabled = true; info.style.color = ''; info.textContent = '읽는 중… (몇 초 걸립니다)';
       if (!ph._up || ph._up.file !== file) {
-        const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
-        const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
+        stage = '사진 줄이기'; const small = await shrink(file);
+        stage = '사진 업로드'; const path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
+        const up = await sb.storage.from('results').upload(path, small, { upsert: false, contentType: 'image/jpeg' }); if (up.error) throw up.error;
         ph._up = { file, path };
       }
-      const sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+      stage = '서버 호출'; const sess = (await sb.auth.getSession()).data.session; if (!sess) throw new Error('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+      const bad = s => /[^\x00-\xff]/.test(String(s));
+      if (bad(sess.access_token) || bad(C.SUPABASE_PUBLISHABLE_KEY)) throw new Error('로그인 토큰 또는 config.js의 키에 이상한 문자가 섞여 있습니다. (토큰 ' + (bad(sess.access_token) ? '이상' : '정상') + ', 키 ' + (bad(C.SUPABASE_PUBLISHABLE_KEY) ? '이상' : '정상') + ')');
       let body = null, r = { error: null, data: null };
       try {
         const res = await fetch(C.SUPABASE_URL + '/functions/v1/read-result', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sess.access_token, 'apikey': C.SUPABASE_PUBLISHABLE_KEY }, body: JSON.stringify({ path: ph._up.path }) });
@@ -409,7 +413,7 @@ function wire(room, sl) {
       if (d.score == null) throw new Error('점수를 찾지 못했습니다. 사진이 흐리거나 화면이 작게 찍혔을 수 있습니다. 가까이서 다시 찍거나 직접 입력해 주세요.');
       set('sc', d.score); set('gd', d.good); set('ok', d.ok); set('ng', d.ng);
       info.textContent = '읽은 값입니다. 사진과 비교해서 틀린 곳을 고친 뒤 제출하세요.' + (d.song ? ' · 곡: ' + d.song : '') + (d.nick ? ' · 닉네임: ' + d.nick : '');
-    } catch (e) { info.style.color = 'var(--red)'; info.textContent = e.message || String(e); } finally { b.disabled = false; }
+    } catch (e) { info.style.color = 'var(--red)'; info.textContent = '[' + (window.__stage ? window.__stage() : '?') + ' 단계] ' + (e.message || String(e)); } finally { b.disabled = false; }
   });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
