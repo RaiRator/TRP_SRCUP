@@ -86,7 +86,7 @@ async function renderLobby() {
   document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.getElementById('mode').value, p_password: document.getElementById('pw').value || null }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
     try {
-      await sb.rpc('cleanup_rooms');
+      const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
       const { data, error } = await sb.from('rooms').select('id,code,mode,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
         .in('status', ['waiting', 'picking', 'playing']).gte('created_at', since).order('created_at', { ascending: false });
