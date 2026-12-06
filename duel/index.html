@@ -318,7 +318,7 @@ async function refreshRoom() {
       <div class="row" style="margin-top:8px"><select id="s-diff"><option value="oni" ${(room.config.diff || 'oni') === 'oni' ? 'selected' : ''}>랜덤 난이도: 오니만</option><option value="any" ${room.config.diff === 'any' ? 'selected' : ''}>랜덤 난이도: 우라 포함</option></select></div>
       <div class="row" style="margin-top:8px"><select id="s-mode"><option value="random" ${room.mode === 'random' ? 'selected' : ''}>랜덤 선곡 대결</option><option value="pick" ${room.mode === 'pick' ? 'selected' : ''}>자선곡 대결</option></select></div>
       <div class="row" style="margin-top:8px"><input id="s-pw" data-keep type="text" placeholder="${room.locked ? '새 비밀번호 (비우면 유지)' : '비밀번호 (선택)'}" maxlength="20">${room.locked ? '<label class="mute" style="flex:none"><input type="checkbox" id="s-clr" style="width:auto"> 비밀번호 제거</label>' : ''}</div>
-      <div class="row" style="margin-top:8px"><label class="mute">1곡째 제한(분)<input id="s-t1" data-keep type="number" min="1" max="60" value="${Math.round(tl[0] / 60)}"></label><label class="mute">2곡째 제한(분, 선택 모드)<input id="s-t2" data-keep type="number" min="1" max="60" value="${Math.round((tl[1] || 240) / 60)}"></label><label class="mute">선곡 제한(초)<input id="s-pk" data-keep type="number" min="15" max="600" value="${room.config.pick_secs || 120}"></label></div>
+      <div class="row" style="margin-top:8px"><label class="mute">경기 제한 시간(분, 전체 합계)<input id="s-t" data-keep type="number" min="1" max="60" value="${Math.round(tl.reduce((x, y) => x + y, 0) / 60)}"></label><label class="mute">선곡 제한(초)<input id="s-pk" data-keep type="number" min="15" max="600" value="${room.config.pick_secs || 120}"></label></div>
       <button id="saveset" style="margin-top:8px">설정 저장</button></div>`;
     }
     if (room.status === 'waiting' && room.mode === 'pick' && isHost && players.length === 2) h += '<button id="startpick">선곡 시작</button>';
@@ -328,11 +328,15 @@ async function refreshRoom() {
       else if (amIn) h += '<p class="mute">선곡 완료. 상대를 기다리는 중입니다. (다시 고르려면 아래에서 바꿀 수 있습니다)</p><input id="q" data-keep placeholder="곡 이름 검색"><div id="pk"></div>';
       h += '</div>';
     }
+    if (room.status === 'playing' && sl.length) {
+      const dl = Math.max(...sl.map(s => new Date(s.deadline_at).getTime())), everyoneIn = players.length === 2 && sl.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+      if (!everyoneIn && dl > now) h += `<div class="card"><div class="mute">경기 종료까지 (${nSongs}곡 합계 제한)</div><div class="big" data-dl="${new Date(dl).toISOString()}">&nbsp;</div></div>`;
+    }
     sl.forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
       h += `<div class="mute" style="margin-top:14px">${s.ord} / ${nSongs} 곡째</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
       const allIn = players.length === 2 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
-      h += `<div class="card">` + (allIn ? '<div class="mute">모두 제출 완료</div>' : `<div class="big" ${left > 0 ? `id="left-${s.ord}" data-dl="${esc(s.deadline_at)}"` : ''}>&nbsp;</div>`);
+      h += `<div class="card">` + (allIn ? '<div class="mute">모두 제출 완료</div>' : '<div class="mute">' + (mine ? '제출 완료 · 상대 대기 중' : '결과를 제출해 주세요') + '</div>');
       if (open.includes(s) && amIn && room.status === 'playing') {
         h += `<b>결과 제출</b><p class="mute">결과 화면을 카메라로 촬영해 올려 주세요.</p>
         <input type="file" id="ph-${s.ord}" accept="image/*" capture="environment">
@@ -378,7 +382,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? prompt('비밀번호를 입력하세요') : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
   const lv = q('#leave'); if (lv) lv.onclick = async () => { try { await sb.rpc('leave_room', { p_room: roomId }); location.href = location.pathname; } catch (e) { fail(e); } };
-  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.round(Number(q('#s-t1').value) * 60), p_t2: Math.round(Number(q('#s-t2').value) * 60), p_pick: Math.round(Number(q('#s-pk').value)), p_diff: q('#s-diff').value, p_win: q('#s-win').value });
+  const ss = q('#saveset'); if (ss) ss.onclick = () => rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: q('#s-mode').value, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (q('#s-mode').value === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_diff: q('#s-diff').value, p_win: q('#s-win').value });
   const sp = q('#startpick'); if (sp) sp.onclick = () => rpc('start_picks', { p_room: roomId });
   const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: sl.length + 1 });
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
@@ -395,6 +399,7 @@ function wire(room, sl) {
       const up = await sb.storage.from('results').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
       if (up.error) throw up.error;
       const n = id => { const x = parseInt(g(id).value, 10); return Number.isFinite(x) ? x : null; };
+      g('ph').value = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       await rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: n('gd'), p_ok: n('ok'), p_ng: n('ng') });
     } catch (e) { fail(e); btn.disabled = false; }
   });
