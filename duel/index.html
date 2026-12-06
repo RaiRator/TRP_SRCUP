@@ -179,10 +179,31 @@ async function loadHist() {
     box.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
   } catch (e) { box.textContent = '전적을 불러오지 못했습니다: ' + (e.message || e); }
 }
+async function renderMatches() {
+  clearInterval(timer);
+  $app.innerHTML = `<div class="row"><a class="pill" href="./">← 로비</a></div><h1><span>전체</span> 전적</h1><div class="mute" style="margin-bottom:8px">끝난 경기의 점수와 판정 수입니다. 결과 사진은 참가자와 운영진만 볼 수 있습니다.</div><div id="ml" class="mute">불러오는 중…</div>`;
+  const box = document.getElementById('ml');
+  try {
+    const { data, error } = await sb.rpc('public_matches', { p_limit: 50 }); if (error) throw error;
+    if (!data.length) { box.textContent = '끝난 경기가 없습니다.'; return; }
+    box.innerHTML = data.map(m => {
+      const acc = m.win === 'accuracy', [a, b] = m.players;
+      const nm = id => (m.players.find(p => p.id === id) || {}).name || '?';
+      const tot = {}, miss = {}; m.players.forEach(p => { tot[p.id] = 0; miss[p.id] = false; });
+      for (let o = 1; o <= m.n; o++) m.players.forEach(p => { const x = m.subs.find(y => y.ord === o && y.pid === p.id); if (x) tot[p.id] += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss[p.id] = true; });
+      let res = '무효';
+      if (a && b && !(miss[a.id] && miss[b.id])) { if (miss[a.id]) res = b.name + ' 승'; else if (miss[b.id]) res = a.name + ' 승'; else { const d = acc ? tot[b.id] - tot[a.id] : tot[a.id] - tot[b.id]; res = d === 0 ? '무승부' : (d > 0 ? a.name : b.name) + ' 승'; } }
+      const rows = m.songs.map(s => `<tr><td class="mute">${s.ord}곡 · ${esc(songName(s.no))}</td>` + m.players.map(p => { const x = m.subs.find(y => y.ord === s.ord && y.pid === p.id); return `<td>${x ? Number(x.score).toLocaleString() + `<div class="mute">${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</div>` : '<span class="mute">미제출</span>'}</td>`; }).join('') + '</tr>').join('');
+      return `<div class="card"><div class="row"><b>${esc(m.name || '사설방')}</b><span class="mute" style="text-align:right">${esc(modeLabel(m.mode))} · ${acc ? '가+불가' : '점수'} · ${esc(new Date(m.at).toLocaleDateString('ko-KR'))}</span></div>
+      <div class="win" style="margin:6px 0">${esc(res)}</div><table><tr><th></th>${m.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr>${rows}</table></div>`;
+    }).join('');
+  } catch (e) { box.textContent = '불러오지 못했습니다: ' + (e.message || e); }
+}
 async function renderLobby() {
+  if (new URLSearchParams(location.search).get('matches')) return renderMatches();
   if (new URLSearchParams(location.search).get('mypage')) return renderMy();
   clearInterval(timer);
-  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?mypage=1">마이페이지</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
+  $app.innerHTML = `<div class="row"><span>${esc(me.display_name)} 님</span><a class="pill" href="?matches=1">전체 전적</a><a class="pill" href="?mypage=1">마이페이지</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out">로그아웃</button></div>
   <h2>방 만들기</h2><div class="card"><div class="row"><input id="nm" placeholder="방 이름 (선택)" maxlength="30"></div><div class="row" style="margin-top:8px"><select id="mode"><option value="random">랜덤 선곡 대결</option><option value="pick">자선곡 대결</option></select><input id="pw" placeholder="비밀번호 (선택)" maxlength="20"><button id="mk">만들기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
   <h2>내 전적</h2><div id="hist" class="mute">불러오는 중…</div>`;
@@ -193,7 +214,7 @@ async function renderLobby() {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
-      const { data, error } = await sb.from('rooms').select('id,code,name,mode,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
+      const { data, error } = await sb.from('rooms').select('id,code,name,mode,config,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
         .in('status', ['waiting', 'picking', 'playing']).gte('created_at', since).order('created_at', { ascending: false });
       if (error) throw error;
       const el = document.getElementById('rooms'); if (!el) return;
@@ -203,7 +224,7 @@ async function renderLobby() {
         const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
         const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= 2;
         const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
-        return `<div class="card"><div class="row"><div><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="mute">${esc(host)} · ${modeLabel(r.mode)} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
+        return `<div class="card"><div class="row"><div><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="mute">${esc(host)} · ${modeLabel(r.mode)}${r.config && r.config.win === 'accuracy' ? ' · 가+불가' : ' · 점수'} · ${pl.length}/2 · ${esc(r.status)} · ${esc(r.code)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''}>${label}</button></div></div>`;
       }).join('') : '열린 방이 없습니다. 방을 만들어 보세요.';
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
@@ -284,7 +305,7 @@ async function refreshRoom() {
     const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
     const canReport = lastSub && now < lastSub + 86400000;
 
-    let h = `<div class="row"><button class="ghost" id="leave">나가기</button><span class="mute">${esc(room.name || '방')} · ${esc(modeLabel(room.mode))} · ${esc(room.code)} · ${esc(room.status)}${room.locked ? ' 🔒' : ''}</span></div>`;
+    let h = `<div class="row"><button class="ghost" id="leave">나가기</button><span class="mute">${esc(room.name || '방')} · ${esc(modeLabel(room.mode))} · ${room.config.win === 'accuracy' ? '가+불가' : '점수 합계'} · ${esc(room.code)} · ${esc(room.status)}${room.locked ? ' 🔒' : ''}</span></div>`;
     h += '<div class="card"><b>참가자</b><table>' + players.map(p => `<tr><td>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' (방장)' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' — 선곡 완료' : ' — 선곡 중') : ''}</td><td>${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<button class="ghost" data-kick="${p.profile_id}">강퇴</button>` : ''}</td></tr>`).join('') + '</table>' +
       (players.length < 2 ? '<p class="mute">상대를 기다리는 중입니다. 로비의 열린 방 목록에 표시됩니다.</p>' : '') + '</div>';
 
