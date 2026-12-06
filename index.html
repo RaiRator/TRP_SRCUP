@@ -132,8 +132,13 @@
   }
   .social-btn:active { transform: scale(0.96); }
   .social-btn svg { flex: 0 0 auto; }
-  .hub-back{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #2e3340;background:linear-gradient(135deg,rgba(109,59,255,.25),rgba(58,160,227,.25));color:#eceef2;font-size:13px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .2s}
-  .hub-back:hover,.hub-back:active{transform:translateY(-1px);box-shadow:0 4px 14px rgba(109,59,255,.4)}
+  .hub-back{display:block;position:relative;width:104px;height:40px;flex:none;transition:transform .15s}
+  .hub-back:hover,.hub-back:active{transform:scale(1.06)}
+  .hub-back i{position:absolute;inset:0;-webkit-mask:url(hub/assets/logo.png) center/contain no-repeat;mask:url(hub/assets/logo.png) center/contain no-repeat;background:linear-gradient(110deg,#6d3bff,#3aa0e3,#b07bff,#3aa0e3,#6d3bff);background-size:300% 100%;animation:hubflow 5s linear infinite}
+  .hub-back::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,rgba(109,59,255,.45),transparent);filter:blur(10px);animation:hubglow 3.2s ease-in-out infinite;z-index:-1}
+  @keyframes hubflow{to{background-position:-300% 0}}
+  @keyframes hubglow{0%,100%{opacity:.5}50%{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.hub-back i,.hub-back::before{animation:none}}
   .social-discord:hover, .social-discord:focus-visible { border-color: #5865F2; color: #5865F2; }
   .social-fanding:hover, .social-fanding:focus-visible { border-color: #FF5F8F; color: #FF5F8F; }
   .social-youtube:hover, .social-youtube:focus-visible { border-color: #FF0000; color: #FF0000; }
@@ -1003,7 +1008,7 @@
 <body>
 
 <header>
-  <a class="hub-back" href="https://rairator.github.io/TRP_SRCUP/hub/" aria-label="SRCUP 허브로">🏠 허브</a>
+  <a class="hub-back" href="https://rairator.github.io/TRP_SRCUP/hub/" aria-label="SRCUP 허브로"><i></i></a>
   <h1 id="pageTitle">랜덤 <span>선곡</span></h1>
   <div class="header-actions" id="headerActions">
     <div class="lang-toggle" id="langToggle">
