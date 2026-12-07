@@ -161,6 +161,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .song-card.sm .song-diff-badge{flex-basis:52px;padding-bottom:14px}.song-card.sm .diff-level{font-size:22px}.song-card.sm .diff-name{bottom:5px;font-size:9px}
 .song-card.sm .song-body{padding:8px 12px;gap:2px;align-items:flex-start}.song-card.sm .song-title-jp{font-size:15px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-title-kr{font-size:12px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-meta{font-size:11px}.song-card.sm .song-cat-dot{width:40px;height:40px;right:-14px;bottom:-14px}
 .rankrow.big{font-size:15px}.rankrow.big .rn{font-size:15px}.rankrow.big .rt{font-size:15px;white-space:nowrap}.rankrow.big .rk{font-size:16px}
+.gsong{border:1px solid var(--border);border-radius:14px;padding:8px;background:var(--panel)}.gsong .song-card{margin-bottom:6px}.gline{padding:6px 4px;border-top:1px solid var(--border)}.gline:first-child{border-top:0}.gline .gn{font-weight:700;min-width:0;overflow-wrap:anywhere}.gline .row{align-items:flex-start;gap:12px}.gline .gs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.gline .gsc{font-size:16px}.gline .gcnt{display:flex;gap:8px;font-size:12px;color:var(--dim);font-weight:500;white-space:nowrap}.gline .gcnt i{font-style:normal}.gline small{color:var(--dim);font-weight:400}.gline em{font-style:normal;color:var(--dim)}
 </style>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"></head>
 <body>
@@ -295,13 +296,24 @@ function playerLine(p, m, ph) {
     return `<span class="ps">${esc(T('{0}곡 · ', s.ord))}${x ? Number(x.score).toLocaleString() + ` <small>${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</small>` : '<em>' + esc(T('미제출')) + '</em>'}${pic}</span>`; }).join('');
   return per;
 }
+function photoOf(f) {
+  if (!f) return '';
+  return f.url ? `<a class="pth" href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.url)}" alt="${esc(T('결과 사진'))}" loading="lazy"></a>${f.uploaded_at ? `<small>${esc(T('사진은 {0}에 자동 삭제돼요', new Date(new Date(f.uploaded_at).getTime() + 7 * 864e5).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR')))}</small>` : ''}` : (f.purged_at ? `<small>${esc(T('사진 파기됨'))}</small>` : '');
+}
 function gameDetail(m, n, ph) {
   const rows = rankOf(m.win, m.players, m.songs.map(x => x.ord), m.subs), acc = m.win === 'accuracy';
-  const songs = m.songs.map(s => songCard(s.no, s.diff, esc(T('{0}곡', s.ord)), true)).join('');
+  const nameOf = id => (m.players.find(y => y.id === id) || {}).name || '?';
+  const val = x => acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score;
+  const songs = m.songs.map(sg => {
+    const got = m.players.map(p => ({ p, x: m.subs.find(y => y.ord === sg.ord && y.pid === p.id) }));
+    got.sort((a, b) => (!a.x - !b.x) || (a.x && b.x ? (acc ? val(a.x) - val(b.x) : val(b.x) - val(a.x)) : 0));
+    const meta = esc(T('{0}곡', sg.ord)) + (sg.by ? ' · ' + esc(T('{0} 선곡', nameOf(sg.by))) : '');
+    return `<div class="gsong">${songCard(sg.no, sg.diff, meta, true)}<div class="glines">${got.map(({ p, x }) => `<div class="gline"><div class="row"><span class="gn">${esc(p.name)}</span><span class="gs">${x ? `<b class="gsc">${Number(x.score).toLocaleString()}</b><span class="gcnt"><i>${esc(T('량 {0}', x.good ?? '-'))}</i><i>${esc(T('가 {0}', x.ok ?? '-'))}</i><i>${esc(T('불가 {0}', x.ng ?? '-'))}</i></span>` : '<em>' + esc(T('미제출')) + '</em>'}</span></div>${x ? photoOf(ph && ph[m.id + ':' + sg.ord + ':' + p.id]) : ''}</div>`).join('')}</div></div>`;
+  }).join('');
   return `<div class="card"><div class="row"><b>${n ? esc(T('{0}경기', n)) : esc(T('최종 결과'))}</b><span class="mute" style="text-align:right">${esc(new Date(m.at).toLocaleString(window.SRI ? SRI.loc : 'ko-KR'))}</span></div>
-    <div class="chips" style="margin:8px 0 0"><span class="chip status">${esc(modeLabel(m.mode))}</span><span class="chip status">${acc ? esc(T('가+불가')) : esc(T('점수'))}</span></div>
-    <div class="songlist" style="margin:8px 0">${songs}</div>
-    <div class="ranklist">${rows.map(x => { const p = m.players.find(y => y.id === x.id); return `<div class="rankrow r${Math.min(x.rank, 4)} big"><span class="rk">${x.miss ? '—' : medalOf(x.rank)}</span><span class="rn">${esc(x.name)}<span class="psl">${playerLine(p, m, ph)}</span></span><span class="rt">${x.miss ? esc(T('미제출')) : (acc ? esc(T('가 환산 ')) + x.tot : Number(x.tot).toLocaleString())}</span></div>`; }).join('')}</div></div>`;
+    <div class="chips" style="margin:8px 0"><span class="chip status">${esc(modeLabel(m.mode))}</span><span class="chip status">${acc ? esc(T('가+불가')) : esc(T('점수'))}</span></div>
+    <div class="ranklist">${rows.map(x => `<div class="rankrow r${Math.min(x.rank, 4)} big"><span class="rk">${x.miss ? '—' : medalOf(x.rank)}</span><span class="rn">${esc(x.name)}</span><span class="rt">${x.miss ? esc(T('미제출')) : (acc ? esc(T('가 환산 ')) + x.tot : Number(x.tot).toLocaleString())}</span></div>`).join('')}</div>
+    <div class="songlist" style="margin-top:14px">${songs}</div></div>`;
 }
 async function renderMatch(key) {
   clearInterval(timer);
@@ -676,7 +688,7 @@ async function refreshRoom() {
         h += `<b>결과 제출</b>
         <label class="filebtn" id="fb-${s.ord}" style="margin-top:10px"><span id="fn-${s.ord}">📷 결과 화면 사진 찍기 / 고르기</span><input type="file" id="ph-${s.ord}" accept="image/*" capture="environment"></label>
         <label class="field" style="margin-top:10px"><span>점수 (필수)</span><input id="sc-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="예: 1003530" style="font-size:20px;font-weight:700"></label>
-        <div class="grid3"><label class="field"><span>량(얼쑤)${room.config.win === 'accuracy' ? '' : ' · 선택'}</span><input id="gd-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label class="field"><span>가(좋다)${room.config.win === 'accuracy' ? ' · 필수' : ' · 선택'}</span><input id="ok-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label class="field"><span>불가(에구)${room.config.win === 'accuracy' ? ' · 필수' : ' · 선택'}</span><input id="ng-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label></div>
+        <div class="grid3"><label class="field"><span>량(얼쑤) · 필수</span><input id="gd-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label class="field"><span>가(좋다) · 필수</span><input id="ok-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label class="field"><span>불가(에구) · 필수</span><input id="ng-${s.ord}" data-keep type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label></div>
         <button data-sub="${s.ord}" class="btn-block">제출하기</button>`;
       } else if (mine && !fin) h += '<p class="mute">제출 완료</p>';
       h += '</div>';
@@ -755,9 +767,9 @@ function wire(room, sl) {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
     try {
       const file = g('ph').files[0];
-      const num = (id, max, label, need) => { const raw = String(g(id).value).trim(); if (raw === '') { if (need) throw new Error(label + ' 값을 입력해 주세요. (없으면 0)'); return null; } if (!/^\d+$/.test(raw)) throw new Error(label + ': 0 이상의 정수만 입력할 수 있어요.'); const x = parseInt(raw, 10); if (x > max) throw new Error(label + ': ' + max.toLocaleString() + ' 이하로 입력해 주세요.'); return x; };
+      const num = (id, max, label, need) => { const raw = String(g(id).value).trim(); if (raw === '') { if (need) throw new Error(label + ' 칸이 비어 있어요. 모든 칸을 입력해야 제출할 수 있어요. (없으면 0)'); return null; } if (!/^\d+$/.test(raw)) throw new Error(label + ': 0 이상의 정수만 입력할 수 있어요.'); const x = parseInt(raw, 10); if (x > max) throw new Error(label + ': ' + max.toLocaleString() + ' 이하로 입력해 주세요.'); return x; };
       const acc = room.config.win === 'accuracy';
-      const score = num('sc', 9999999, '점수', true), gd = num('gd', 9999, '량', false), ok = num('ok', 9999, '가', acc), ng = num('ng', 9999, '불가', acc);
+      const score = num('sc', 9999999, '점수', true), gd = num('gd', 9999, '량', true), ok = num('ok', 9999, '가', true), ng = num('ng', 9999, '불가', true);
       if (!file) throw new Error('사진을 선택해 주세요.');
       btn.disabled = true;
       let path;
