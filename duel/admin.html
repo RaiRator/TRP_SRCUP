@@ -39,6 +39,7 @@ img{max-width:100%;height:auto}
 @media(max-width:480px){h1{font-size:19px}.row{flex-direction:column;align-items:stretch}.row>button,.row>a{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .chatbox{margin-top:6px;padding:0 4px;max-height:260px;overflow-y:auto}
+.atabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:0 0 4px;overflow-x:auto}.atab{flex:1;white-space:nowrap;background:var(--panel);border:1px solid var(--border);color:var(--dim)}.atab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 </style>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"></head><body><main>
 <h1>SRCUP <span>운영</span></h1><div class="row"><a class="pill" href="./">← 사설방</a></div><div id="err"></div><div id="app">불러오는 중…</div>
@@ -76,6 +77,7 @@ async function boot() {
   } catch (e) { fail(e); }
 }
 
+let curTab = (() => { try { return sessionStorage.getItem('admTab') || 'rep'; } catch (_) { return 'rep'; } })();
 async function render() {
   const [rp, sub, pf, sn, hr] = await Promise.all([
     sb.from('reports').select('*, rooms(code)').eq('status', 'open').order('created_at'),
@@ -89,21 +91,23 @@ async function render() {
   const meId = (await sb.auth.getSession()).data.session.user.id;
   const urls = {};
   await Promise.all(sub.data.map(async s => { const r = await sb.storage.from('results').createSignedUrl(s.photo_path, 600); urls[s.id] = r.data?.signedUrl; }));
-  let h = `<h2>열린 신고 (${rp.data.length})</h2>` + (rp.data.length ? rp.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))}</div>
+  let hRep = `<h2>열린 신고 (${rp.data.length})</h2>` + (rp.data.length ? rp.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div>${esc(r.reason)}</div>
     <div class="row" style="margin-top:8px"><select id="k-${r.id}" onchange="document.getElementById('d-${r.id}').style.display = this.value === 'suspend' ? '' : 'none'"><option value="">기각</option><option value="warning">인정 · 경고</option><option value="void_record">인정 · 기록 무효</option><option value="suspend">인정 · 일시 정지</option><option value="ban">인정 · 영구 정지</option></select>
     <input id="d-${r.id}" type="number" value="7" style="max-width:80px;display:none" title="정지 일수(일)" placeholder="일수"><button data-rep="${r.id}">처리</button></div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
-  h += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
+  hRep += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
-  h += `<h2>저장된 사진 (${sub.data.length})</h2><div class="mute" style="margin-bottom:8px">사진은 올린 지 7일 뒤 자동 삭제됩니다. 부적절한 사진은 바로 지울 수 있어요. (최근 120장)</div><input id="pq" placeholder="이름 · 방 코드 검색" style="margin-bottom:8px">` + (sub.data.length ? sub.data.map(s => { const left = Math.max(0, Math.ceil((new Date(s.uploaded_at).getTime() + 7 * 864e5 - Date.now()) / 864e5)); return `<div class="card pcard" data-q="${esc(((nm[s.profile_id] || '') + ' ' + (s.rooms?.code || '')).toLowerCase())}"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord < 0 ? '무효 처리된 기록' : s.ord + '번째'} · ${esc(new Date(s.uploaded_at).toLocaleString('ko-KR'))} · 자동 삭제까지 ${left}일</div>
+  let hPic = `<h2>저장된 사진 (${sub.data.length})</h2><div class="mute" style="margin-bottom:8px">사진은 올린 지 7일 뒤 자동 삭제됩니다. 부적절한 사진은 바로 지울 수 있어요. (최근 120장)</div><input id="pq" placeholder="이름 · 방 코드 검색" style="margin-bottom:8px">` + (sub.data.length ? sub.data.map(s => { const left = Math.max(0, Math.ceil((new Date(s.uploaded_at).getTime() + 7 * 864e5 - Date.now()) / 864e5)); return `<div class="card pcard" data-q="${esc(((nm[s.profile_id] || '') + ' ' + (s.rooms?.code || '')).toLowerCase())}"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord < 0 ? '무효 처리된 기록' : s.ord + '번째'} · ${esc(new Date(s.uploaded_at).toLocaleString('ko-KR'))} · 자동 삭제까지 ${left}일</div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 량/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" loading="lazy" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
     <button class="danger" data-del="${s.id}">지금 바로 삭제</button></div>`; }).join('') : '<p class="mute">저장된 사진이 없습니다.</p>');
 
   const cnt = {}; sn.data.forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
-  h += `<h2>이용자 관리 (${pf.data.length})</h2><div class="card"><input id="usq" placeholder="이름 또는 디스코드 ID 검색"><div id="ulist" style="margin-top:8px"></div></div>`;
-  $app.innerHTML = h;
+  let hUsr = `<h2>이용자 관리 (${pf.data.length})</h2><div class="card"><input id="usq" placeholder="이름 또는 디스코드 ID 검색"><div id="ulist" style="margin-top:8px"></div></div>`;
+  const tabs = [['rep', '신고' + (rp.data.length ? ' (' + rp.data.length + ')' : ''), hRep], ['pic', '저장된 사진 (' + sub.data.length + ')', hPic], ['usr', '이용자', hUsr]];
+  $app.innerHTML = '<div class="atabs">' + tabs.map(t => `<button class="atab${curTab === t[0] ? ' on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('') + '</div>' + tabs.map(t => `<div class="apane" data-pane="${t[0]}" style="display:${curTab === t[0] ? '' : 'none'}">${t[2]}</div>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { curTab = b.dataset.tab; try { sessionStorage.setItem('admTab', curTab); } catch (_) {} document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-pane]').forEach(x => { x.style.display = x.dataset.pane === curTab ? '' : 'none'; }); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-chat]').forEach(b => b.onclick = async () => {
     const box = document.getElementById('cb-' + b.dataset.chat); if (!box) return;
     if (box.innerHTML) { box.innerHTML = ''; return; }
