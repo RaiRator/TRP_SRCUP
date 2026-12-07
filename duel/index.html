@@ -332,7 +332,7 @@ async function renderMatch(key) {
       await Promise.all(rows.map(async x => { let url = null; if (x.photo_path) { const u = await sb.storage.from('results').createSignedUrl(x.photo_path, 3600); url = u.data && u.data.signedUrl; } ph[x.room_id + ':' + x.ord + ':' + x.profile_id] = { url, uploaded_at: x.uploaded_at, purged_at: x.purged_at }; }));
     } catch (e) {}
     box.className = '';
-    box.innerHTML = `<h1 style="margin-top:14px">${esc(last.name || '사설방')}</h1><div class="chips" style="margin:-6px 0 12px"><span class="chip status">${esc(modeLabel(last.mode))}</span><span class="chip status">${last.win === 'accuracy' ? esc(T('가+불가')) : esc(T('점수'))}</span><span class="chip status">${T('{0}명 참가', last.players.length)}</span>${list.length > 1 ? `<span class="chip status">${T('{0}경기', list.length)}</span>` : ''}</div>` + list.slice().reverse().map((m, i) => gameDetail(m, list.length > 1 ? list.length - i : 0, ph)).join('');
+    box.innerHTML = `<h1 style="margin-top:14px">${esc(last.name || '사설방')}</h1><div class="chips" style="margin:-6px 0 12px"><span class="chip status">${esc(modeLabel(last.mode))}</span><span class="chip status">${last.win === 'accuracy' ? esc(T('가+불가')) : esc(T('점수'))}</span><span class="chip status">${T('{0}명 참가', last.players.length)}</span>${list.length > 1 ? `<span class="chip status">${T('{0}경기', list.length)}</span>` : ''}</div>` + list.map((m, i) => gameDetail(m, list.length > 1 ? i + 1 : 0, ph)).join('');
   } catch (e) { box.className = 'mute'; box.textContent = T('불러오지 못했습니다: {0}', e.message || e); }
 }
 async function loadHist() {
