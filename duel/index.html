@@ -97,7 +97,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .filebtn{transition:background .2s,transform .12s}.filebtn:active{transform:scale(.98)}
 .chip.s-playing{animation:pulse 2s infinite;--c:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.brand{display:flex;align-items:center;gap:12px}.brand a{display:block}.brand .bt{color:var(--dim);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}.hubnav{display:flex;gap:8px;margin:0 0 12px}.hubnav a{flex:1;text-align:center}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:8px}.brand>a{max-width:100%}.brand a{display:block}.brand .bt{color:var(--dim);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}.hubnav{display:flex;gap:8px;margin:0 0 12px}.hubnav a{flex:1;text-align:center}
 
 #chat[hidden]{display:none}
 #chatfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;padding:0;font-size:24px;background:linear-gradient(135deg,#6d3bff,#3aa0e3);border:0;box-shadow:0 6px 20px rgba(109,59,255,.45)}
