@@ -157,6 +157,10 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .rankrow.r1{background:linear-gradient(90deg,#3a2f12,#232733);border:1px solid #6b5416}
 .histcard .ranklist{margin-top:6px}
 .songlist{display:flex;flex-direction:column;gap:8px}.songlist .song-card{margin:0}
+.songlist .song-card,.card .song-card.sm{min-height:0;border-width:1px;border-radius:12px;box-shadow:none;animation:none;margin:0}
+.song-card.sm .song-diff-badge{flex-basis:52px;padding-bottom:14px}.song-card.sm .diff-level{font-size:22px}.song-card.sm .diff-name{bottom:5px;font-size:9px}
+.song-card.sm .song-body{padding:8px 12px;gap:2px;align-items:flex-start}.song-card.sm .song-title-jp{font-size:15px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-title-kr{font-size:12px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-meta{font-size:11px}.song-card.sm .song-cat-dot{width:40px;height:40px;right:-14px;bottom:-14px}
+.rankrow.big{font-size:15px}.rankrow.big .rn{font-size:15px}.rankrow.big .rt{font-size:15px;white-space:nowrap}.rankrow.big .rk{font-size:16px}
 </style>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"></head>
 <body>
@@ -293,7 +297,7 @@ function playerLine(p, m, ph) {
 }
 function gameDetail(m, n, ph) {
   const rows = rankOf(m.win, m.players, m.songs.map(x => x.ord), m.subs), acc = m.win === 'accuracy';
-  const songs = m.songs.map(s => songCard(s.no, s.diff, esc(T('{0}곡', s.ord)))).join('');
+  const songs = m.songs.map(s => songCard(s.no, s.diff, esc(T('{0}곡', s.ord)), true)).join('');
   return `<div class="card"><div class="row"><b>${n ? esc(T('{0}경기', n)) : esc(T('최종 결과'))}</b><span class="mute" style="text-align:right">${esc(new Date(m.at).toLocaleString(window.SRI ? SRI.loc : 'ko-KR'))}</span></div>
     <div class="chips" style="margin:8px 0 0"><span class="chip status">${esc(modeLabel(m.mode))}</span><span class="chip status">${acc ? esc(T('가+불가')) : esc(T('점수'))}</span></div>
     <div class="songlist" style="margin:8px 0">${songs}</div>
@@ -480,9 +484,9 @@ async function renderRoom() {
 
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
-function songCard(no, diff, meta) {
+function songCard(no, diff, meta, sm) {
   const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? s.title : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : '';
-  return `<div class="song-card"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
+  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
 }
 
 const GR = { 8: ['하','중하','중','중상','상','최상','등급없음'], 9: ['하','중하','중','중상','상','최상','등급없음'], 10: ['하','중하','중','중상','상','최상','최상+','졸업','졸업+','개인차','등급없음'] };
@@ -695,7 +699,7 @@ async function refreshRoom() {
         : '<div class="mute" style="margin:8px 0">방장이 계속할지 정하는 중입니다.</div>' + '<button id="byebye" class="ghost btn-block">나가기</button>') + '</div>';
     }
     if (rounds.length) {
-      h += '<h2>경기 기록</h2>' + rounds.map(s => `<div class="card">${songCard(s.song_no, s.difficulty, esc(T('{0}곡', s.ord)))}<table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); const ph = x ? (urls[x.id] ? `<a class="pth" href="${esc(urls[x.id])}" target="_blank" rel="noopener"><img src="${esc(urls[x.id])}" alt="${esc(T('결과 사진'))}" loading="lazy"></a>${x.uploaded_at ? `<div class="mute">${esc(T('사진은 {0}에 자동 삭제돼요', new Date(new Date(x.uploaded_at).getTime() + 7 * 864e5).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR')))}</div>` : ''}` : (x.purged_at ? '<span class="mute">사진 파기됨</span>' : '')) : '';
+      h += '<h2>경기 기록</h2>' + rounds.map(s => `<div class="card">${songCard(s.song_no, s.difficulty, esc(T('{0}곡', s.ord)), true)}<table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); const ph = x ? (urls[x.id] ? `<a class="pth" href="${esc(urls[x.id])}" target="_blank" rel="noopener"><img src="${esc(urls[x.id])}" alt="${esc(T('결과 사진'))}" loading="lazy"></a>${x.uploaded_at ? `<div class="mute">${esc(T('사진은 {0}에 자동 삭제돼요', new Date(new Date(x.uploaded_at).getTime() + 7 * 864e5).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR')))}</div>` : ''}` : (x.purged_at ? '<span class="mute">사진 파기됨</span>' : '')) : '';
         return `<tr><td>${esc(p.profiles?.display_name)}</td><td>${x ? Number(x.score).toLocaleString() : '—'}</td><td class="mute">${x ? [x.good, x.ok, x.ng].map(v => v ?? '-').join(' / ') : ''}</td></tr>${ph ? `<tr><td colspan="3">${ph}</td></tr>` : ''}`; }).join('') + '</table></div>').join('');
     }
     if (canReport && players.length >= 2 && amIn) {
