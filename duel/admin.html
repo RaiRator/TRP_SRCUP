@@ -53,6 +53,17 @@ const fail = e => { $err.textContent = (e && e.message) || String(e); };
 const songs = new Map();
 const songName = n => { const s = songs.get(n); return s ? (s.title_ko || s.title) : '곡 #' + n; };
 
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function confirmSkip(msg) {
+  try { if (localStorage.getItem('rvSkip') === today()) return Promise.resolve(true); } catch (e) {}
+  return new Promise(res => {
+    const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:100;padding:16px';
+    w.innerHTML = '<div class="card" style="max-width:360px;width:100%;margin:0"><p style="margin:0 0 12px">' + msg + '</p><label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="sk"> 오늘은 다시 묻지 않기</label><div style="display:flex;gap:8px"><button class="ghost" id="no" style="flex:1">취소</button><button id="yes" style="flex:1">확인</button></div></div>';
+    document.body.appendChild(w);
+    w.querySelector('#no').onclick = () => { w.remove(); res(false); };
+    w.querySelector('#yes').onclick = () => { if (w.querySelector('#sk').checked) { try { localStorage.setItem('rvSkip', today()); } catch (e) {} } w.remove(); res(true); };
+  });
+}
 async function boot() {
   try {
     const { data: { session } } = await sb.auth.getSession();
@@ -87,7 +98,7 @@ async function render() {
   h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 량/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
-    <button data-rev="${s.id}">검수 완료 · 사진 삭제</button></div>`).join('') : '<p class="mute">없습니다.</p>');
+    <button data-rev="${s.id}">검수 완료 · 7일 뒤 삭제</button></div>`).join('') : '<p class="mute">없습니다.</p>');
 
   const cnt = {}; sn.data.forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
@@ -113,11 +124,8 @@ async function render() {
   document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
     try {
       $err.textContent = '';
-      if (!confirm('검수를 완료하면 사진이 영구 삭제됩니다. 계속할까요?')) return;
+      if (!(await confirmSkip('검수를 완료하면 사진이 7일 뒤에 삭제됩니다. (그때까지 참가자가 저장할 수 있어요) 계속할까요?'))) return;
       const s = sub.data.find(x => x.id === b.dataset.rev);
-      const rm = await sb.storage.from('results').remove([s.photo_path]);
-      if (rm.error) throw rm.error;
-      if (!rm.data || !rm.data.length) throw new Error('사진을 삭제하지 못했습니다. 이 방에 처리되지 않은 신고가 있는지 확인해 주세요.');
       await act('review_submission', { p_id: s.id });
     } catch (e) { fail(e); }
   });

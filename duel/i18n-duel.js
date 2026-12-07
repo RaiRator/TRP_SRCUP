@@ -121,6 +121,13 @@ if (window.SRI) SRI.add({
   '전체 곡에서 뽑아요': ['Drawing from all songs', '全曲から抽選します'],
 
   // ── 곡 뽑기 / 선곡 / 리롤
+  '곡 취소 (곡 정하기 전으로)': ['Cancel song (back to before picking)', '曲をキャンセル(選曲前に戻る)'],
+  '{0} 나감': ['{0} left', '{0} が退出'],
+  '취소': ['Cancel', 'キャンセル'], '확인': ['OK', '確認'], '검색 결과': ['Search results', '検索結果'], '검색 결과가 없습니다.': ['No results.', '結果がありません。'],
+  '부분 제출': ['Partially submitted', '一部提出'], '{0}경기': ['Game {0}', '第{0}試合'], '경기 제한': ['Match limit', '試合制限'], '방장만 바꿀 수 있어요': ['Only the host can change these', 'ホストのみ変更できます'],
+  '최근 대전 내역': ['Recent Matches', '最近の対戦履歴'], '계속하기 (같은 방에서 이어서)': ['Continue (in this room)', '続ける(この部屋で続行)'],
+  '운영진 확인됨 · {0} 삭제 예정': ['Reviewed by admins · deletes on {0}', '運営確認済み · {0} に削除予定'],
+  '대전 내역을 불러오지 못했습니다: {0}': ['Could not load match history: {0}', '対戦履歴を読み込めませんでした: {0}'],
   '곡 뽑기': ['Draw song', '曲を引く'], '곡 뽑기 (서버 랜덤)': ['Draw song (server random)', '曲を引く(サーバーランダム)'],
   '선곡 시작': ['Start picking', '選曲開始'], '경기 시작': ['Start match', '試合開始'], '경기 시작 (타이머 시작)': ['Start match (timer starts)', '試合開始(タイマー開始)'],
   '이번 곡': ['This song', '今回の曲'], '{0}번째 곡': ['Song #{0}', '{0}曲目'], '{0} / {1} 곡째': ['Song {0} of {1}', '{0} / {1} 曲目'],
