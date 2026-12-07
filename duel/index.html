@@ -41,6 +41,7 @@ button{padding:10px 16px}
 .pill{min-height:40px}
 table .chip{white-space:nowrap;margin-left:4px;padding:2px 8px}.brand .bt{white-space:nowrap}td:first-child{width:100%}td .ghost{white-space:nowrap}
 h1.brand{justify-content:center;text-align:center}h1.brand .hsocial{margin-left:0;width:100%;justify-content:center;align-items:center}
+body:has(#pk.sheet) #chatfab{display:none}
 body{line-height:1.55;font-size:15px}.mute{font-size:13.5px;line-height:1.5}h2{margin:26px 0 10px;font-size:13px}
 .card{padding:16px 16px}.card+.card{margin-top:12px}
 .hello{margin:4px 0 8px}.hello .who{font-size:22px;line-height:1.3;word-break:break-all}.hello .who b{font-weight:800}.hello .who span{color:var(--dim);font-size:16px}.hello .mute{margin-top:2px}.navrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
@@ -368,13 +369,13 @@ async function renderLobby() {
       if (error) throw error;
       const el = document.getElementById('rooms'); if (!el) return;
       el.className = '';
-      el.innerHTML = data.length ? data.map(r => {
+      morphInto(el, data.length ? data.map(r => {
         const pl = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready');
         const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
         const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= capOf(r);
         const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
         return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span></div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''} style="flex:none">${label}</button></div></div>`;
-      }).join('') : '<div class="card mute" style="text-align:center">지금 열린 방이 없습니다.<br>위에서 방을 만들어 상대를 기다려 보세요.</div>';
+      }).join('') : '<div class="card mute" style="text-align:center">지금 열린 방이 없습니다.<br>위에서 방을 만들어 상대를 기다려 보세요.</div>');
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
           $err.textContent = '';
@@ -428,7 +429,24 @@ function startChat() {
   poll(); setInterval(poll, 2500);
 }
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
-let mkMode = 'random';
+let mkMode = 'random', pickHold = 0;
+// 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
+function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(root, t.content); }
+function morphKids(a, b) {
+  const A = [...a.childNodes], B = [...b.childNodes], n = Math.max(A.length, B.length);
+  for (let i = 0; i < n; i++) {
+    const x = A[i], y = B[i];
+    if (!y) { x.remove(); continue; }
+    if (!x) { a.appendChild(y); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y, x); continue; }
+    if (x.nodeType === 3 || x.nodeType === 8) { if (x.data !== y.data) x.data = y.data; continue; }
+    for (const at of [...x.attributes]) if (!y.hasAttribute(at.name) && !(x.nodeName === 'DETAILS' && at.name === 'open')) x.removeAttribute(at.name);
+    for (const at of [...y.attributes]) { if (x.nodeName === 'DETAILS' && at.name === 'open') continue; if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); }
+    if (x.nodeName === 'INPUT' || x.nodeName === 'TEXTAREA' || x.nodeName === 'SELECT' || x.hasAttribute('data-dl')) continue;
+    morphKids(x, y);
+  }
+}
+window.addEventListener('focus', () => { if (pickHold) setTimeout(() => { pickHold = 0; }, 2500); });
 function askText(title, ph) {
   return new Promise(res => {
     const w = document.createElement('div'); w.className = 'modal';
@@ -557,7 +575,7 @@ async function refreshRoom() {
       <h1 class="room-title" style="border:0;padding:0;margin:4px 0 0;font-size:20px">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>
       <div class="chips"><span class="chip s-${esc(room.status)}">${esc(STATUS_KO[room.status] || room.status)}</span><span class="chip status">${esc(modeLabel(room.mode))}</span><span class="chip status">${rule}</span></div>`;
     { const cur = (preview ? pre : null) || open[0] || rounds[rounds.length - 1];
-      if (cur && (room.status === 'waiting' || room.status === 'picking' || room.status === 'playing')) { const dl = cur.deadline_at ? Math.max(0, new Date(cur.deadline_at).getTime() - now) : null; h += `<div class="songbar"><span class="sd">${esc(T(cur.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="sn">${esc(songName(cur.song_no))}</span>${dl !== null && room.status === 'playing' ? `<span class="st" data-dl="${esc(cur.deadline_at)}">${fmtLeft(dl)}</span>` : ''}</div>`; } }
+      if (cur && (room.status === 'waiting' || room.status === 'picking' || room.status === 'playing')) { const dl = cur.deadline_at ? Math.max(0, new Date(cur.deadline_at).getTime() - now) : null; h += `<div class="songbar"><span class="sd">${esc(T(cur.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="sn">${esc(songName(cur.song_no))}</span>${dl !== null && room.status === 'playing' ? `<span class="st" data-dl="${esc(cur.deadline_at)}"></span>` : ''}</div>`; } }
     // 지금 할 일 안내
     let g = null;
     const full2 = players.length === 2;
@@ -675,10 +693,10 @@ async function refreshRoom() {
     }
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString(window.SRI ? SRI.loc : 'ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
-    const busy = [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+    const busy = Date.now() < pickHold || [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
     if ($app.dataset.sig !== h && !busy) {
       const keep = [...document.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
-      const sy = window.scrollY; $app.innerHTML = h; $app.dataset.sig = h; window.scrollTo(0, sy);
+      const sy = window.scrollY; morphInto($app, h); $app.dataset.sig = h; window.scrollTo(0, sy);
       keep.forEach(([i, v]) => { const el = document.getElementById(i); if (el && v) el.value = v; });
       wire(room, sl);
     }
@@ -713,10 +731,10 @@ function wire(room, sl) {
   const d = q('#draw'); if (d) d.onclick = () => rpc('draw_song', { p_room: roomId, p_ord: sl.length + 1 });
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
   const v = q('#void'); if (v) v.onclick = () => rpc('reset_room', { p_room: roomId });
-  document.querySelectorAll('input[type=file]').forEach(i => i.onchange = () => {
+  document.querySelectorAll('input[type=file]').forEach(i => { i.onclick = () => { pickHold = Date.now() + 180000; }; i.onchange = () => { pickHold = 0;
     const ord = i.id.replace('ph-', ''), lab = document.getElementById('fb-' + ord), nm = document.getElementById('fn-' + ord), f = i.files[0];
     if (lab) lab.classList.toggle('has', !!f); if (nm) nm.textContent = f ? T('✅ 사진 선택됨 · {0}', f.name.length > 22 ? f.name.slice(0, 10) + '…' + f.name.slice(-8) : f.name) : T('📷 결과 화면 사진 찍기 / 고르기');
-  });
+  }; });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
     try {
