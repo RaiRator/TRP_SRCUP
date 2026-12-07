@@ -89,7 +89,7 @@ create or replace function update_room(p_room uuid, p_name text, p_mode text, p_
   p_clear_password boolean default false, p_t1 int default 300, p_t2 int default 240, p_pick int default 120,
   p_diff text default null, p_win text default null) returns void
 language plpgsql security definer set search_path = public, extensions as $$
-declare rm rooms; nm text; keep_diff text; keep_win text; closed jsonb; keep_filter jsonb;
+declare rm rooms; nm text; keep_diff text; keep_win text; cl jsonb; keep_filter jsonb;
 begin
   select * into rm from rooms where id=p_room;
   if rm.host_id is distinct from auth.uid() then raise exception 'host only'; end if;
@@ -100,16 +100,16 @@ begin
   if p_win is not null and p_win not in ('score','accuracy') then raise exception 'bad win rule'; end if;
   nm := nullif(trim(coalesce(p_name,'')),'');
   if nm is not null and length(nm)>30 then raise exception 'name too long'; end if;
-  closed := coalesce(rm.config->'closed','[]'::jsonb);
+  cl := coalesce(rm.config->'closed','[]'::jsonb);
   if p_mode='pick' then
     if (select count(*) from room_players where room_id=p_room and status in ('joined','ready'))>2 then raise exception 'duel needs 2 players'; end if;
-    closed := (select coalesce(jsonb_agg(s),'[]'::jsonb) from generate_series(3,16) s);
+    cl := (select coalesce(jsonb_agg(s),'[]'::jsonb) from generate_series(3,16) s);
   end if;
   keep_diff := coalesce(p_diff, rm.config->>'diff', 'oni');
   keep_win := coalesce(p_win, rm.config->>'win', 'score');
   keep_filter := coalesce(rm.config->'filter', '{}'::jsonb);
   update rooms set name=nm, mode=p_mode,
-    config=room_config(p_mode,p_t1,p_t2,p_pick) || jsonb_build_object('diff',keep_diff,'win',keep_win,'closed',closed,'filter',keep_filter) where id=p_room;
+    config=room_config(p_mode,p_t1,p_t2,p_pick) || jsonb_build_object('diff',keep_diff,'win',keep_win,'closed',cl,'filter',keep_filter) where id=p_room;
   if p_clear_password then
     delete from room_secrets where room_id=p_room; update rooms set locked=false where id=p_room;
   elsif coalesce(length(p_password),0)>0 then

@@ -79,7 +79,7 @@ async function boot() {
 async function render() {
   const [rp, sub, pf, sn, hr] = await Promise.all([
     sb.from('reports').select('*, rooms(code)').eq('status', 'open').order('created_at'),
-    sb.from('submissions').select('*, rooms(code)').is('reviewed_at', null).not('photo_path', 'is', null).order('uploaded_at'),
+    sb.from('submissions').select('*, rooms(code)').not('photo_path', 'is', null).order('uploaded_at', { ascending: false }).limit(120),
     sb.from('profiles').select('*').order('created_at', { ascending: false }),
     sb.from('sanctions').select('profile_id,kind,reason,created_at').order('created_at', { ascending: false }),
     sb.from('reports').select('*, rooms(code)').neq('status', 'open').order('created_at', { ascending: false }).limit(30)
@@ -95,10 +95,10 @@ async function render() {
     <input id="d-${r.id}" type="number" value="7" style="max-width:80px;display:none" title="정지 일수(일)" placeholder="일수"><button data-rep="${r.id}">처리</button></div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
   h += `<h2>지난 신고 처리 (${hr.data.length})</h2>` + (hr.data.length ? hr.data.map(r => `<div class="card"><div class="mute">방 ${esc(r.rooms?.code)} · ${esc(new Date(r.created_at).toLocaleString('ko-KR'))} · <b>${r.status === 'upheld' ? '인정' : '기각'}</b>${r.resolved_by ? ' · 처리 ' + esc(nm[r.resolved_by] || '?') : ''}</div>
     <div>${esc(nm[r.reporter_id])} → <b>${esc(nm[r.target_id])}</b></div><div class="mute">${esc(r.reason)}</div><button class="ghost" data-chat="${r.room_id}" style="margin-top:8px">대화 보기</button><div class="chatbox" id="cb-${r.room_id}"></div></div>`).join('') : '<p class="mute">없습니다.</p>');
-  h += `<h2>검수 대기 사진 (${sub.data.length})</h2>` + (sub.data.length ? sub.data.map(s => `<div class="card"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord}번째 </div>
+  h += `<h2>저장된 사진 (${sub.data.length})</h2><div class="mute" style="margin-bottom:8px">사진은 올린 지 7일 뒤 자동 삭제됩니다. 부적절한 사진은 바로 지울 수 있어요. (최근 120장)</div><input id="pq" placeholder="이름 · 방 코드 검색" style="margin-bottom:8px">` + (sub.data.length ? sub.data.map(s => { const left = Math.max(0, Math.ceil((new Date(s.uploaded_at).getTime() + 7 * 864e5 - Date.now()) / 864e5)); return `<div class="card pcard" data-q="${esc(((nm[s.profile_id] || '') + ' ' + (s.rooms?.code || '')).toLowerCase())}"><div class="mute">방 ${esc(s.rooms?.code)} · ${s.ord < 0 ? '무효 처리된 기록' : s.ord + '번째'} · ${esc(new Date(s.uploaded_at).toLocaleString('ko-KR'))} · 자동 삭제까지 ${left}일</div>
     <div><b>${esc(nm[s.profile_id])}</b> · 점수 ${Number(s.score).toLocaleString()} · 량/가/불가 ${[s.good, s.ok, s.ng].map(v => v ?? '-').join(' / ')}</div>
-    ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
-    <button data-rev="${s.id}">검수 완료 · 7일 뒤 삭제</button></div>`).join('') : '<p class="mute">없습니다.</p>');
+    ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" loading="lazy" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
+    <button class="danger" data-del="${s.id}">지금 바로 삭제</button></div>`; }).join('') : '<p class="mute">저장된 사진이 없습니다.</p>');
 
   const cnt = {}; sn.data.forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
@@ -121,12 +121,16 @@ async function render() {
   const act = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; await render(); } catch (e) { fail(e); } };
   drawUsers(); document.getElementById('usq').oninput = drawUsers;
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const id = b.dataset.rep, k = document.getElementById('k-' + id).value; act('resolve_report', { p_report: id, p_uphold: !!k, p_kind: k || null, p_days: parseInt(document.getElementById('d-' + id).value, 10) || 7 }); });
-  document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
+  const pq = document.getElementById('pq'); if (pq) pq.oninput = () => { const t = pq.value.trim().toLowerCase(); document.querySelectorAll('.pcard').forEach(c => { c.style.display = !t || c.dataset.q.includes(t) ? '' : 'none'; }); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     try {
       $err.textContent = '';
-      if (!(await confirmSkip('검수를 완료하면 사진이 7일 뒤에 삭제됩니다. (그때까지 참가자가 저장할 수 있어요) 계속할까요?'))) return;
-      const s = sub.data.find(x => x.id === b.dataset.rev);
-      await act('review_submission', { p_id: s.id });
+      if (!(await confirmSkip('이 사진을 지금 바로 삭제합니다. 되돌릴 수 없어요. 계속할까요?'))) return;
+      const s = sub.data.find(x => x.id === b.dataset.del);
+      const rm = await sb.storage.from('results').remove([s.photo_path]);
+      if (rm.error) throw rm.error;
+      if (!rm.data || !rm.data.length) throw new Error('사진 파일을 삭제하지 못했습니다.');
+      await act('admin_purge_submission', { p_id: s.id });
     } catch (e) { fail(e); }
   });
 }
