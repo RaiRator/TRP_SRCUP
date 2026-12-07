@@ -40,6 +40,15 @@ input,select,button{min-height:44px;font-size:16px}
 button{padding:10px 16px}
 .pill{min-height:40px}
 table .chip{white-space:nowrap;margin-left:4px;padding:2px 8px}.brand .bt{white-space:nowrap}td:first-child{width:100%}td .ghost{white-space:nowrap}
+body{line-height:1.55;font-size:15px}.mute{font-size:13.5px;line-height:1.5}h2{margin:26px 0 10px;font-size:13px}
+.card{padding:16px 16px}.card+.card{margin-top:12px}
+.hello{margin:4px 0 8px}.hello .who{font-size:22px;line-height:1.3;word-break:break-all}.hello .who b{font-weight:800}.hello .who span{color:var(--dim);font-size:16px}.hello .mute{margin-top:2px}.navrow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+a.histcard{display:block;color:inherit;text-decoration:none}a.histcard:active{transform:scale(.99)}a.histcard:hover{border-color:var(--blue)}
+.mtitle{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mdate{flex:none!important;white-space:nowrap}
+.mtops{display:flex;flex-direction:column;gap:6px}.mtop{display:flex;gap:10px;align-items:center;background:var(--panel-alt);border-radius:10px;padding:8px 12px;font-weight:700}.mtop i{font-style:normal;width:28px;text-align:center}.mmore{margin-top:10px;color:var(--blue);font-weight:700;font-size:13px;text-align:right}
+.rankrow.big{align-items:flex-start}.rankrow .rn{flex:1;min-width:0;word-break:break-all}.psl{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-weight:400;font-size:12.5px;color:var(--dim)}.psl .ps{white-space:nowrap}.psl small{opacity:.8}.psl em{font-style:normal}
+.chip{line-height:1.4}.chips{gap:6px}
+.sh,.sl{letter-spacing:.02em}
 @keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:none;opacity:1}}@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(227,54,74,.35)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes slidein{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 .loading{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--dim);padding:48px 0}.loading i{width:18px;height:18px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
 .result{animation:pop .45s cubic-bezier(.2,1.3,.4,1)}.timerbar.warn{animation:pulse 1s infinite}
@@ -264,23 +273,44 @@ function groupMatches(data) {
   data.forEach(m => { const k = m.series || m.id; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
   return [...g.values()].map(list => list.sort((x, y) => new Date(x.at) - new Date(y.at)));
 }
-function gameBlock(m, n) {
-  const ords = m.songs.map(s => s.ord), rows = rankOf(m.win, m.players, ords, m.subs);
-  const songRows = m.songs.map(s => `<tr><td class="mute">${T('{0}곡 · ', s.ord)}${esc(songName(s.no))}</td>` + m.players.map(p => { const x = m.subs.find(y => y.ord === s.ord && y.pid === p.id); return `<td>${x ? Number(x.score).toLocaleString() + `<div class="mute">${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</div>` : '<span class="mute">' + esc(T('미제출')) + '</span>'}</td>`; }).join('') + '</tr>').join('');
-  return `<div style="margin-top:10px">${n ? `<div class="mute">${esc(T('{0}경기', n))}</div>` : ''}${rankHtml(rows, m.win)}<details class="evlog"><summary>${esc(T('곡별 점수 보기'))}</summary><div style="overflow-x:auto"><table><tr><th></th>${m.players.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr>${songRows}</table></div></details></div>`;
+const medalOf = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : T('{0}위', r);
+function matchCard(list) {
+  const last = list[list.length - 1], rows = rankOf(last.win, last.players, last.songs.map(x => x.ord), last.subs), key = last.series || last.id;
+  const top = rows.slice(0, 3).map(x => `<span class="mtop"><i>${x.miss ? '—' : medalOf(x.rank)}</i>${esc(x.name)}</span>`).join('');
+  return `<a class="card histcard" href="?match=${esc(key)}"><div class="row"><b class="mtitle">${esc(last.name || '사설방')}</b><span class="mute mdate">${esc(new Date(last.at).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR'))}</span></div>
+    <div class="chips" style="margin:6px 0 8px"><span class="chip status">${esc(modeLabel(last.mode))}</span><span class="chip status">${last.win === 'accuracy' ? esc(T('가+불가')) : esc(T('점수'))}</span><span class="chip status">${T('{0}명 참가', last.players.length)}</span>${list.length > 1 ? `<span class="chip status">${T('{0}경기', list.length)}</span>` : ''}</div>
+    <div class="mtops">${top}</div><div class="mmore">${esc(T('자세히 보기'))} ›</div></a>`;
 }
-function matchCard(list, compact) {
-  const last = list[list.length - 1], more = list.length > 1;
-  return `<div class="card"><div class="row"><b>${esc(last.name || '사설방')}</b><span class="mute" style="text-align:right">${esc(modeLabel(last.mode))} · ${last.win === 'accuracy' ? esc(T('가+불가')) : esc(T('점수'))} · ${esc(new Date(last.at).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR'))}</span></div>
-    <div class="mute" style="margin:4px 0">${T('{0}명 참가', last.players.length)}${more ? ' · ' + T('{0}경기', list.length) : ''}</div>
-    ${compact ? gameBlock(last, 0) : (more ? list.slice().reverse().map((m, i) => gameBlock(m, list.length - i)).join('') : gameBlock(last, 0))}</div>`;
+function playerLine(p, m, rowsRank) {
+  const per = m.songs.map(s => { const x = m.subs.find(y => y.ord === s.ord && y.pid === p.id); return `<span class="ps">${esc(T('{0}곡 · ', s.ord))}${x ? Number(x.score).toLocaleString() + ` <small>${[x.good, x.ok, x.ng].map(v => v ?? '-').join('/')}</small>` : '<em>' + esc(T('미제출')) + '</em>'}</span>`; }).join('');
+  return per;
+}
+function gameDetail(m, n) {
+  const rows = rankOf(m.win, m.players, m.songs.map(x => x.ord), m.subs), acc = m.win === 'accuracy';
+  const songs = m.songs.map(s => `<span class="chip status">${esc(T('{0}곡 · ', s.ord))}${esc(songName(s.no))} · ${esc(T(s.diff === 'ura' ? '우라' : '오니'))}</span>`).join('');
+  return `<div class="card"><div class="row"><b>${n ? esc(T('{0}경기', n)) : esc(T('최종 결과'))}</b><span class="mute" style="text-align:right">${esc(new Date(m.at).toLocaleString(window.SRI ? SRI.loc : 'ko-KR'))}</span></div>
+    <div class="chips" style="margin:8px 0">${songs}</div>
+    <div class="ranklist">${rows.map(x => { const p = m.players.find(y => y.id === x.id); return `<div class="rankrow r${Math.min(x.rank, 4)} big"><span class="rk">${x.miss ? '—' : medalOf(x.rank)}</span><span class="rn">${esc(x.name)}<span class="psl">${playerLine(p, m)}</span></span><span class="rt">${x.miss ? esc(T('미제출')) : (acc ? esc(T('가 환산 ')) + x.tot : Number(x.tot).toLocaleString())}</span></div>`; }).join('')}</div></div>`;
+}
+async function renderMatch(key) {
+  clearInterval(timer);
+  $app.innerHTML = `<div class="row"><a class="pill" href="?matches=1">← ${esc(T('대전 내역'))}</a></div><div id="md" class="loading"><i></i>${esc(T('불러오는 중…'))}</div>`;
+  const box = document.getElementById('md');
+  try {
+    const { data, error } = await sb.rpc('public_matches', { p_limit: 100 }); if (error) throw error;
+    const list = data.filter(m => (m.series || m.id) === key).sort((x, y) => new Date(x.at) - new Date(y.at));
+    if (!list.length) { box.className = 'mute'; box.textContent = T('대전 기록을 찾을 수 없습니다.'); return; }
+    const last = list[list.length - 1];
+    box.className = '';
+    box.innerHTML = `<h1 style="margin-top:14px">${esc(last.name || '사설방')}</h1><div class="chips" style="margin:-6px 0 12px"><span class="chip status">${esc(modeLabel(last.mode))}</span><span class="chip status">${last.win === 'accuracy' ? esc(T('가+불가')) : esc(T('점수'))}</span><span class="chip status">${T('{0}명 참가', last.players.length)}</span>${list.length > 1 ? `<span class="chip status">${T('{0}경기', list.length)}</span>` : ''}</div>` + list.slice().reverse().map((m, i) => gameDetail(m, list.length > 1 ? list.length - i : 0)).join('');
+  } catch (e) { box.className = 'mute'; box.textContent = T('불러오지 못했습니다: {0}', e.message || e); }
 }
 async function loadHist() {
   const box = document.getElementById('hist');
   try {
     const { data, error } = await sb.rpc('public_matches', { p_limit: 40 }); if (error) throw error;
     if (!data.length) { box.textContent = '끝난 대전이 없습니다.'; return; }
-    box.innerHTML = groupMatches(data).slice(0, 6).map(l => matchCard(l, true)).join('');
+    box.className = ''; box.innerHTML = groupMatches(data).slice(0, 5).map(matchCard).join('') + `<a class="pill" href="?matches=1" style="margin-top:6px">${esc(T('대전 내역 전체 보기'))} ›</a>`;
   } catch (e) { box.textContent = T('대전 내역을 불러오지 못했습니다: {0}', e.message || e); }
 }
 async function renderBlocked() {
@@ -309,13 +339,13 @@ async function renderMatches() {
   try {
     const { data, error } = await sb.rpc('public_matches', { p_limit: 50 }); if (error) throw error;
     if (!data.length) { box.textContent = '끝난 대전이 없습니다.'; return; }
-    box.innerHTML = groupMatches(data).map(l => matchCard(l, false)).join('');
+    box.className = ''; box.innerHTML = groupMatches(data).map(matchCard).join('');
   } catch (e) { box.textContent = '불러오지 못했습니다: ' + (e.message || e); }
 }
 async function renderLobby() {
-  if (new URLSearchParams(location.search).get('matches')) return renderMatches();
+  { const qs = new URLSearchParams(location.search); if (qs.get('match')) return renderMatch(qs.get('match')); if (qs.get('matches')) return renderMatches(); }
   clearInterval(timer);
-  $app.innerHTML = `<div class="top"><div class="grow"><b>${esc(me.display_name)}</b> 님<div class="mute">방을 만들거나 열린 방에 참가하세요.</div></div><a class="pill" href="?matches=1">대전 내역</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px">로그아웃</button></div>
+  $app.innerHTML = `<div class="hello"><div class="who"><b>${esc(me.display_name)}</b><span> 님</span></div><div class="mute">방을 만들거나 열린 방에 참가하세요.</div><div class="navrow"><a class="pill" href="?matches=1">📜 대전 내역</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px;margin-left:auto">로그아웃</button></div></div>
   <h2>방 만들기</h2><div class="card mkcard">
     <label class="field"><span>방 이름 (선택)</span><input id="nm" placeholder="예: 편하게 한 판" maxlength="30"></label>
     <div class="seg seg3" style="margin-top:10px"><label><input type="radio" name="mode" value="random" ${mkMode === 'random' ? 'checked' : ''}><span>랜덤 선곡<small>서버가 곡 추첨</small></span></label><label><input type="radio" name="mode" value="free" ${mkMode === 'free' ? 'checked' : ''}><span>일반 모드<small>방장이 곡을 고름</small></span></label><label><input type="radio" name="mode" value="pick" ${mkMode === 'pick' ? 'checked' : ''}><span>자선곡 듀얼<small>2인 · 각자 1곡</small></span></label></div>
