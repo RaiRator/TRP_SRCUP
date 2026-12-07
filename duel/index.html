@@ -252,7 +252,7 @@ async function boot() {
 
 function renderLogin(msg) {
   $app.innerHTML = '<div class="card"><p>SR컵 디스코드 멤버만 이용할 수 있습니다. 만 14세 이상만 이용할 수 있습니다.</p><button id="go" class="btn-block">디스코드로 로그인</button>' + srLinks() + '<p class="mute">' + esc(msg || '') + '</p></div>';
-  document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds', redirectTo: location.origin + location.pathname } });
+  document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds guilds.members.read', redirectTo: location.origin + location.pathname } });
 }
 
 function matchResult(room, players, subs, myId) {
