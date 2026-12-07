@@ -711,8 +711,13 @@ async function refreshRoom() {
         : '<div class="mute" style="margin:8px 0">방장이 계속할지 정하는 중입니다.</div>' + '<button id="byebye" class="ghost btn-block">나가기</button>') + '</div>';
     }
     if (rounds.length) {
-      h += '<h2>경기 기록</h2>' + rounds.map(s => `<div class="card">${songCard(s.song_no, s.difficulty, esc(T('{0}곡', s.ord)), true)}<table>` + players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); const ph = x ? (urls[x.id] ? `<a class="pth" href="${esc(urls[x.id])}" target="_blank" rel="noopener"><img src="${esc(urls[x.id])}" alt="${esc(T('결과 사진'))}" loading="lazy"></a>${x.uploaded_at ? `<div class="mute">${esc(T('사진은 {0}에 자동 삭제돼요', new Date(new Date(x.uploaded_at).getTime() + 7 * 864e5).toLocaleDateString(window.SRI ? SRI.loc : 'ko-KR')))}</div>` : ''}` : (x.purged_at ? '<span class="mute">사진 파기됨</span>' : '')) : '';
-        return `<tr><td>${esc(p.profiles?.display_name)}</td><td>${x ? Number(x.score).toLocaleString() : '—'}</td><td class="mute">${x ? [x.good, x.ok, x.ng].map(v => v ?? '-').join(' / ') : ''}</td></tr>${ph ? `<tr><td colspan="3">${ph}</td></tr>` : ''}`; }).join('') + '</table></div>').join('');
+      h += '<h2>경기 기록</h2>' + rounds.map(s => {
+        const meta = esc(T('{0}곡', s.ord)) + (s.picked_by ? ' · ' + esc(T('{0} 선곡', pname(s.picked_by))) : '');
+        const got = players.map(p => ({ p, x: subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id) }));
+        const val = x => room.config.win === 'accuracy' ? (x.ok || 0) + 2 * (x.ng || 0) : x.score;
+        got.sort((a, b) => (!a.x - !b.x) || (a.x && b.x ? (room.config.win === 'accuracy' ? val(a.x) - val(b.x) : val(b.x) - val(a.x)) : 0));
+        return `<div class="gsong">${songCard(s.song_no, s.difficulty, meta, true)}<div class="glines">${got.map(({ p, x }) => `<div class="gline"><div class="row"><span class="gn">${esc(p.profiles?.display_name)}</span><span class="gs">${x ? `<b class="gsc">${Number(x.score).toLocaleString()}</b><span class="gcnt"><i>${esc(T('량 {0}', x.good ?? '-'))}</i><i>${esc(T('가 {0}', x.ok ?? '-'))}</i><i>${esc(T('불가 {0}', x.ng ?? '-'))}</i></span>` : '<em>' + esc(T('미제출')) + '</em>'}</span></div>${x ? photoOf(urls[x.id] ? { url: urls[x.id], uploaded_at: x.uploaded_at } : (x.purged_at ? { purged_at: x.purged_at } : null)) : ''}</div>`).join('')}</div></div>`;
+      }).join('');
     }
     if (canReport && players.length >= 2 && amIn) {
       const others = players.filter(p => p.profile_id !== me.id), other = others[0];
