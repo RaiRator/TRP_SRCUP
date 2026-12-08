@@ -162,6 +162,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .song-card.sm .song-body{padding:8px 12px;gap:2px;align-items:flex-start}.song-card.sm .song-title-jp{font-size:15px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-title-kr{font-size:12px;text-align:left;overflow-wrap:anywhere;word-break:normal}.song-card.sm .song-meta{font-size:11px}.song-card.sm .song-cat-dot{width:40px;height:40px;right:-14px;bottom:-14px}
 .rankrow.big{font-size:15px}.rankrow.big .rn{font-size:15px}.rankrow.big .rt{font-size:15px;white-space:nowrap}.rankrow.big .rk{font-size:16px}
 .gsong{border:1px solid var(--border);border-radius:14px;padding:8px;background:var(--panel)}.gsong .song-card{margin-bottom:6px}.gline{padding:6px 4px;border-top:1px solid var(--border)}.gline:first-child{border-top:0}.gline .gn{font-weight:700;min-width:0;overflow-wrap:anywhere}.gline .row{align-items:flex-start;gap:12px}.gline .gs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.gline .gsc{font-size:16px}.gline .gcnt{display:flex;gap:8px;font-size:12px;color:var(--dim);font-weight:500;white-space:nowrap}.gline .gcnt i{font-style:normal}.gline small{color:var(--dim);font-weight:400}.gline em{font-style:normal;color:var(--dim)}
+tr.mvsel td{background:rgba(58,160,227,.12)}.slot.mvt{border-color:var(--blue);color:var(--text);background:rgba(58,160,227,.12)}
 </style>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"></head>
 <body>
@@ -457,7 +458,7 @@ function startChat() {
   poll(); setInterval(poll, 2500);
 }
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
-let mkMode = 'random', pickHold = 0;
+let mkMode = 'random', pickHold = 0, moveSel = null;
 // 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
 function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(root, t.content); }
 function morphKids(a, b) {
@@ -620,10 +621,30 @@ async function refreshRoom() {
     {
       const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
       const seatMax = room.mode === 'pick' ? 2 : 16, canSlot = isHost && room.status === 'waiting' && room.mode !== 'pick';
+      const canMove = room.status === 'waiting' && amIn;
+      if (!canMove || !players.some(p => p.profile_id === moveSel)) moveSel = null;
       let slots = '';
-      for (let n = 1; n <= seatMax; n++) { if (bySeat[n]) continue; slots += closedSet.has(n) ? `<button class="slot closed" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>🔒 닫힘</button>` : `<button class="slot open" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>빈 자리</button>`; }
-      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><table>` + [...players].sort((x, y) => x.seat - y.seat).map(p => `<tr><td><span class="seatno">${p.seat}</span>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' <span class="chip status">방장</span>' : ''}${p.profile_id === me.id ? ' <span class="chip status">나</span>' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' <span class="chip s-done">선곡 완료</span>' : ' <span class="chip s-picking">선곡 중</span>') : ''}</td><td style="text-align:right">${p.profile_id !== me.id && isHost && room.status === 'waiting' ? `<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="ghost" data-xfer="${p.profile_id}" style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap">방장 위임</button><button class="ghost" data-kick="${p.profile_id}" style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap">내보내기</button></div>` : ''}</td></tr>`).join('') + '</table>'
-        + (slots ? `<div class="slotgrid">${slots}</div>` + (canSlot ? '<div class="mute" style="margin-top:6px">빈 자리를 누르면 닫히고, 닫힌 자리를 누르면 다시 열려요.</div>' : '') : '')
+      for (let n = 1; n <= seatMax; n++) {
+        if (bySeat[n]) continue;
+        const isClosed = closedSet.has(n);
+        if (moveSel) slots += isClosed ? `<button class="slot closed" disabled><b>${n}</b>🔒 닫힘</button>` : `<button class="slot open mvt" data-slot="${n}"><b>${n}</b>여기로 이동</button>`;
+        else if (isClosed) slots += `<button class="slot closed" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>🔒 닫힘</button>`;
+        else slots += `<button class="slot open" data-slot="${n}" ${canSlot || canMove ? '' : 'disabled'}><b>${n}</b>빈 자리</button>`;
+      }
+      const actBtn = 'style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap"';
+      const rowBtns = p => {
+        if (room.status !== 'waiting') return '';
+        const mine = p.profile_id === me.id, b = [];
+        if (canMove) {
+          if (moveSel === p.profile_id) b.push(`<button data-mv="${p.profile_id}" ${actBtn}>이동 취소</button>`);
+          else if (!moveSel && mine) b.push(`<button class="ghost" data-mv="${p.profile_id}" ${actBtn}>자리 이동</button>`);
+        }
+        if (!moveSel && !mine && isHost) b.push(`<button class="ghost" data-xfer="${p.profile_id}" ${actBtn}>방장 위임</button>`, `<button class="ghost" data-kick="${p.profile_id}" ${actBtn}>내보내기</button>`);
+        return b.length ? `<div style="display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap;margin:6px 0 2px 32px">${b.join('')}</div>` : '';
+      };
+      const slotHelp = moveSel ? `<div class="mute" style="margin-top:6px">${esc(T('옮길 자리를 누르세요.'))}</div>` : (canSlot ? `<div class="mute" style="margin-top:6px">${esc(T('빈 자리를 누르면 닫히고, 닫힌 자리를 누르면 다시 열려요. 내 자리는 "자리 이동"으로 빈 자리로 옮길 수 있어요.'))}</div>` : (canMove ? `<div class="mute" style="margin-top:6px">${esc(T('빈 자리를 누르면 그 자리로 옮겨요.'))}</div>` : ''));
+      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><table>` + [...players].sort((x, y) => x.seat - y.seat).map(p => `<tr class="${moveSel === p.profile_id ? 'mvsel' : ''}"><td><span class="seatno">${p.seat}</span>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' <span class="chip status">방장</span>' : ''}${p.profile_id === me.id ? ' <span class="chip status">나</span>' : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' <span class="chip s-done">선곡 완료</span>' : ' <span class="chip s-picking">선곡 중</span>') : ''}${rowBtns(p)}</td></tr>`).join('') + '</table>'
+        + (slots ? `<div class="slotgrid">${slots}</div>` + slotHelp : '')
         + (isHost && players.length > 1 && room.status !== 'done' && room.status !== 'void' ? '<button class="ghost btn-block" id="closeroom2" style="margin-top:10px">방 닫기 (모두 로비로)</button>' : '') + '</div>';
     }
 
@@ -740,7 +761,7 @@ async function refreshRoom() {
 function tick() { { const f = document.querySelector('[data-dl]'); document.title = f && roomId ? '⏱ ' + fmtLeft(new Date(f.dataset.dl) - Date.now()) + ' · SRCUP' : T('SRCUP 사설방'); } document.querySelectorAll('[data-dl]').forEach(L => { const ms = new Date(L.dataset.dl) - Date.now(); L.textContent = fmtLeft(ms); const bar = L.closest('.timerbar'); if (bar) bar.classList.toggle('warn', ms > 0 && ms < 60000); }); }
 function evText(e, pname) {
   const who = e.actor ? pname(e.actor) : '';
-  return ({ joined: T('{0} 입장', who), host_left: T('방장이 나감'), left: T('{0} 나감', who), host_transferred: T('방장 변경'), kicked: T('{0} 이(가) 강퇴함', who), rerolled: T('곡 리롤됨 ({0})', songName((e.payload||{}).song_no)), reroll_vote: T('{0} 리롤 찬성', who), game_started: T('경기 시작'), slot: '', song_revealed: T('곡 공개 ({0})', songName((e.payload||{}).song_no)), submitted: T('{0} 제출', who), reported: T('{0} 신고', who), finished: T('경기 종료'), void: T('경기 무효'), picks_started: T('선곡 시작'), settings_changed: T('방 설정 변경'), picked: T('{0} 선곡 완료', who), forfeit: T('{0} 곡 미선택 (패배)', who), report_resolved: T('운영진 신고 처리') })[e.type] || e.type;
+  return ({ joined: T('{0} 입장', who), host_left: T('방장이 나감'), left: T('{0} 나감', who), host_transferred: T('방장 변경'), kicked: T('{0} 이(가) 강퇴함', who), rerolled: T('곡 리롤됨 ({0})', songName((e.payload||{}).song_no)), reroll_vote: T('{0} 리롤 찬성', who), game_started: T('경기 시작'), slot: '', song_revealed: T('곡 공개 ({0})', songName((e.payload||{}).song_no)), submitted: T('{0} 제출', who), reported: T('{0} 신고', who), finished: T('경기 종료'), void: T('경기 무효'), picks_started: T('선곡 시작'), seat_moved: T('자리 변경'), settings_changed: T('방 설정 변경'), picked: T('{0} 선곡 완료', who), forfeit: T('{0} 곡 미선택 (패배)', who), report_resolved: T('운영진 신고 처리') })[e.type] || e.type;
 }
 function wire(room, sl) {
   const q = s => document.querySelector(s), rpc = async (fn, args) => { const ab = document.activeElement; const lock = ab && ab.tagName === 'BUTTON' && !ab.disabled ? ab : null; if (lock) lock.disabled = true; try { const { error } = await sb.rpc(fn, args); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); if (lock) lock.disabled = false; } };
@@ -755,7 +776,14 @@ function wire(room, sl) {
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = () => rpc('continue_room', { p_room: roomId });
   [q('#closeroom'), q('#closeroom2')].forEach(b => { if (b) b.onclick = async () => { if (!confirm(T('방을 닫으면 모두 로비로 나갑니다. 닫을까요?'))) return; try { const { error } = await sb.rpc('close_room', { p_room: roomId }); if (error) throw error; location.href = location.pathname; } catch (e) { fail(e); } }; });
-  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => rpc('toggle_slot', { p_room: roomId, p_seat: Number(b.dataset.slot) }));
+  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = async () => {
+    const seat = Number(b.dataset.slot);
+    if (moveSel) { const who = moveSel; moveSel = null; return rpc('seat_move', { p_room: roomId, p_profile: who, p_seat: seat }); }
+    if (curRoom && curRoom.host_id === me.id) return rpc('toggle_slot', { p_room: roomId, p_seat: seat });
+    return rpc('seat_move', { p_room: roomId, p_profile: me.id, p_seat: seat });
+  });
+  const redraw = () => { $app.dataset.sig = ''; refreshRoom(); };
+  document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { moveSel = moveSel === b.dataset.mv ? null : b.dataset.mv; redraw(); });
   const bb = q('#byebye'); if (bb) bb.onclick = () => q('#leave').click();
   const rr = q('#rr'); if (rr) rr.onclick = () => rpc('vote_reroll', { p_room: roomId, p_on: rr.dataset.on === '1' });
   const stp = q('#startplay'); if (stp) stp.onclick = () => rpc('start_play', { p_room: roomId });
