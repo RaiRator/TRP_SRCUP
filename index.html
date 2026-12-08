@@ -1103,6 +1103,10 @@
       <span class="filter-label" id="filterCategoryLabel">카테고리</span>
       <div class="filter-cat-toggle" id="filterCatToggle"></div>
     </div>
+    <div class="filter-row">
+      <span class="filter-label" id="filterPlatformLabel">수록 환경</span>
+      <div class="filter-cat-toggle" id="filterPlatformToggle"></div>
+    </div>
     <div class="filter-footer">
       <span class="filter-status" id="filterStatus"></span>
       <button class="btn-ghost btn-small" id="filterResetBtn">필터 초기화</button>
@@ -1296,6 +1300,10 @@
       filter_grade9: '9렙 서열등급',
       filter_grade10: '10렙 서열등급',
       filter_category: '카테고리',
+      filter_platform: '수록 환경',
+      platform_NAC: '아케이드',
+      platform_DF: '동더풀 (PC·콘솔)',
+      platform_NS2: '스위치2',
       btn_filter_reset: '필터 초기화',
       custom_pool_title: '커스텀 선곡풀',
       btn_apply_and_back: '적용하고 돌아가기',
@@ -1423,6 +1431,10 @@
       filter_grade9: 'Lv.9 Rank',
       filter_grade10: 'Lv.10 Rank',
       filter_category: 'Category',
+      filter_platform: 'Included in',
+      platform_NAC: 'Arcade',
+      platform_DF: 'Donderful (PC/console)',
+      platform_NS2: 'Switch 2',
       btn_filter_reset: 'Reset filters',
       custom_pool_title: 'Custom Song Pool',
       btn_apply_and_back: 'Apply & Go Back',
@@ -1550,6 +1562,10 @@
       filter_grade9: '9レベル ランク',
       filter_grade10: '10レベル ランク',
       filter_category: 'カテゴリ',
+      filter_platform: '収録環境',
+      platform_NAC: 'アーケード',
+      platform_DF: 'ドンダフル(PC・機種)',
+      platform_NS2: 'Switch 2',
       btn_filter_reset: 'フィルターをリセット',
       custom_pool_title: 'カスタム選曲プール',
       btn_apply_and_back: '適用して戻る',
@@ -1738,6 +1754,7 @@
     if (els.filterGrade9Label) els.filterGrade9Label.textContent = t('filter_grade9');
     if (els.filterGrade10Label) els.filterGrade10Label.textContent = t('filter_grade10');
     if (els.filterCategoryLabel) els.filterCategoryLabel.textContent = t('filter_category');
+    if (els.filterPlatformLabel) els.filterPlatformLabel.textContent = t('filter_platform');
     if (els.filterResetBtn) els.filterResetBtn.textContent = t('btn_filter_reset');
     if (els.customPoolTitle) els.customPoolTitle.textContent = t('custom_pool_title');
     if (els.applyCustomPoolBtn) els.applyCustomPoolBtn.textContent = t('btn_apply_and_back');
@@ -1794,6 +1811,7 @@
       els.unitSelect.innerHTML = `<option value="">${escapeHtml(t('unit_loading'))}</option>`;
     }
     if (typeof buildCategoryFilterButtons === 'function') buildCategoryFilterButtons();
+    if (typeof buildPlatformFilterButtons === 'function') buildPlatformFilterButtons();
     if (typeof buildGrade8Toggle === 'function') buildGrade8Toggle();
     if (typeof buildGrade9Toggle === 'function') buildGrade9Toggle();
     if (typeof buildGrade10Toggle === 'function') buildGrade10Toggle();
@@ -1869,6 +1887,8 @@
     filterGrade10Row: document.getElementById('filterGrade10Row'),
     filterGrade10Toggle: document.getElementById('filterGrade10Toggle'),
     filterCatToggle: document.getElementById('filterCatToggle'),
+    filterPlatformToggle: document.getElementById('filterPlatformToggle'),
+    filterPlatformLabel: document.getElementById('filterPlatformLabel'),
     filterStatus: document.getElementById('filterStatus'),
     filterResetBtn: document.getElementById('filterResetBtn'),
     stage: document.getElementById('stage'),
@@ -1939,6 +1959,7 @@
     grades9: new Set(),   // 비어있으면 9렙 전체(등급 무관) 허용
     grades10: new Set(),  // 비어있으면 10렙 전체(등급 무관) 허용
     categories: new Set(),
+    platforms: new Set(), // 비어있으면 환경 무관(전체 허용). 'NAC' | 'DF' | 'NS2'
   };
   const FILTER_KEY = 'taikoRandom:filterStateV2';
 
@@ -1950,6 +1971,7 @@
         grades9: Array.from(filterState.grades9),
         grades10: Array.from(filterState.grades10),
         categories: Array.from(filterState.categories),
+        platforms: Array.from(filterState.platforms),
       }));
     } catch (e) {}
   }
@@ -2661,6 +2683,22 @@
 
   // ── row → song 객체 ──────────────────────────────────────
   // A:원본곡명 B:songNo C:일본어제목 D:한국어명칭 E:카테고리 F:오니난이도 G:우라난이도 H:어려움난이도 I:우라보유여부 J:오니서열등급 K:우라서열등급
+  // M열(수록 타이틀): NAC=아케이드, DF=동더풀 페스티벌(PC/PS5/XSX·S), NS2=스위치2. 비어 있으면 [] (환경 제한 없이 모두 허용)
+  function platformsFromRaw(raw) {
+    const v = (raw || '').toString().toUpperCase();
+    const out = [];
+    ['NAC', 'DF', 'NS2'].forEach((k) => { if (v.includes(k)) out.push(k); });
+    return out;
+  }
+  // 표시용 곡명: 한국어=일본어+한국어 비공식명, 영어=영어명(없으면 원제), 일본어=원제만
+  function songTitles(o) {
+    if (currentLang === 'en') return { main: o.titleEn || o.titleJp, sub: '' };
+    if (currentLang === 'ja') return { main: o.titleJp, sub: '' };
+    return { main: o.titleJp, sub: o.titleKr || '' };
+  }
+  function songMatchesKeyword(s, kw) {
+    return s.titleJp.toLowerCase().includes(kw) || (s.titleKr && s.titleKr.toLowerCase().includes(kw)) || (s.titleEn && s.titleEn.toLowerCase().includes(kw));
+  }
   function rowToSong(row) {
     const titleJp = (row[0] || '').toString().trim();
     const titleKr = (row[3] || '').toString().trim();
@@ -2673,7 +2711,9 @@
     const oniRank = (row[9] || '').toString().trim();
     const uraRank = (row[10] || '').toString().trim();
 
-    return { titleJp, titleKr, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank };
+    const titleEn = (row[11] || '').toString().trim();
+    const platforms = platformsFromRaw(row[12]);
+    return { titleJp, titleKr, titleEn, platforms, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank };
   }
 
   async function fetchSongsFromSheet(sheetId, gid) {
@@ -2737,6 +2777,13 @@
     return song.categories.some((c) => filterState.categories.has(c));
   }
 
+  // 수록 환경 필터: 선택한 환경 중 하나라도 수록된 곡만. 수록 정보가 비어 있는 곡은 통과.
+  function matchesPlatformFilter(song) {
+    if (filterState.platforms.size === 0) return true;
+    if (!song.platforms || song.platforms.length === 0) return true;
+    return song.platforms.some((p) => filterState.platforms.has(p));
+  }
+
   // 제외 목록: 필터/커스텀풀 결과와 무관하게 항상 마지막에 걸러낸다.
   function matchesExcludeFilter(song) {
     if (excludePoolState.titles.size === 0) return true;
@@ -2751,6 +2798,7 @@
       allSongs.forEach((s, i) => {
         if (!customPoolState.titles.has(s.titleJp)) return;
         if (!matchesExcludeFilter(s)) return;
+        if (!matchesPlatformFilter(s)) return;
         const hasBaseLevel = mode === 'hard'
           ? s.hardLevel !== ''
           : (s.oniLevel !== '' || (s.hasUra && s.uraLevel !== ''));
@@ -2766,6 +2814,7 @@
       if (!hasBaseLevel) return;
       if (!matchesLevelFilter(s, mode)) return;
       if (!matchesCategoryFilter(s)) return;
+      if (!matchesPlatformFilter(s)) return;
       if (!matchesExcludeFilter(s)) return;
       idxs.push(i);
     });
@@ -2879,8 +2928,7 @@
     let list = allSongs;
     if (keyword) {
       list = allSongs.filter((s) =>
-        s.titleJp.toLowerCase().includes(keyword) ||
-        (s.titleKr && s.titleKr.toLowerCase().includes(keyword))
+        songMatchesKeyword(s, keyword)
       );
     }
     // 목록이 너무 길면 브라우저 부담이 크니, 검색어 없을 때는 앞부분만 우선 보여주고
@@ -2896,7 +2944,7 @@
       return `
         <div class="custom-pool-browse-item${added ? ' added' : ''}">
           <span class="cat-dot-mini ${catCls}"></span>
-          <span class="title">${escapeHtml(s.titleJp)}${s.titleKr ? `<span class="title-kr">${escapeHtml(s.titleKr)}</span>` : ''}</span>
+          <span class="title">${escapeHtml(songTitles(s).main)}${songTitles(s).sub ? `<span class="title-kr">${escapeHtml(songTitles(s).sub)}</span>` : ''}</span>
           <button type="button" class="add-btn" data-title="${escapeHtml(s.titleJp)}">${added ? escapeHtml(t('btn_added')) : escapeHtml(t('btn_add'))}</button>
         </div>
       `;
@@ -2941,8 +2989,7 @@
     let list = allSongs;
     if (keyword) {
       list = allSongs.filter((s) =>
-        s.titleJp.toLowerCase().includes(keyword) ||
-        (s.titleKr && s.titleKr.toLowerCase().includes(keyword))
+        songMatchesKeyword(s, keyword)
       );
     }
     if (list.length === 0) {
@@ -2955,7 +3002,7 @@
       return `
         <div class="custom-pool-browse-item${excluded ? ' excluded' : ''}">
           <span class="cat-dot-mini ${catCls}"></span>
-          <span class="title">${escapeHtml(s.titleJp)}${s.titleKr ? `<span class="title-kr">${escapeHtml(s.titleKr)}</span>` : ''}</span>
+          <span class="title">${escapeHtml(songTitles(s).main)}${songTitles(s).sub ? `<span class="title-kr">${escapeHtml(songTitles(s).sub)}</span>` : ''}</span>
           <button type="button" class="exclude-btn" data-title="${escapeHtml(s.titleJp)}">${excluded ? escapeHtml(t('btn_excluded')) : escapeHtml(t('btn_exclude'))}</button>
         </div>
       `;
@@ -3054,7 +3101,7 @@
 
   function renderSongCard(song, diffInfo) {
     lastRenderedSong = { song, diffInfo };
-    const hasKr = song.titleKr !== '';
+    const tt = songTitles(song), hasKr = tt.sub !== '';
     const catCls = categoryClass(displayCategoryFor(song));
     const diffCls = diffClass(diffInfo.diffKey);
     const diffName = tDiff(diffInfo.diffKey);
@@ -3068,8 +3115,8 @@
           <span class="diff-name">${escapeHtml(diffName)}</span>
         </div>
         <div class="song-body">
-          <div class="song-title-jp${hasKr ? '' : ' solo'}">${escapeHtml(song.titleJp)}</div>
-          ${hasKr ? `<div class="song-title-kr">${escapeHtml(song.titleKr)}</div>` : ''}
+          <div class="song-title-jp${hasKr ? '' : ' solo'}">${escapeHtml(tt.main)}</div>
+          ${hasKr ? `<div class="song-title-kr">${escapeHtml(tt.sub)}</div>` : ''}
           <div class="song-cat-dot ${catCls}"></div>
         </div>
       </div>
@@ -3089,7 +3136,7 @@
           <div class="history-item">
             <span class="idx">#${history.length - i}</span>
             <span class="badge-mini ${diffCls}">${escapeHtml(h.level || '?')}</span>
-            <span class="title">${escapeHtml(h.titleJp)}${h.titleKr ? ' · ' + escapeHtml(h.titleKr) : ''}</span>
+            <span class="title">${escapeHtml(songTitles(h).main)}${songTitles(h).sub ? ' · ' + escapeHtml(songTitles(h).sub) : ''}</span>
             <span class="cat-dot-mini ${catCls}"></span>
           </div>
         `;
@@ -3256,6 +3303,27 @@
     });
   }
 
+  const PLATFORM_KEYS = ['NAC', 'DF', 'NS2'];
+  function buildPlatformFilterButtons() {
+    els.filterPlatformToggle.innerHTML = PLATFORM_KEYS.map((key) => `
+      <button type="button" class="filter-cat-btn" data-plat="${key}">${escapeHtml(t('platform_' + key))}</button>`).join('');
+    els.filterPlatformToggle.querySelectorAll('.filter-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.plat;
+        if (filterState.platforms.has(key)) filterState.platforms.delete(key);
+        else filterState.platforms.add(key);
+        btn.classList.toggle('active', filterState.platforms.has(key));
+        applyFilterChange();
+      });
+    });
+    syncPlatformButtonsUi();
+  }
+  function syncPlatformButtonsUi() {
+    els.filterPlatformToggle.querySelectorAll('.filter-cat-btn').forEach((btn) => {
+      btn.classList.toggle('active', filterState.platforms.has(btn.dataset.plat));
+    });
+  }
+
   function syncCategoryButtonsUi() {
     els.filterCatToggle.querySelectorAll('.filter-cat-btn').forEach((btn) => {
       btn.classList.toggle('active', filterState.categories.has(btn.dataset.cat));
@@ -3270,6 +3338,7 @@
     if (filterState.grades9.size > 0) parts.push(t('filter_status_grade9', filterState.grades9.size));
     if (filterState.grades10.size > 0) parts.push(t('filter_status_grade10', filterState.grades10.size));
     if (filterState.categories.size > 0) parts.push(t('filter_status_category', filterState.categories.size));
+    if (filterState.platforms.size > 0) parts.push(Array.from(filterState.platforms).map((k) => t('platform_' + k)).join('/'));
     els.filterStatus.textContent = parts.join(' · ');
   }
 
@@ -3297,8 +3366,10 @@
     filterState.grades9.clear();
     filterState.grades10.clear();
     filterState.categories.clear();
+    filterState.platforms.clear();
     buildLevelToggle(currentPoolMode);
     syncCategoryButtonsUi();
+    syncPlatformButtonsUi();
     syncGrade8ButtonsUi();
     syncGrade9ButtonsUi();
     syncGrade10ButtonsUi();
@@ -3423,6 +3494,7 @@
       history.unshift({
         titleJp: song.titleJp,
         titleKr: song.titleKr,
+        titleEn: song.titleEn,
         category: displayCategoryFor(song),
         diffKey: diffInfo.diffKey,
         level: diffInfo.level,
@@ -3557,6 +3629,7 @@
     els.poolHardBtn.classList.toggle('active', currentPoolMode === 'hard');
 
     buildCategoryFilterButtons();
+    buildPlatformFilterButtons();
     buildGrade8Toggle();
     buildGrade9Toggle();
     buildGrade10Toggle();
@@ -3568,11 +3641,13 @@
       filterState.grades9 = new Set(savedFilter.grades9 || []);
       filterState.grades10 = new Set(savedFilter.grades10 || []);
       filterState.categories = new Set(savedFilter.categories || []);
+      filterState.platforms = new Set(savedFilter.platforms || []);
     } else {
       filterState.levels = new Set(Array.from({ length: maxLevel }, (_, i) => i + 1));
     }
     buildLevelToggle(currentPoolMode);
     syncCategoryButtonsUi();
+    syncPlatformButtonsUi();
     syncGrade8ButtonsUi();
     syncGrade9ButtonsUi();
     syncGrade10ButtonsUi();
