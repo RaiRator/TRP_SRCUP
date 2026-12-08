@@ -33,8 +33,14 @@ Deno.serve(async (req) => {
   if (!guilds.some((g: { id: string }) => g.id === Deno.env.get('DISCORD_GUILD_ID'))) {
     return json({ error: 'not a guild member' }, 403);
   }
+  // SR컵 서버에서 쓰는 별명(서버 닉네임)을 우선 사용. 별명이 없으면 디스코드 표시 이름. (guilds.members.read 권한이 없으면 건너뜀)
+  let nick: string | null = null;
+  try {
+    const mr = await fetch(`https://discord.com/api/users/@me/guilds/${Deno.env.get('DISCORD_GUILD_ID')}/member`, auth);
+    if (mr.ok) { const gm = await mr.json(); nick = gm.nick || null; }
+  } catch (_) { /* 별명을 못 가져오면 기본 이름 사용 */ }
   const { data, error } = await admin.rpc('register_profile', {
-    p_uid: user.id, p_discord_id: String(me.id), p_name: me.global_name || me.username || 'user',
+    p_uid: user.id, p_discord_id: String(me.id), p_name: nick || me.global_name || me.username || 'user',
   });
   if (error) return json({ error: error.message }, 500);
   return json({ profile: data });
