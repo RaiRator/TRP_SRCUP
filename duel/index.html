@@ -599,7 +599,7 @@ async function refreshRoom() {
     const canReport = lastSub && now < lastSub + 86400000;
 
     const rule = room.config.win === 'accuracy' ? '가+불가' : '점수 합계';
-    let h = `<div class="top"><button class="ghost" id="leave" data-warn="${isHost && players.length > 1 ? 1 : 0}" style="min-height:40px">← 나가기</button><div class="grow"></div><button class="ghost" id="invite" style="min-height:40px" aria-label="${T('초대 링크 복사')}">🔗</button><span class="mute">방 코드 ${esc(room.code)}</span></div>
+    let h = `<div class="top"><button class="ghost" id="leave" data-warn="${isHost && players.length > 1 ? 1 : 0}" style="min-height:40px">← 나가기</button><div class="grow"></div><button class="ghost" id="invite" style="min-height:40px" aria-label="${T('초대 링크 복사')}">🔗</button><a class="pill" href="?matches=1" target="_blank" rel="noopener" style="min-height:40px">📜 ${esc(T('대전 내역'))}</a><span class="mute">방 코드 ${esc(room.code)}</span></div>
       <h1 class="room-title" style="border:0;padding:0;margin:4px 0 0;font-size:20px">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>
       <div class="chips"><span class="chip s-${esc(room.status)}">${esc(STATUS_KO[room.status] || room.status)}</span><span class="chip status">${esc(modeLabel(room.mode))}</span><span class="chip status">${rule}</span></div>`;
     { const cur = (preview ? pre : null) || open[0] || rounds[rounds.length - 1];
