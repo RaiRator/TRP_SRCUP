@@ -210,6 +210,23 @@ body:has(.sheetcard[open])::after{content:'';position:fixed;inset:0;background:r
 @keyframes rboxin{from{opacity:0;transform:translateY(60px) scale(.88)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rstage{display:none}.rbox-in{animation:none}}
 .rmodal[hidden]{display:none}
+.pgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.pcard,.pslot{position:relative;height:92px;border-radius:16px;overflow:hidden;padding:0;min-height:0;width:100%;border:2px solid #2d3550;background:#1c2030;color:#fff}
+.pcard .pav{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.8);transition:filter .25s}
+.pcard.ready .pav,.pcard.host .pav,.pcard.big .pav{filter:none}
+.pfb{display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 60% 46%),hsl(calc(var(--h) + 50) 60% 28%))}
+.pcard .pav{object-position:center 46%}.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(8,10,20,.15) 0%,rgba(8,10,20,.45) 45%,rgba(8,10,20,.8) 100%);pointer-events:none}
+.pname{position:absolute;left:96px;right:44px;top:50%;transform:translateY(-50%);z-index:2;text-align:right;font-weight:800;font-size:17px;line-height:1.2;text-shadow:0 1px 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pseat{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(0,0,0,.55);border-radius:8px;font-size:11px;padding:1px 7px;line-height:1.4;color:#cbd2e6}
+.pbadge{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:2;font-size:17px;text-shadow:0 1px 4px #000}
+.pme{position:absolute;left:44px;top:50%;transform:translateY(-50%);z-index:2;line-height:1.4;font-size:11px;background:#3b6dff;color:#fff;border-radius:8px;padding:1px 7px}
+.pcard.ready{border-color:#3ddc84;box-shadow:0 0 0 1px #3ddc84,0 0 16px rgba(61,220,132,.45)}
+.pcard.host{border-color:#ffd166}
+.pslot{height:48px;border-style:dashed;background:transparent;color:#7d86a3;font-size:13px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pslot b{font-size:22px;opacity:.7}.pslot.canmv{border-color:#4a76ff;color:#9fb8ff}.pslot:disabled{opacity:.45}
+.pclosed{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#8a90a0}
+.pclosed button{min-height:30px;padding:2px 9px;font-size:12px;border-radius:10px;background:#1c2030;border:1px solid #2d3550;color:#8a90a0}
+.pcard.big::after{display:none}.pcard.big .pname{display:none}.pcard.big .pseat{top:8px;transform:none}.pcard.big .pbadge{top:8px;transform:none}.pcard.big .pme{top:8px;transform:none}.pcard.big .pav{object-position:center}.pcard.big{aspect-ratio:1;height:auto;width:132px;margin:0 auto;border-color:#4a76ff;cursor:default}
 .forcebox{border-color:#e8554e !important;text-align:center}.forcebox .big{font-size:56px;font-weight:900;color:#ff5a52;line-height:1.1}.rowc{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.rc-on{color:#5bd68a;font-weight:700}.rc-off{color:#8a90a0;filter:grayscale(1)}
 .rmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}.rbox{background:var(--card,#1c2030);border:1px solid #3a4258;border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto}.rbox>b{font-size:18px;display:block;margin-bottom:6px}
 .qlist{margin-top:8px}.qrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#2a3142);font-size:14px}.qrow.qnext{font-weight:700}.qn{width:20px;text-align:center;color:var(--mute,#8a93a6)}.qd{font-size:11px;padding:1px 6px;border-radius:8px;background:#4a5163;color:#fff;flex:none}.qs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qb{flex:none;color:var(--mute,#8a93a6);font-size:12px;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qx{min-height:30px;padding:2px 8px;flex:none}
@@ -332,6 +349,7 @@ async function boot() {
       if (error) throw error;
       me = data;
     }
+    { const av0 = meta.avatar_url || meta.picture; if (av0 && /^https:\/\/cdn\.discordapp\.com\//.test(av0)) { const av = av0.split('?')[0] + '?size=256'; if (me.avatar_url !== av) sb.rpc('set_avatar', { p_url: av }).then(() => {}, () => {}); } }
     if (me.status !== 'approved') { await renderBlocked(); return; }
     await loadSongs();
     roomId ? renderRoom() : renderLobby();
@@ -546,7 +564,7 @@ function startChat() {
   poll(); setInterval(poll, 2500);
 }
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
-let mkMode = 'random', pickHold = 0, moveSel = null;
+let mkMode = 'random', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
 // 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
 function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(root, t.content); }
 function morphKids(a, b) {
@@ -708,7 +726,7 @@ async function refreshRoom() {
   try {
     const [rm, pl, so, su, ev, rv, qu] = await Promise.all([
       sb.from('rooms').select('*').eq('id', roomId).single(),
-      sb.from('room_players').select('profile_id,seat,status,profiles(display_name,is_dummy)').eq('room_id', roomId).order('seat'),
+      sb.from('room_players').select('profile_id,seat,status,profiles(display_name,is_dummy,avatar_url)').eq('room_id', roomId).order('seat'),
       sb.from('room_songs').select('*').eq('room_id', roomId).order('ord'),
       sb.from('submissions').select('*').eq('room_id', roomId),
       sb.from('events').select('*').eq('room_id', roomId).order('created_at'),
@@ -809,31 +827,38 @@ async function refreshRoom() {
       const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
       const seatMax = room.mode === 'pick' ? 2 : 16, canSlot = isHost && room.status === 'waiting' && room.mode !== 'pick';
       const canMove = room.status === 'waiting' && amIn && !iReady;
-      if (!canMove || !players.some(p => p.profile_id === moveSel)) moveSel = null;
-      let slots = '';
+      window._players = players;
+      const hue = t => [...t].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+      const pcard = (p, big) => {
+        const nm = p.profiles?.display_name || '?', url = p.profiles?.avatar_url, dm = p.profiles?.is_dummy, host = p.profile_id === room.host_id, mine = p.profile_id === me.id, rdy = p.status === 'ready';
+        const bg = url ? `<img class="pav" src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<div class="pav pfb" style="--h:${hue(nm)}">${dm ? '🤖' : esc([...nm][0] || '?')}</div>`;
+        const inner = `${bg}<span class="pseat">${p.seat}</span><span class="pbadge">${host ? '👑' : room.status === 'picking' ? (picked.includes(p.profile_id) ? '✔' : '…') : rdy && room.status === 'waiting' ? '✔' : ''}</span>${mine ? `<span class="pme">${esc(T('나'))}</span>` : ''}<span class="pname">${esc(nm.replace(/^🤖\s*/, ''))}</span>`;
+        return big ? `<div class="pcard big ${host ? 'host' : ''}">${inner}</div>` : `<button class="pcard ${rdy && room.status === 'waiting' ? 'ready' : ''} ${host ? 'host' : ''}" data-card="${p.profile_id}">${inner}</button>`;
+      };
+      const sortedP = [...players].sort((x, y) => x.seat - y.seat);
+      let cells = sortedP.map(p => pcard(p)).join('');
+      const closedNums = [];
       for (let n = 1; n <= seatMax; n++) {
         if (bySeat[n]) continue;
-        const isClosed = closedSet.has(n);
-        if (moveSel) slots += isClosed ? `<button class="slot closed" disabled><b>${n}</b>🔒 닫힘</button>` : `<button class="slot open mvt" data-slot="${n}"><b>${n}</b>여기로 이동</button>`;
-        else if (isClosed) slots += `<button class="slot closed" data-slot="${n}" ${canSlot ? '' : 'disabled'}><b>${n}</b>🔒 닫힘</button>`;
-        else slots += `<button class="slot open" data-slot="${n}" ${canSlot || canMove ? '' : 'disabled'}><b>${n}</b>빈 자리</button>`;
+        if (closedSet.has(n)) { closedNums.push(n); continue; }
+        cells += `<button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove || canSlot ? '' : 'disabled'}><b>+</b>${n}</button>`;
       }
-      const actBtn = 'style="min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap"';
-      const rowBtns = p => {
-        if (room.status !== 'waiting') return '';
-        const mine = p.profile_id === me.id, b = [];
-        if (canMove) {
-          if (moveSel === p.profile_id) b.push(`<button data-mv="${p.profile_id}" ${actBtn}>이동 취소</button>`);
-          else if (!moveSel && mine) b.push(`<button class="ghost" data-mv="${p.profile_id}" ${actBtn}>자리 이동</button>`);
-        }
-        if (!moveSel && !mine && isHost) b.push(`<button class="ghost" data-xfer="${p.profile_id}" ${actBtn}>방장 위임</button>`, `<button class="ghost" data-kick="${p.profile_id}" ${actBtn}>내보내기</button>`);
-        return b.length ? `<div style="display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap;margin:6px 0 2px 32px">${b.join('')}</div>` : '';
-      };
-      const slotHelp = moveSel ? `<div class="mute" style="margin-top:6px">${esc(T('옮길 자리를 누르세요.'))}</div>` : (canSlot ? `<div class="mute" style="margin-top:6px">${esc(T('빈 자리를 누르면 닫히고, 닫힌 자리를 누르면 다시 열려요. 내 자리는 "자리 이동"으로 빈 자리로 옮길 수 있어요.'))}</div>` : (canMove ? `<div class="mute" style="margin-top:6px">${esc(T('빈 자리를 누르면 그 자리로 옮겨요.'))}</div>` : ''));
-      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><table>` + [...players].sort((x, y) => x.seat - y.seat).map(p => `<tr class="${moveSel === p.profile_id ? 'mvsel' : ''}"><td><span class="seatno">${p.seat}</span>${esc(p.profiles?.display_name)}${p.profile_id === room.host_id ? ' <span class="chip status">방장</span>' : ''}${p.profile_id === me.id ? ' <span class="chip status">나</span>' : ''}${room.status === 'waiting' && p.profile_id !== room.host_id ? (p.status === 'ready' ? ' <span class="chip s-done">준비 완료</span>' : ' <span class="chip s-waiting">대기 중</span>') : ''}${room.status === 'picking' ? (picked.includes(p.profile_id) ? ' <span class="chip s-done">선곡 완료</span>' : ' <span class="chip s-picking">선곡 중</span>') : ''}${rowBtns(p)}</td></tr>`).join('') + '</table>'
-        + (slots ? `<div class="slotgrid">${slots}</div>` + slotHelp : '')
+      const closedRow = closedNums.length ? `<div class="pclosed">🔒 ${esc(T('닫힌 자리'))} ${closedNums.length}${canSlot ? ' · ' + esc(T('길게 눌러 열기')) + ':' : ''} ${canSlot ? closedNums.map(n => `<button data-slot="${n}" data-hold="1">${n}</button>`).join('') : ''}</div>` : '';
+      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('빈 자리를 누르면 옮겨요.'))}${canSlot ? ' ' + esc(T('길게 누르면 자리를 닫아요.')) : ''}</div>` : '') : '';
+      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pgrid">${cells}</div>${closedRow}${slotHelp}`
         + (isHost && players.length + specs.length > 1 && room.status !== 'done' && room.status !== 'void' ? '<button class="ghost btn-block" id="closeroom2" style="margin-top:10px">방 닫기 (모두 로비로)</button>' : '') + '</div>'
         + (specs.length ? `<div class="card"><b>관전</b> <span class="mute">${specs.length}명</span><div style="margin-top:6px;line-height:2">${specs.map(p => `<span class="chip status">${esc(p.profiles?.display_name)}${p.profile_id === me.id ? ' (나)' : ''}</span>${isHost && p.profile_id !== me.id ? `<button class="ghost" data-kick="${p.profile_id}" style="min-height:28px;padding:0 8px;font-size:12px;margin:0 8px 0 2px">내보내기</button>` : ''}`).join(' ')}</div></div>` : '');
+      // 플레이어 카드 팝업(방장 권한 · 내 관전 전환)
+      cardPopTarget = null;
+      if (cardSel && room.status === 'waiting') {
+        const tp = players.find(x => x.profile_id === cardSel);
+        if (tp) {
+          const mineT = tp.profile_id === me.id, acts = [];
+          if (isHost && !mineT) { if (tp.profiles?.is_dummy) acts.push(`<button class="ghost btn-block" data-drm="${tp.profile_id}" data-closepop="1">${esc(T('더미 내보내기'))}</button>`); else acts.push(`<button class="btn-block" data-xfer="${tp.profile_id}" data-closepop="1">👑 ${esc(T('방장 위임'))}</button>`, `<button class="ghost btn-block" data-kick="${tp.profile_id}" data-closepop="1" style="color:#ff7a72">${esc(T('내보내기'))}</button>`); }
+          if (mineT && amIn && !isHost) acts.push(`<button class="ghost btn-block" data-specgo="1" data-closepop="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="font-size:12px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`);
+          cardPopTarget = acts.length ? `<div class="rmodal" id="cardpop"><div class="rbox" style="text-align:center">${pcard(tp, true)}<div style="font-weight:800;font-size:18px;margin:10px 0 2px">${esc((tp.profiles?.display_name || '').replace(/^🤖\s*/, ''))}</div><div class="mute" style="margin-bottom:12px">${esc(T('{0}번 자리', tp.seat))}${tp.profile_id === room.host_id ? ' · ' + esc(T('방장')) : ''}</div><div style="display:grid;gap:8px">${acts.join('')}</div><button class="ghost btn-block" id="cardclose" style="margin-top:10px">${esc(T('닫기'))}</button></div></div>` : null;
+        } else cardSel = null;
+      }
     }
 
     if (isSpec && room.status === 'waiting') h += '<button id="unspec" class="btn-block">🎮 플레이어로 참가</button>';
@@ -962,7 +987,7 @@ async function refreshRoom() {
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString(window.SRI ? SRI.loc : 'ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
     if (room.status === 'waiting' || room.status === 'playing') h += `<p class="mute" style="text-align:center;font-size:12px">${esc(T('1시간 동안 아무 조작이 없으면 방이 자동으로 닫혀요.'))}</p>`;
-    h += pendHtml();
+    h += pendHtml(); if (cardPopTarget) h += cardPopTarget;
     const busy = Date.now() < pickHold || [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
     if ($app.dataset.sig !== h && !busy) {
       const keep = [...document.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
@@ -996,14 +1021,27 @@ function wire(room, sl) {
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = () => rpc('continue_room', { p_room: roomId });
   [q('#closeroom'), q('#closeroom2')].forEach(b => { if (b) b.onclick = async () => { if (!confirm(T('방을 닫으면 모두 로비로 나갑니다. 닫을까요?'))) return; try { const { error } = await sb.rpc('close_room', { p_room: roomId }); if (error) throw error; location.href = location.pathname; } catch (e) { fail(e); } }; });
-  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = async () => {
-    const seat = Number(b.dataset.slot);
-    if (moveSel) { const who = moveSel; moveSel = null; return rpc('seat_move', { p_room: roomId, p_profile: who, p_seat: seat }); }
-    if (curRoom && curRoom.host_id === me.id) return rpc('toggle_slot', { p_room: roomId, p_seat: seat });
-    return rpc('seat_move', { p_room: roomId, p_profile: me.id, p_seat: seat });
+  document.querySelectorAll('[data-slot]').forEach(b => {
+    const seat = Number(b.dataset.slot); let t = null, held = false;
+    const isH = () => curRoom && curRoom.host_id === me.id && curRoom.status === 'waiting' && curRoom.mode !== 'pick';
+    const start = () => { held = false; clearTimeout(t); if (isH()) t = setTimeout(() => { held = true; if (navigator.vibrate) navigator.vibrate(30); rpc('toggle_slot', { p_room: roomId, p_seat: seat }); }, 550); };
+    const stop = () => clearTimeout(t);
+    b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('contextmenu', ev => ev.preventDefault());
+    b.onclick = async () => {
+      if (held) { held = false; return; }
+      if (b.dataset.hold) return;                       // 닫힌 자리 칩은 길게 눌러서만 동작
+      const mp = (window._players || []).find(x => x.profile_id === me.id);
+      if (!mp || mp.status === 'spectator') return;
+      if (mp.status === 'ready') return fail(new Error(T('준비를 풀어야 자리를 옮길 수 있어요.')));
+      return rpc('seat_move', { p_room: roomId, p_profile: me.id, p_seat: seat });
+    };
   });
+  document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { cardSel = b.dataset.card; $app.dataset.sig = ''; refreshRoom(); });
+  { const cp = q('#cardpop'); if (cp) cp.onclick = ev => { if (ev.target === cp) { cardSel = null; $app.dataset.sig = ''; refreshRoom(); } }; const cc = q('#cardclose'); if (cc) cc.onclick = () => { cardSel = null; $app.dataset.sig = ''; refreshRoom(); }; }
+  document.querySelectorAll('[data-closepop]').forEach(b => b.addEventListener('click', () => { cardSel = null; }));
+  document.querySelectorAll('[data-specgo]').forEach(b => b.addEventListener('click', () => rpc('set_spectate', { p_room: roomId, p_on: true })));
   const redraw = () => { $app.dataset.sig = ''; refreshRoom(); };
-  document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { moveSel = moveSel === b.dataset.mv ? null : b.dataset.mv; redraw(); });
   const bb = q('#byebye'); if (bb) bb.onclick = () => q('#leave').click();
   const rr = q('#rr'); if (rr) rr.onclick = () => rpc('vote_reroll', { p_room: roomId, p_on: rr.dataset.on === '1' });
   const spb = q('#spec'); if (spb) spb.onclick = () => { rpc('set_spectate', { p_room: roomId, p_on: true }); };
