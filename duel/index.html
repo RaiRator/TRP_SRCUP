@@ -132,7 +132,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 
 #chat[hidden]{display:none}
 .fab{position:fixed;right:14px;z-index:40;width:56px;height:56px;border-radius:50%;padding:0;font-size:24px;border:0;background:linear-gradient(135deg,#2f7d5b,#3aa0a3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.fab[hidden]{display:none}#readyfab{bottom:calc(82px + env(safe-area-inset-bottom))}#readyfab.on{background:linear-gradient(135deg,#e8a33a,#e8554e)}#songfab{bottom:calc(150px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#3b6dff,#6d3bff)}
+.fab[hidden]{display:none}#readyfab{bottom:calc(82px + env(safe-area-inset-bottom));filter:grayscale(1);opacity:.9;font-weight:800}#readyfab.on{filter:none;opacity:1;background:linear-gradient(135deg,#2f9d5b,#5bd68a)}#readyfab.go{filter:none;opacity:1;background:linear-gradient(135deg,#2563ff,#38b6ff);font-size:17px;letter-spacing:.5px;animation:gopulse 1s ease-in-out infinite}@keyframes gopulse{50%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(56,182,255,.25)}}#songfab{bottom:calc(150px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#3b6dff,#6d3bff)}
 .fab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);font-size:11px;line-height:20px;padding:0 5px}
 #fabsheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:640px;margin:0 auto;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px 16px 0 0;padding:0 14px 16px}
 #fabsheet[hidden]{display:none}#fabsheet header{display:flex;justify-content:space-between;align-items:center;padding:10px 0;position:sticky;top:0;background:var(--panel)}#fabsheet header button{min-height:36px;padding:4px 12px}
@@ -162,19 +162,22 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field>.unitbox,.unitbox{display:flex;align-items:center;gap:6px}.unitbox input{flex:1;min-width:0}.unitbox em{font-style:normal;color:var(--dim);font-size:14px;flex:none}
 .checkrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}.checkrow input{width:auto;min-height:0}
-.setcard[open]{position:fixed;left:0;right:0;bottom:0;top:7vh;z-index:70;margin:0 auto;max-width:640px;border-radius:18px 18px 0 0;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
-.setcard[open] summary{position:sticky;top:0;background:var(--panel,#1c2030);padding:6px 0 10px;z-index:1}
-body:has(.setcard[open])::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:69}
-.setcard .sclose{display:none}.setcard[open] .sclose{display:inline;float:right}.setcard[open] .sopen{display:none}
-.rstage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:1;animation:rstageout 1.1s linear forwards}
-.rfull{height:62vh;max-height:560px;width:auto;filter:brightness(0);animation:rlight 1.1s ease-out forwards}
-.rtitle{position:absolute;bottom:14vh;font-size:30px;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 0 18px #c9a0ff,0 0 40px #8a5cff;opacity:0;animation:rtitle 1.1s ease-out forwards}
-.rbox-in{animation:rboxin .3s ease-out .8s backwards}.rhead{display:flex;align-items:center;gap:10px}.rface{width:64px;height:64px;border-radius:14px;background:#ffffff14;object-fit:contain}
-@keyframes rlight{0%{filter:brightness(0)}45%{filter:brightness(0) drop-shadow(0 0 0 #fff)}75%{filter:brightness(1.25) drop-shadow(0 0 28px #c9a0ff)}100%{filter:brightness(1) drop-shadow(0 0 14px #c9a0ff)}}
-@keyframes rtitle{0%,40%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
-@keyframes rstageout{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+.sheetcard:not([open]){display:none}
+.sheetcard[open]{position:fixed;left:0;right:0;bottom:0;top:7vh;z-index:70;margin:0 auto;max-width:640px;border-radius:18px 18px 0 0;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+.sheetcard[open] summary{position:sticky;top:0;background:var(--panel,#1c2030);padding:6px 0 10px;z-index:1}
+body:has(.sheetcard[open])::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:69}
+.sheetcard .sclose{display:none}.sheetcard[open] .sclose{display:inline;float:right}.sheetcard[open] .sopen{display:none}
+.rstage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:1;animation:rstageout 2.5s linear forwards}
+.rfull{height:62vh;max-height:560px;width:auto;filter:brightness(0);animation:rlight 2.5s ease-in-out forwards}
+.rtitle{position:absolute;bottom:14vh;font-size:30px;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 0 18px #c9a0ff,0 0 40px #8a5cff;opacity:0;animation:rtitle 2.5s ease-out forwards}
+.rbox-in{animation:rboxin .4s ease-out 2.1s backwards}.rhead{display:flex;align-items:center;gap:10px}.rface{width:64px;height:64px;border-radius:14px;background:#ffffff14;object-fit:contain}
+@keyframes rlight{0%,25%{filter:brightness(0)}55%{filter:brightness(1.3) drop-shadow(0 0 34px #c9a0ff)}100%{filter:brightness(1) drop-shadow(0 0 16px #c9a0ff)}}
+@keyframes rtitle{0%,45%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes rstageout{0%,84%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes rboxin{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rstage{display:none}.rbox-in{animation:none}}
+.rmodal[hidden]{display:none}
+.forcebox{border-color:#e8554e !important;text-align:center}.forcebox .big{font-size:56px;font-weight:900;color:#ff5a52;line-height:1.1}.rowc{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.rc-on{color:#5bd68a;font-weight:700}.rc-off{color:#8a90a0;filter:grayscale(1)}
 .rmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}.rbox{background:var(--card,#1c2030);border:1px solid #3a4258;border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto}.rbox>b{font-size:18px;display:block;margin-bottom:6px}
 .qlist{margin-top:8px}.qrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#2a3142);font-size:14px}.qrow.qnext{font-weight:700}.qn{width:20px;text-align:center;color:var(--mute,#8a93a6)}.qd{font-size:11px;padding:1px 6px;border-radius:8px;background:#4a5163;color:#fff;flex:none}.qs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qb{flex:none;color:var(--mute,#8a93a6);font-size:12px;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qx{min-height:30px;padding:2px 8px;flex:none}
 .setcard:has(input[name=s-mode][value=pick]:checked) .pickonly-not{display:none}
@@ -211,7 +214,7 @@ tr.mvsel td{background:rgba(58,160,227,.12)}.slot.mvt{border-color:var(--blue);c
 <div id="err"></div>
 <div id="app"><div class="loading"><i></i>불러오는 중…</div></div>
 <div id="toastbox"></div>
-<div id="fabs" hidden><button id="songfab" class="fab" aria-label="현재 곡" hidden>🎵</button><button id="readyfab" class="fab" aria-label="준비" hidden>✅<b id="readybadge" hidden></b></button><section id="fabsheet" hidden><header><b id="fabtitle"></b><button id="fabclose" class="ghost">닫기</button></header><div id="fabbody"></div></section></div>
+<div id="fabs" hidden><button id="songfab" class="fab" aria-label="현재 곡" hidden>🎵</button><button id="readyfab" class="fab" aria-label="준비" hidden>✅<b id="readybadge" hidden></b></button><div id="forcemodal" class="rmodal" hidden style="z-index:80"><div class="rbox forcebox" style="border:2px solid #e8554e"><b style="color:#ff5a52;font-size:18px">⚠️ <span id="fmtext"></span></b><div class="big" id="fmcount" style="font-size:72px;font-weight:900;color:#ff5a52;margin:8px 0">10</div><button id="fmready" class="btn-block" style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)">✅ 준비</button></div></div><section id="fabsheet" hidden><header><b id="fabtitle"></b><button id="fabclose" class="ghost">닫기</button></header><div id="fabbody"></div></section></div>
 <div id="chat" hidden><button id="chatfab" aria-label="채팅">💬<b id="chatbadge" hidden>0</b></button><section id="chatsheet" hidden><header><b>채팅</b><button id="chatclose" class="ghost">닫기</button></header><div id="chatlog" data-nt></div><form id="chatform"><input id="chatin" maxlength="200" placeholder="메시지 입력" autocomplete="off"><button>보내기</button></form></section></div>
 <footer><a href="terms.html">이용안내·개인정보</a></footer>
 </main>
@@ -241,6 +244,13 @@ async function photoUrl(path) {
   if (r.error || !r.data) return null;
   photoCache.set(path, { url: r.data.signedUrl, exp: Date.now() + 50 * 60000 });
   return r.data.signedUrl;
+}
+let pendRes = null;
+function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: Date.now(), room: roomId }; }
+function pendHtml() {
+  if (!pendRes || resSeen[pendRes.k] || pendRes.room !== roomId) return '';
+  const stage = Date.now() - pendRes.t0 < 2900 ? `<div class="rstage"><img class="rfull" src="img/mascot-full.webp" alt=""><div class="rtitle">${esc(T('결과발표!'))}</div></div>` : '';
+  return `<div class="rmodal" id="rmodal">${stage}<div class="rbox rbox-in"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${pendRes.box}<button id="rmok" data-k="${esc(pendRes.k)}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
 }
 let liveOrd = null, advOrd = null, resSeen = {}, sawPlaying = false;
 let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
@@ -539,30 +549,64 @@ function dsync(now) { // 디스코드 현황판 동기화(실패해도 무시, 1
   _dsT = Date.now(); return Promise.race([sb.functions.invoke('notify-room', { body: { sync: true } }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 }
 let fabMode = null, fabData = null, fabTick = null;
+let fabConfirm = false, fabStarted = null;
+function fabRpc(fn, args) { return sb.rpc(fn, args).then(r => { if (r.error) throw r.error; $app.dataset.sig = ''; refreshRoom(); return r; }).catch(e => { fail(e); throw e; }); }
 function fabRender() {
-  const sheet = document.getElementById('fabsheet'); if (!sheet || sheet.hidden || !fabData) return;
-  const body = document.getElementById('fabbody'), title = document.getElementById('fabtitle'), d = fabData;
+  const d = fabData; const fm = document.getElementById('forcemodal');
+  if (!d) { if (fm) fm.hidden = true; return; }
+  const left = d.forceAt ? Math.ceil((d.forceAt - Date.now()) / 1000) : null, forcing = left !== null && left > -20;
+  // 미준비 인원에게 뜨는 빨간 경고
+  if (fm) {
+    const show = forcing && left > 0 && d.amUnready;
+    fm.hidden = !show;
+    if (show) { document.getElementById('fmtext').textContent = T('레디를 하지 않으면 관전 모드로 전환됩니다!'); document.getElementById('fmcount').textContent = left; const fb = document.getElementById('fmready'); fb.onclick = async () => { fb.disabled = true; try { await fabRpc('set_ready', { p_room: d.room, p_ready: true }); } catch (e) {} fb.disabled = false; }; }
+  }
+  // 방장 클라이언트가 자동으로 시작을 호출
+  if (d.isHost && forcing && fabStarted !== d.forceAt && (left <= 0 || d.allReady)) {
+    fabStarted = d.forceAt;
+    sb.rpc('start_play', { p_room: d.room, p_force: left > 0 ? false : true }).then(r => { if (r.error) { setTimeout(() => { fabStarted = null; }, 1500); if (!/too early|not ready/.test(r.error.message)) fail(r.error); } else { $app.dataset.sig = ''; refreshRoom(); } });
+  }
+  const sheet = document.getElementById('fabsheet'); if (!sheet || sheet.hidden) return;
+  const body = document.getElementById('fabbody'), title = document.getElementById('fabtitle');
   if (fabMode === 'song') {
     title.textContent = T(d.songTitle || '현재 곡');
-    const left = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null;
-    body.innerHTML = d.songHtml ? d.songHtml + (left != null ? `<div class="mute" style="text-align:center;margin-top:8px">${esc(T('남은 시간'))} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div>` : '') : `<p class="mute">${esc(T('아직 정해진 곡이 없어요.'))}</p>`;
-  } else {
-    title.textContent = T('준비');
-    body.innerHTML = (d.canReady ? `<button id="fabready" class="btn-block ${d.iReady ? 'ghost' : ''}">${esc(T(d.iReady ? '준비 취소' : '✅ 준비'))}</button>` : '') +
-      `<div style="margin-top:10px;line-height:2">${d.rows.map(r => `<div class="row"><span>${esc(r.name)}${r.host ? ' <span class="chip status">' + esc(T('방장')) + '</span>' : ''}</span><span class="chip ${r.ready ? 's-done' : 's-waiting'}">${esc(T(r.host ? '방장' : r.ready ? '준비 완료' : '대기 중'))}</span></div>`).join('')}</div>` +
-      (d.hint ? `<p class="mute" style="margin-top:8px">${esc(T(d.hint))}</p>` : '');
-    const fr = document.getElementById('fabready'); if (fr) fr.onclick = async () => { fr.disabled = true; try { const { error } = await sb.rpc('set_ready', { p_room: d.room, p_ready: !d.iReady }); if (error) throw error; } catch (e) { fail(e); } $app.dataset.sig = ''; refreshRoom(); };
+    const sl = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null;
+    body.innerHTML = d.songHtml ? d.songHtml + (sl != null ? `<div class="mute" style="text-align:center;margin-top:8px">${esc(T('남은 시간'))} ${Math.floor(sl / 60)}:${String(sl % 60).padStart(2, '0')}</div>` : '') : `<p class="mute">${esc(T('아직 정해진 곡이 없어요.'))}</p>`;
+    return;
   }
+  title.textContent = T('준비');
+  let act = '';
+  if (d.isHost) {
+    if (forcing && left > 0) act = `<div class="card forcebox"><b>${esc(T('곧 시작합니다'))}</b><div class="big">${left}</div><div class="mute">${esc(T('준비하지 않은 사람은 관전으로 전환돼요.'))}</div><button id="fabfcancel" class="ghost btn-block" style="margin-top:8px">${esc(T('시작 취소'))}</button></div>`;
+    else if (d.allReady && d.canGo) act = `<button id="fabgo" class="btn-block" style="background:linear-gradient(135deg,#2563ff,#38b6ff);font-size:20px;font-weight:800">GO! ${esc(T('시작'))}</button>`;
+    else if (!d.canStart) act = `<p class="mute">${esc(T('상대가 있어야 시작할 수 있어요.'))}</p>`;
+    else if (fabConfirm) act = `<div class="card forcebox"><b style="color:#ff5a52">${esc(T('레디 하지 않은 플레이어가 있습니다!'))}</b><p>${esc(T('이대로 진행하시겠습니까?'))}</p><button id="fabforce" class="btn-block" ${d.readyCnt < 1 ? 'disabled' : ''}>${esc(T('시작 (10초 뒤 자동 시작)'))}</button><button id="fabfno" class="ghost btn-block" style="margin-top:8px">${esc(T('취소'))}</button>${d.readyCnt < 1 ? `<p class="mute">${esc(T('준비한 사람이 없어요.'))}</p>` : ''}</div>`;
+    else act = `<button id="fabstart" class="ghost btn-block">▶ ${esc(T('현재 인원으로 시작'))}</button>`;
+  } else if (d.canReady) act = `<button id="fabready" class="btn-block ${d.iReady ? 'ghost' : ''}" ${d.iReady ? '' : 'style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)"'}>${esc(T(d.iReady ? '준비 취소' : '✅ 준비'))}</button>`;
+  body.innerHTML = act + `<div style="margin-top:10px">${d.rows.map(r => `<div class="rowc"><span>${esc(r.name)}${r.host ? ' <span class="chip status">' + esc(T('방장')) + '</span>' : ''}</span><span class="${r.host || r.ready ? 'rc-on' : 'rc-off'}">${esc(T(r.host ? '방장' : r.ready ? '✔ 준비 완료' : '대기 중'))}</span></div>`).join('')}</div>`;
+  const go = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  go('fabready', async ev => { ev.target.disabled = true; try { await fabRpc('set_ready', { p_room: d.room, p_ready: !d.iReady }); } catch (e) {} });
+  go('fabgo', async ev => { ev.target.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); document.getElementById('fabsheet').hidden = true; } catch (e) { ev.target.disabled = false; } });
+  go('fabstart', () => { fabConfirm = true; fabRender(); });
+  go('fabfno', () => { fabConfirm = false; fabRender(); });
+  go('fabforce', async ev => { ev.target.disabled = true; try { fabConfirm = false; await fabRpc('force_start_begin', { p_room: d.room }); } catch (e) {} });
+  go('fabfcancel', async () => { try { fabStarted = null; await fabRpc('force_start_cancel', { p_room: d.room }); } catch (e) {} });
 }
 function fabUpdate(d) {
   fabData = d; const box = document.getElementById('fabs'); if (!box) return;
   box.hidden = false;
   const sf = document.getElementById('songfab'), rf = document.getElementById('readyfab'), sheet = document.getElementById('fabsheet');
-  sf.hidden = !d.songHtml; rf.hidden = !d.showReady; rf.classList.toggle('on', !!d.iReady);
-  const bd = document.getElementById('readybadge'); bd.hidden = !d.showReady; bd.textContent = d.readyN + '/' + d.readyTot;
+  sf.hidden = !d.songHtml; rf.hidden = !d.showReady;
+  const isGo = d.isHost && d.allReady && d.canGo;
+  rf.classList.toggle('on', !d.isHost && !!d.iReady); rf.classList.toggle('go', isGo);
+  const bd = document.getElementById('readybadge'); bd.hidden = !d.showReady || isGo; bd.textContent = d.readyN + '/' + d.readyTot;
+  rf.firstChild.nodeValue = isGo ? 'GO!' : d.isHost ? '▶' : '✅';
   sf.onclick = () => { fabMode = 'song'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender(); };
-  rf.onclick = () => { fabMode = 'ready'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender(); };
-  document.getElementById('fabclose').onclick = () => { sheet.hidden = true; };
+  rf.onclick = async () => {
+    if (isGo && !(d.forceAt && d.forceAt > Date.now())) { rf.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); } catch (e) {} rf.disabled = false; return; }
+    fabMode = 'ready'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender();
+  };
+  document.getElementById('fabclose').onclick = () => { sheet.hidden = true; fabConfirm = false; };
   if (!fabTick) fabTick = setInterval(fabRender, 1000);
   if (sheet.hidden === false && ((fabMode === 'song' && sf.hidden) || (fabMode === 'ready' && rf.hidden))) sheet.hidden = true;
   fabRender();
@@ -641,7 +685,7 @@ async function refreshRoom() {
     sb.rpc('touch_room', { p_room: roomId });
     if (rm.data.host_id !== me.id && ev.data.some(e => e.type === 'host_left')) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 나가서 방이 닫혔습니다.'); location.href = location.pathname; return; }
     if (rm.data.closed && rm.data.host_id !== me.id) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 방을 닫았습니다.'); location.href = location.pathname; return; }
-    const room = rm.data; curRoom = room; const _sc = document.querySelector('.setcard'), prevSet = _sc ? _sc.open : null; const present = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), players = present.filter(p => p.status !== 'spectator'), specs = present.filter(p => p.status === 'spectator'), isSpec = specs.some(p => p.profile_id === me.id), sl = so.data, subs = su.data;
+    const room = rm.data; curRoom = room; const _sc = document.querySelector('.setcard'), prevSet = _sc ? _sc.open : null, _rc = document.querySelector('.repcard'), prevRep = _rc ? _rc.open : false; const present = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), players = present.filter(p => p.status !== 'spectator'), specs = present.filter(p => p.status === 'spectator'), isSpec = specs.some(p => p.profile_id === me.id), sl = so.data, subs = su.data;
     const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id), cap = capOf(room), isQueue = room.mode === 'queue', isFree = room.mode === 'free' || isQueue, queue = (qu && !qu.error && qu.data) || [];
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
@@ -689,8 +733,10 @@ async function refreshRoom() {
     const canReport = lastSub && now < lastSub + 86400000;
 
     const rule = room.config.win === 'accuracy' ? '가+불가' : '점수 합계';
+    const repRoom = !rounds.length && room.last_result && room.last_result.arch ? room.last_result.arch : roomId, canRep2 = !rounds.length && room.last_result && room.last_result.at && now < new Date(room.last_result.at).getTime() + 86400000;
+    const repAvail = (canReport || canRep2) && players.length >= 2 && amIn;
     let h = `<div class="top"><button class="ghost" id="leave" data-warn="${isHost && players.length > 1 ? 1 : 0}" style="min-height:40px">← 나가기</button><div class="grow"></div><button class="ghost" id="invite" style="min-height:40px" aria-label="${T('초대 링크 복사')}">🔗</button><a class="pill" href="?matches=1" target="_blank" rel="noopener" style="min-height:40px">📜 ${esc(T('대전 내역'))}</a><span class="mute">방 코드 ${esc(room.code)}</span></div>
-      <h1 class="room-title" style="border:0;padding:0;margin:4px 0 0;font-size:20px">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>
+      <div style="display:flex;align-items:center;gap:8px;margin:4px 0 0"><h1 class="room-title" style="border:0;padding:0;margin:0;font-size:20px;flex:1">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>${repAvail ? `<button class="ghost" id="repbtn" aria-label="${T('신고')}" style="min-height:40px;min-width:44px;padding:4px 10px;font-size:20px">🚩</button>` : ''}${isHost && room.status === 'waiting' ? `<button class="ghost" id="gear" aria-label="${T('방 설정')}" style="min-height:40px;min-width:44px;padding:4px 10px;font-size:20px">⚙️</button>` : ''}</div>
       <div class="chips"><span class="chip s-${esc(room.status)}">${esc(STATUS_KO[room.status] || room.status)}</span><span class="chip status">${esc(modeLabel(room.mode))}</span><span class="chip status">${rule}</span></div>`;
     { const cur = (preview ? pre : null) || (isQueue && room.status === 'waiting' ? queue[0] : null) || open[0] || rounds[rounds.length - 1];
       if (cur && (room.status === 'waiting' || room.status === 'picking' || room.status === 'playing')) { const dl = cur.deadline_at ? Math.max(0, new Date(cur.deadline_at).getTime() - now) : null; h += `<div class="songbar"><span class="sd">${esc(T(cur.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="sn">${esc(songName(cur.song_no))}</span>${dl !== null && room.status === 'playing' ? `<span class="st" data-dl="${esc(cur.deadline_at)}"></span>` : ''}</div>`; } }
@@ -715,14 +761,14 @@ async function refreshRoom() {
       const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })));
       const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
       h += `<div class="card result">${box}</div>`;
-      if (liveOrd === lr.ord && !resSeen[room.id + ':' + lr.ord]) h += `<div class="rmodal" id="rmodal"><div class="rstage"><img class="rfull" src="img/mascot-full.webp" alt=""><div class="rtitle">${esc(T('결과발표!'))}</div></div><div class="rbox rbox-in"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${box}<button id="rmok" data-k="${room.id}:${lr.ord}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
+      if (liveOrd === lr.ord) setPend(room.id + ':' + lr.ord, box);
     }
     const lz = room.status === 'waiting' && !rounds.length ? room.last_result : null;
     if (lz && lz.players && lz.subs) {
       const rk = rankOf(lz.win, lz.players, lz.songs.map(x => x.ord), lz.subs.map(x => ({ ord: x.ord, pid: x.pid, score: x.score, ok: x.ok, ng: x.ng, ff: x.ff })));
       const box = `<div class="mute">${esc(T('직전 경기 결과'))} · ${esc(lz.songs.map(x => songName(x.no)).join(' / '))}</div>${rankHtml(rk, lz.win)}`;
       h += `<div class="card result">${box}</div>`;
-      if (sawPlaying && !resSeen[lz.arch]) h += `<div class="rmodal" id="rmodal"><div class="rstage"><img class="rfull" src="img/mascot-full.webp" alt=""><div class="rtitle">${esc(T('결과발표!'))}</div></div><div class="rbox rbox-in"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${box}<button id="rmok" data-k="${lz.arch}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
+      if (sawPlaying) setPend(lz.arch, box);
     }
     {
       const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
@@ -771,7 +817,7 @@ async function refreshRoom() {
       const tl = room.config.time_limits_sec || [300, 240];
       const dv = (k, d) => (draft[k] !== undefined ? draft[k] : d), seg = (name, cur, opts) => `<div class="seg">${opts.map(o => `<label><input type="radio" name="${name}" value="${o[0]}" data-keep-radio ${cur === o[0] ? 'checked' : ''}><span>${o[1]}<small>${o[2] || ''}</small></span></label>`).join('')}</div>`;
       const cm = dv('s-mode', room.mode), totalMin = Math.round(tl.reduce((x, y) => x + y, 0) / 60);
-      h += `<details class="card setcard" ${prevSet ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">⚙️ 방 설정 <span class="mute sopen" style="font-weight:400">대기 중에만 바꿀 수 있어요</span><span class="sclose chip status">✕ 닫기</span></summary>
+      h += `<details class="card sheetcard setcard" ${prevSet ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">⚙️ 방 설정 <span class="mute sopen" style="font-weight:400">대기 중에만 바꿀 수 있어요</span><span class="sclose chip status">✕ 닫기</span></summary>
       <div class="set">
       <div class="sgroup"><div class="sh">기본</div>
         <label class="field"><span>방 이름</span><input id="s-nm" data-keep value="${esc(room.name || '')}" placeholder="예: 편하게 한 판" maxlength="30"></label>
@@ -865,23 +911,23 @@ async function refreshRoom() {
         return `<div class="gsong">${songCard(s.song_no, s.difficulty, meta, true)}<div class="glines">${got.map(({ p, x }) => `<div class="gline"><div class="row"><span class="gn">${esc(p.profiles?.display_name)}</span><span class="gs">${x && x.forfeit ? '<em>' + esc(T('기권')) + '</em>' : x ? (room.config.win === 'accuracy' ? `<span class="gcnt"><i>${esc(T('가 {0}', x.ok ?? '-'))}</i><i>${esc(T('불가 {0}', x.ng ?? '-'))}</i></span>` : `<b class="gsc">${Number(x.score).toLocaleString()}</b>`) : '<em>' + esc(T('미제출')) + '</em>'}</span></div>${x && !x.forfeit ? photoOf(urls[x.id] ? { url: urls[x.id], uploaded_at: x.uploaded_at } : (x.purged_at ? { purged_at: x.purged_at } : null)) : ''}</div>`).join('')}</div></div>`;
       }).join('');
     }
-    const repRoom = !rounds.length && room.last_result && room.last_result.arch ? room.last_result.arch : roomId, canRep2 = !rounds.length && room.last_result && room.last_result.at && now < new Date(room.last_result.at).getTime() + 86400000;
-    if ((canReport || canRep2) && players.length >= 2 && amIn) {
+    if (repAvail) {
       const others = players.filter(p => p.profile_id !== me.id), other = others[0];
       let didRep = false; try { didRep = sessionStorage.getItem('rep_' + repRoom) === '1'; } catch (e) {}
-      h += didRep ? `<h2>신고</h2><div class="card"><b>신고가 처리되었습니다.</b><p class="mute">운영진이 확인합니다. 같은 방에서는 한 번만 신고할 수 있습니다.</p></div>` : `<h2>신고</h2><div class="card"><p class="mute">제출 후 24시간 안에만 신고할 수 있으며, 같은 방에서는 한 번만 신고할 수 있습니다.</p>${others.length > 1 ? `<select id="rt" style="margin-bottom:8px">${others.map(o => `<option value="${o.profile_id}">${esc(o.profiles?.display_name)}</option>`).join('')}</select>` : ''}<input id="rr" data-keep placeholder="사유" maxlength="500"><button id="rep" data-room="${repRoom}" data-t="${other.profile_id}" style="margin-top:8px">신고하기</button></div>`;
+      h += `<details class="card sheetcard repcard" ${prevRep ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">🚩 ${T('신고')}<span class="sclose chip status">✕ ${T('닫기')}</span></summary>` + (didRep ? `<b>신고가 처리되었습니다.</b><p class="mute">운영진이 확인합니다. 같은 방에서는 한 번만 신고할 수 있습니다.</p>` : `<p class="mute">제출 후 24시간 안에만 신고할 수 있으며, 같은 방에서는 한 번만 신고할 수 있습니다.</p>${others.length > 1 ? `<select id="rt" style="margin-bottom:8px">${others.map(o => `<option value="${o.profile_id}">${esc(o.profiles?.display_name)}</option>`).join('')}</select>` : ''}<input id="rr" data-keep placeholder="사유" maxlength="500"><button id="rep" data-room="${repRoom}" data-t="${other.profile_id}" style="margin-top:8px">신고하기</button>`) + '</details>';
     }
     { const fc = (preview ? pre : null) || (isQueue && room.status === 'waiting' ? queue[0] : null) || open[0] || rounds[rounds.length - 1], live = room.status === 'playing' || room.status === 'waiting' || room.status === 'picking';
       const kind = room.status === 'playing' ? '현재 플레이 중인 곡' : preview ? '이번 곡' : '다음 곡';
       const rowsR = players.map(p => ({ name: p.profiles?.display_name || '?', host: p.profile_id === room.host_id, ready: p.status === 'ready' }));
       fabUpdate({ room: room.id, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
-        showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
+        showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, isHost, allReady, canGo, canStart, readyCnt: others.filter(p => p.status === 'ready').length, forceAt: room.force_at ? new Date(room.force_at).getTime() : null, amUnready: amIn && !isHost && !iReady && room.status === 'waiting', readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
         hint: !canStart ? '상대가 있어야 시작할 수 있어요.' : allReady ? '모두 준비했어요.' : '' }); }
     if (isHost && me.role === 'admin' && players.some(p => p.profiles?.is_dummy) && (room.status === 'waiting' || room.status === 'playing')) sb.rpc('dummy_tick', { p_room: roomId }).then(() => {}, () => {});
     { const rk = present.map(p => p.profile_id + p.status).join(',') + room.status; if (rk !== window._rk) { window._rk = rk; dsync(); } }
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString(window.SRI ? SRI.loc : 'ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
     if (room.status === 'waiting' || room.status === 'playing') h += `<p class="mute" style="text-align:center;font-size:12px">${esc(T('1시간 동안 아무 조작이 없으면 방이 자동으로 닫혀요.'))}</p>`;
+    h += pendHtml();
     const busy = Date.now() < pickHold || [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
     if ($app.dataset.sig !== h && !busy) {
       const keep = [...document.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
@@ -906,6 +952,8 @@ function wire(room, sl) {
   const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm(T('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?'))) return; try { const lr = await sb.rpc('leave_room', { p_room: roomId }); if (lr.error) throw lr.error; await dsync(true); location.href = location.pathname; } catch (e) { fail(e); } };
   document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
   bindFilter();
+  const rb = q('#repbtn'); if (rb) rb.onclick = () => { const rc = q('.repcard'); if (rc) rc.open = true; };
+  const gr = q('#gear'); if (gr) gr.onclick = () => { const sc = q('.setcard'); if (sc) sc.open = true; };
   const da = q('#dadd'); if (da) da.onclick = () => rpc('add_dummy', { p_room: roomId });
   document.querySelectorAll('[data-drm]').forEach(a => a.onclick = ev => { ev.preventDefault(); rpc('remove_dummy', { p_room: roomId, p_target: a.dataset.drm }); });
   const ss = q('#saveset'); if (ss) ss.onclick = async () => { const rv = n => (q(`input[name="${n}"]:checked`) || {}).value; const mode = rv('s-mode'), f = curFilter(); draft = {}; { const sc0 = q('.setcard'); if (sc0) sc0.open = false; } try { $err.textContent = ''; const r0 = await sb.rpc('set_filter', { p_room: roomId, p_filter: f }); if (r0.error) throw r0.error; } catch (e) { return fail(e); } rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: mode, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (mode === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_win: rv('s-win') }); };
