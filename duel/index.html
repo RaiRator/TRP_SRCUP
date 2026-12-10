@@ -186,7 +186,7 @@ const $app = document.getElementById('app'), $err = document.getElementById('err
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let _ft;
 document.addEventListener('keydown', e => { if (e.key !== 'Backspace') return; const t = e.target, tg = t && t.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return; e.preventDefault(); });
-const ERRS = [[/host cannot spectate/, '방장은 관전할 수 없어요. 먼저 방장을 위임해 주세요.'], [/spectator/, '관전 중에는 점수를 제출할 수 없어요.'], [/not ready/, '아직 준비하지 않은 참가자가 있어요.'], [/queue full/, '대기열이 가득 찼어요 (최대 16곡).'], [/host only/, '방장만 할 수 있어요.'], [/room full/, '자리가 없어요.'], [/wrong password/, '비밀번호가 맞지 않아요.'], [/kicked/, '이 방에서 내보내져 다시 참가할 수 없어요.'], [/not approved/, '이용 승인이 필요해요.'], [/deadline passed/, '제출 시간이 지났어요.'], [/need 2 players/, '2명 이상 있어야 해요.'], [/duel needs 2/, '자선곡 듀얼은 2명만 가능해요.'], [/no song matches filter/, '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.'], [/no other song matches/, '바꿀 수 있는 다른 곡이 없어요.'], [/already drawn/, '이미 곡이 정해졌어요.'], [/room not found|room gone/, '방을 찾을 수 없어요.'], [/not waiting|can only change while waiting/, '대기 중일 때만 가능해요.'], [/too fast/, '너무 빨리 보내고 있어요. 잠시 후 다시 시도하세요.'], [/Failed to fetch|NetworkError|network/i, '인터넷 연결을 확인해 주세요.']];
+const ERRS = [[/unready first/, '준비를 먼저 풀어 주세요.'], [/too many spectators/, '관전 인원이 가득 찼어요.'], [/spectator/, '관전 중에는 점수를 제출할 수 없어요.'], [/not ready/, '아직 준비하지 않은 참가자가 있어요.'], [/queue full/, '대기열이 가득 찼어요 (최대 16곡).'], [/host only/, '방장만 할 수 있어요.'], [/room full/, '자리가 없어요.'], [/wrong password/, '비밀번호가 맞지 않아요.'], [/kicked/, '이 방에서 내보내져 다시 참가할 수 없어요.'], [/not approved/, '이용 승인이 필요해요.'], [/deadline passed/, '제출 시간이 지났어요.'], [/need 2 players/, '2명 이상 있어야 해요.'], [/duel needs 2/, '자선곡 듀얼은 2명만 가능해요.'], [/no song matches filter/, '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.'], [/no other song matches/, '바꿀 수 있는 다른 곡이 없어요.'], [/already drawn/, '이미 곡이 정해졌어요.'], [/room not found|room gone/, '방을 찾을 수 없어요.'], [/not waiting|can only change while waiting/, '대기 중일 때만 가능해요.'], [/too fast/, '너무 빨리 보내고 있어요. 잠시 후 다시 시도하세요.'], [/Failed to fetch|NetworkError|network/i, '인터넷 연결을 확인해 주세요.']];
 const errText = e => { const m = (e && e.message) || String(e); const f = ERRS.find(x => x[0].test(m)); return f ? T(f[1]) : m; };
 function toast(msg, kind) {
   const box = document.getElementById('toastbox'); if (!box) return;
@@ -402,18 +402,18 @@ async function renderLobby() {
       const el = document.getElementById('rooms'); if (!el) return;
       el.className = '';
       morphInto(el, data.length ? data.map(r => {
-        const pl = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready');
-        const host = pl.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
-        const mine = pl.some(p => p.profile_id === me.id), full = pl.length >= capOf(r);
-        const label = mine ? '입장' : (r.status !== 'waiting' || full ? '가득 참' : '참가');
-        return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span></div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${label === '가득 참' ? 'disabled' : ''} style="flex:none">${label}</button></div></div>`;
+        const pl = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready'), pres = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready' || p.status === 'spectator'), nSp = pres.length - pl.length;
+        const host = pres.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
+        const mine = pres.some(p => p.profile_id === me.id), full = pl.length >= capOf(r);
+        const spec = !mine && (r.status !== 'waiting' || full), label = mine ? '입장' : (spec ? '👀 관전' : '참가');
+        return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span>${nSp ? `<span class="chip status">👀 ${nSp}</span>` : ''}</div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${spec ? 'data-spec="1"' : ''} style="flex:none">${label}</button></div></div>`;
       }).join('') : '<div class="card mute" style="text-align:center">지금 열린 방이 없습니다.<br>위에서 방을 만들어 상대를 기다려 보세요.</div>');
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {
           $err.textContent = '';
           const pw = btn.dataset.locked === '1' ? await askText(T('비밀번호를 입력하세요'), T('비밀번호')) : null;
           if (btn.dataset.locked === '1' && pw === null) return;
-          const { data: id, error } = await sb.rpc('join_room', { p_room: btn.dataset.room, p_password: pw });
+          const { data: id, error } = await sb.rpc('join_room', { p_room: btn.dataset.room, p_password: pw, p_spectate: btn.dataset.spec === '1' });
           if (error) throw error; go(id);
         } catch (e) { fail(e); }
       });
@@ -615,8 +615,8 @@ async function refreshRoom() {
     let g = null;
     const full2 = players.length === 2;
     const canStart = players.length >= 2, others = players.filter(p => p.profile_id !== room.host_id), allReady = others.every(p => p.status === 'ready'), me_p = players.find(p => p.profile_id === me.id), iReady = !!me_p && me_p.status === 'ready', canGo = canStart && allReady;
-    if (isSpec) g = [T('관전 중입니다'), room.status === 'waiting' ? T('준비·시작 판정에서 빠져 있어요. 자리가 있으면 아래 "플레이어로 참가"로 돌아올 수 있어요.') : T('경기를 지켜볼 수 있어요. 점수는 제출하지 않아도 됩니다.')];
-    else if (!amIn && room.status === 'waiting') g = [T('이 방에 참가할 수 있습니다'), T('아래 "이 방에 참가" 버튼을 누르세요.')];
+    if (isSpec && !isHost) g = [T('관전 중입니다'), room.status === 'waiting' ? T('준비·시작 판정에서 빠져 있어요. 자리가 있으면 아래 "플레이어로 참가"로 돌아올 수 있어요.') : T('경기를 지켜볼 수 있어요. 점수는 제출하지 않아도 됩니다.')];
+    else if (!amIn && !isSpec && room.status === 'waiting') g = [T('이 방에 참가할 수 있습니다'), T('아래 "이 방에 참가" 버튼을 누르세요.')];
     else if (room.status === 'waiting' && !canStart) g = [T('사람을 기다리는 중입니다'), T('친구에게 방 이름이나 코드(') + room.code + T(')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.') + (isHost && room.mode !== 'pick' ? T(' 자리는 아래 "빈 자리"를 눌러 닫거나 열 수 있어요.') : '')];
     else if (room.status === 'waiting' && preview && !allReady) g = [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))];
     else if (room.status === 'waiting' && preview) g = isHost ? [T('곡이 정해졌어요'), (room.mode === 'random' ? T('곡이 마음에 안 들면 전원이 리롤에 찬성해야 바뀝니다. ') : T('다른 곡으로 바꾸려면 아래에서 다시 고르세요. ')) + T('준비되면 "경기 시작"을 누르세요.')] : [T('곡이 정해졌어요'), T('방장이 시작하면 타이머가 시작됩니다.') + (room.mode === 'random' ? T(' 곡이 마음에 안 들면 리롤에 찬성하세요.') : '')];
@@ -630,7 +630,7 @@ async function refreshRoom() {
     {
       const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
       const seatMax = room.mode === 'pick' ? 2 : 16, canSlot = isHost && room.status === 'waiting' && room.mode !== 'pick';
-      const canMove = room.status === 'waiting' && amIn;
+      const canMove = room.status === 'waiting' && amIn && !iReady;
       if (!canMove || !players.some(p => p.profile_id === moveSel)) moveSel = null;
       let slots = '';
       for (let n = 1; n <= seatMax; n++) {
@@ -659,7 +659,7 @@ async function refreshRoom() {
     }
 
     if (isSpec && room.status === 'waiting') h += '<button id="unspec" class="btn-block">🎮 플레이어로 참가</button>';
-    if (amIn && !isHost && (room.status === 'waiting' || room.status === 'playing')) h += `<button id="spec" data-pl="${room.status === 'playing' ? 1 : 0}" class="ghost btn-block">👀 관전으로 전환</button>`;
+    if (amIn && room.status === 'waiting') h += iReady ? `<div class="mute" style="text-align:center;margin:6px 0">${esc(T('준비를 풀어야 자리 이동·관전 전환을 할 수 있어요.'))}</div>` : '<button id="spec" class="ghost btn-block">👀 관전으로 전환</button>';
     if (!amIn && !isSpec && room.status === 'waiting') h += `<button id="rejoin" class="btn-block" data-locked="${room.locked ? 1 : 0}">이 방에 참가</button>`;
     if (!isHost && amIn) {
       const tl2 = room.config.time_limits_sec || [300, 240], f2 = normFilter(room.config.filter, room.config.diff), tot2 = Math.round(tl2.reduce((x, y) => x + y, 0) / 60);
@@ -812,7 +812,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { moveSel = moveSel === b.dataset.mv ? null : b.dataset.mv; redraw(); });
   const bb = q('#byebye'); if (bb) bb.onclick = () => q('#leave').click();
   const rr = q('#rr'); if (rr) rr.onclick = () => rpc('vote_reroll', { p_room: roomId, p_on: rr.dataset.on === '1' });
-  const spb = q('#spec'); if (spb) spb.onclick = () => { if (spb.dataset.pl === '1' && !confirm(T('관전으로 전환하면 이번 경기에 점수를 제출할 수 없어요. 계속할까요?'))) return; rpc('set_spectate', { p_room: roomId, p_on: true }); };
+  const spb = q('#spec'); if (spb) spb.onclick = () => { rpc('set_spectate', { p_room: roomId, p_on: true }); };
   const usp = q('#unspec'); if (usp) usp.onclick = () => rpc('set_spectate', { p_room: roomId, p_on: false });
   const rdy = q('#ready'); if (rdy) rdy.onclick = () => rpc('set_ready', { p_room: roomId, p_ready: rdy.dataset.on === '1' });
   const qn = q('#qnext'); if (qn) qn.onclick = () => rpc('queue_next', { p_room: roomId });
