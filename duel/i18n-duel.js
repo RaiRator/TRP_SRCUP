@@ -248,6 +248,7 @@ if (window.SRI) SRI.add({
   '혼자 테스트할 때 쓰는 운영자 전용 기능이에요. 대기 중엔 자동 준비, 플레이 중엔 랜덤 점수를 제출해요.': ['Admin-only helper for solo testing. Dummies auto-ready and submit random scores.', '一人でテストするための運営者専用機能です。待機中は自動で準備し、プレイ中はランダムなスコアを提出します。'],
   '⚙️ 방 설정': ['⚙️ Room settings', '⚙️ ルーム設定'],
   '✕ 닫기': ['✕ Close', '✕ 閉じる'],
+  '결과발표!': ['Results!', '結果発表！'],
   '곡 뽑기': ['Draw song', '曲を引く'], '곡 뽑기 (서버 랜덤)': ['Draw song (server random)', '曲を引く(サーバーランダム)'],
   '선곡 시작': ['Start picking', '選曲開始'], '경기 시작': ['Start match', '試合開始'], '경기 시작 (타이머 시작)': ['Start match (timer starts)', '試合開始(タイマー開始)'],
   '이번 곡': ['This song', '今回の曲'], '{0}번째 곡': ['Song #{0}', '{0}曲目'], '{0} / {1} 곡째': ['Song {0} of {1}', '{0} / {1} 曲目'],
