@@ -137,6 +137,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field>.unitbox,.unitbox{display:flex;align-items:center;gap:6px}.unitbox input{flex:1;min-width:0}.unitbox em{font-style:normal;color:var(--dim);font-size:14px;flex:none}
 .checkrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}.checkrow input{width:auto;min-height:0}
+.rmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}.rbox{background:var(--card,#1c2030);border:1px solid #3a4258;border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto}.rbox>b{font-size:18px;display:block;margin-bottom:6px}
 .qlist{margin-top:8px}.qrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#2a3142);font-size:14px}.qrow.qnext{font-weight:700}.qn{width:20px;text-align:center;color:var(--mute,#8a93a6)}.qd{font-size:11px;padding:1px 6px;border-radius:8px;background:#4a5163;color:#fff;flex:none}.qs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qb{flex:none;color:var(--mute,#8a93a6);font-size:12px;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qx{min-height:30px;padding:2px 8px;flex:none}
 .setcard:has(input[name=s-mode][value=pick]:checked) .pickonly-not{display:none}
 .setcard:has(input[name=s-mode][value=random]:checked) .pickonly{display:none}
@@ -202,6 +203,7 @@ async function photoUrl(path) {
   photoCache.set(path, { url: r.data.signedUrl, exp: Date.now() + 50 * 60000 });
   return r.data.signedUrl;
 }
+let liveOrd = null, advOrd = null, resSeen = {};
 let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
 
 async function loadSongs() {
@@ -391,7 +393,7 @@ async function renderLobby() {
   loadHist();
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
   document.querySelectorAll('input[name=mode]').forEach(r => { r.onchange = () => { mkMode = r.value; }; });
-  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null, p_slots: Math.max(2, Math.min(16, Number(document.getElementById('cap').value) || 2)) }); if (error) throw error; go(data.id); } catch (e) { fail(e); } };
+  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null, p_slots: Math.max(2, Math.min(16, Number(document.getElementById('cap').value) || 2)) }); if (error) throw error; { try { const nr = await sb.functions.invoke('notify-room', { body: { room: data.id } }); if (nr.error) { let m = nr.error.message || String(nr.error); try { const j = await nr.error.context.json(); m = j.error || m; } catch (e) {} sessionStorage.setItem('notifyErr', m); } } catch (e) { sessionStorage.setItem('notifyErr', String(e && e.message || e)); } } go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
@@ -600,6 +602,11 @@ async function refreshRoom() {
       ranking = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), rounds.map(s => s.ord), subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng })));
       if (!isFree || roundOver(rounds[rounds.length - 1])) finishable = true;
     }
+    if (room.status === 'playing' && rounds.length) liveOrd = rounds[rounds.length - 1].ord;
+    if (isFree && room.status === 'playing' && rounds.length && (amIn || isSpec) && roundOver(rounds[rounds.length - 1]) && advOrd !== rounds[rounds.length - 1].ord) {
+      const ao = rounds[rounds.length - 1].ord; advOrd = ao;
+      sb.rpc('round_advance', { p_room: roomId }).then(r => { if (r.error || r.data !== true) setTimeout(() => { if (advOrd === ao) advOrd = null; }, 2500); $app.dataset.sig = ''; refreshRoom(); });
+    }
     const urls = {};
     await Promise.all(subs.filter(x => x.photo_path).map(async x => { urls[x.id] = await photoUrl(x.photo_path); }));
     const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
@@ -626,7 +633,14 @@ async function refreshRoom() {
     else if (room.status === 'waiting') g = isHost ? [T('준비됐습니다'), T('아래 "곡 뽑기" 버튼을 누르면 곡이 먼저 정해집니다. 리롤을 거친 뒤 "경기 시작"을 누르면 시간이 흐릅니다.')] : [T('방장이 곡을 뽑기를 기다려요'), T('곡이 정해지면 여기에 보여요.')];
     else if (room.status === 'picking') g = amIn && !picked.includes(me.id) ? [T('곡을 골라 주세요'), T('이름을 검색해서 곡과 난이도를 선택하세요. 시간 안에 못 고르면 패배입니다.')] : [T('상대가 고르는 중입니다'), T('두 사람이 모두 고르면 곡이 동시에 공개됩니다.')];
     else if (room.status === 'playing' && !verdict) g = open.length && amIn ? [T('게임을 플레이하세요'), T('끝나면 결과 화면을 촬영해 사진과 점수를 제출하세요. 상대와 같은 시간 안에 제출해야 합니다.')] : [T('제출 완료'), T('상대가 제출하면 결과가 나옵니다.')];
+    { const ne = sessionStorage.getItem('notifyErr'); if (ne && isHost) h += `<div class="card" style="border-color:#e8554e"><b>디스코드 알림 실패</b><div class="mute" style="word-break:break-all">${esc(ne)}</div><button class="ghost" id="nerr" style="margin-top:8px">닫기</button></div>`; }
     if (g) h += `<div class="guide"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>`;
+    if (isFree && room.status === 'waiting' && rounds.length) {
+      const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng })));
+      const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
+      h += `<div class="card result">${box}</div>`;
+      if (liveOrd === lr.ord && !resSeen[room.id + ':' + lr.ord]) h += `<div class="rmodal" id="rmodal"><div class="rbox"><b>${esc(T('경기 종료'))}</b>${box}<button id="rmok" data-k="${room.id}:${lr.ord}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
+    }
     {
       const closedSet = new Set(room.config.closed || []), bySeat = {}; players.forEach(p => { bySeat[p.seat] = p; });
       const seatMax = room.mode === 'pick' ? 2 : 16, canSlot = isHost && room.status === 'waiting' && room.mode !== 'pick';
@@ -711,7 +725,6 @@ async function refreshRoom() {
       if (amIn && queue.length < 16) h += `<input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;
       else if (queue.length >= 16) h += '<p class="mute">대기열이 가득 찼어요.</p>';
       if (isHost && room.status === 'waiting') h += queue.length && canStart ? `<button id="startplay" class="btn-block" style="margin-top:10px" ${allReady ? '' : 'disabled'}>${allReady ? '경기 시작 (타이머 시작)' : '모두 준비해야 시작할 수 있어요'}</button>` : '';
-      if (isHost && roundDone) h += '<button id="qnext" class="btn-block" style="margin-top:10px">다음 곡 준비 (대기실로)</button>';
       h += '</div>';
     }
     if (room.status === 'playing' && rounds.length) {
@@ -815,6 +828,8 @@ function wire(room, sl) {
   const spb = q('#spec'); if (spb) spb.onclick = () => { rpc('set_spectate', { p_room: roomId, p_on: true }); };
   const usp = q('#unspec'); if (usp) usp.onclick = () => rpc('set_spectate', { p_room: roomId, p_on: false });
   const rdy = q('#ready'); if (rdy) rdy.onclick = () => rpc('set_ready', { p_room: roomId, p_ready: rdy.dataset.on === '1' });
+  const nerr = q('#nerr'); if (nerr) nerr.onclick = () => { sessionStorage.removeItem('notifyErr'); redraw(); };
+  const rmo = q('#rmok'); if (rmo) rmo.onclick = () => { resSeen[rmo.dataset.k] = 1; $app.dataset.sig = ''; refreshRoom(); };
   const qn = q('#qnext'); if (qn) qn.onclick = () => rpc('queue_next', { p_room: roomId });
   document.querySelectorAll('[data-qdel]').forEach(b => b.onclick = () => rpc('queue_remove', { p_room: roomId, p_id: Number(b.dataset.qdel) }));
   const stp = q('#startplay'); if (stp) stp.onclick = () => rpc('start_play', { p_room: roomId });

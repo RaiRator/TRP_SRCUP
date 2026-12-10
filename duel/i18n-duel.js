@@ -226,6 +226,8 @@ if (window.SRI) SRI.add({
   '관전 인원이 가득 찼어요.': ['The spectator list is full.', '観戦枠がいっぱいです。'],
   '준비를 풀어야 자리 이동·관전 전환을 할 수 있어요.': ['Cancel ready to move seats or switch to spectating.', '席移動・観戦切替は準備解除後に可能です。'],
   '👀 관전': ['👀 Spectate', '👀 観戦'],
+  '{0}번째 곡 결과': ['Song {0} result', '{0}曲目の結果'],
+  '디스코드 채널에 방 알림 보내기': ['Post a notice in the Discord channel', 'Discordチャンネルに部屋を通知する'],
   '곡 뽑기': ['Draw song', '曲を引く'], '곡 뽑기 (서버 랜덤)': ['Draw song (server random)', '曲を引く(サーバーランダム)'],
   '선곡 시작': ['Start picking', '選曲開始'], '경기 시작': ['Start match', '試合開始'], '경기 시작 (타이머 시작)': ['Start match (timer starts)', '試合開始(タイマー開始)'],
   '이번 곡': ['This song', '今回の曲'], '{0}번째 곡': ['Song #{0}', '{0}曲目'], '{0} / {1} 곡째': ['Song {0} of {1}', '{0} / {1} 曲目'],
