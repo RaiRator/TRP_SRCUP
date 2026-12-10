@@ -181,28 +181,33 @@ body:has(.sheetcard[open])::after{content:'';position:fixed;inset:0;background:r
 .rlines{position:absolute;inset:-20%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(140,170,255,.16) 22px 24px,transparent 24px 60px);opacity:0;animation:rlines 3.1s linear forwards}
 .rpanel{position:absolute;left:-2vw;right:-2vw;top:24vh;height:36vh;background:linear-gradient(90deg,#38b6ff,#8a5cff 35%,#ff3fd0 55%,#8a5cff 75%,#38b6ff);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 26px #38b6ff);animation:rpanelin 3.1s cubic-bezier(.2,.8,.2,1) forwards}
 .rpanel-in{position:absolute;inset:5px 0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);overflow:hidden;background:#0b0618}
+.rpanel-in{animation:rpunch 3.1s linear forwards}
 .rzwrap{position:absolute;inset:0;transform-origin:50% 40%;animation:rzoom 3.1s linear forwards}
 .rbgin{filter:brightness(.68) saturate(1.05);position:absolute;left:50%;top:50%;width:150%;height:auto;max-width:none;transform:translate(-50%,-40%)}
 .rfaceimg{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);animation:rface 3.1s ease-out forwards}
-.rtitle{position:absolute;left:0;right:0;top:64vh;text-align:center;font-family:'PretendardSub','Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;opacity:0;clip-path:inset(0 100% 0 0);animation:rtitle 3.1s cubic-bezier(.2,.8,.2,1) forwards}
-.rkick{display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.55em;margin-right:-.55em;color:#8fd9ff}
-.rkick i{width:36px;height:1px;background:linear-gradient(90deg,transparent,#8fd9ff)}.rkick i:last-child{transform:scaleX(-1)}
-.rmain{margin-top:6px;font-size:48px;font-weight:800;line-height:1.15;color:#fff;background:linear-gradient(180deg,#fff 25%,#b8e6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 22px rgba(56,182,255,.45));animation:rtrack 3.1s cubic-bezier(.2,.8,.2,1) forwards}
-.rbar{width:56px;height:3px;margin:12px auto 0;border-radius:2px;background:linear-gradient(90deg,#38b6ff,#8a5cff);box-shadow:0 0 12px rgba(56,182,255,.7)}
+.rtitle{position:absolute;left:0;right:0;top:64vh;text-align:center;font-family:'PretendardSub','Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.rkick{opacity:0;animation:rfadein .3s ease-out 1.95s forwards;display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.55em;margin-right:-.55em;color:#8fd9ff}
+.rkick i{width:36px;height:1px;background:linear-gradient(90deg,transparent,#8fd9ff);transform-origin:right;animation:rline .45s cubic-bezier(.34,1.56,.64,1) 1.95s backwards}.rkick i:last-child{transform:scaleX(-1);transform-origin:left;animation:none}
+.rmain{margin-top:6px;font-size:48px;font-weight:800;line-height:1.15;letter-spacing:.1em;margin-right:-.1em;filter:drop-shadow(0 6px 22px rgba(56,182,255,.45))}
+.rmain .ch{display:inline-block;background:linear-gradient(180deg,#fff 25%,#b8e6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:0;transform-origin:50% 100%;animation:rjelly .7s cubic-bezier(.3,1.4,.5,1) both}
+.rbar{transform:scaleX(0);animation:rbarpop .5s cubic-bezier(.34,1.8,.5,1) 2.2s forwards;width:56px;height:3px;margin:12px auto 0;border-radius:2px;background:linear-gradient(90deg,#38b6ff,#8a5cff);box-shadow:0 0 12px rgba(56,182,255,.7)}
 .rburst{position:absolute;left:50%;top:48%;width:120vw;height:120vw;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,#fff 0%,#fff 12%,rgba(190,235,255,.7) 28%,rgba(120,180,255,.3) 46%,transparent 66%);opacity:0;mix-blend-mode:screen;animation:rburst 3.1s ease-out forwards}
-.rbox-in{animation:rboxin .4s ease-out 2.9s backwards}.rhead{display:flex;align-items:center;gap:10px}.rface{width:64px;height:64px;border-radius:14px;background:#ffffff14;object-fit:contain}
-@keyframes rpanelin{0%{transform:translateX(-115%)}16%{transform:translateX(0)}100%{transform:translateX(0)}}
+.rbox-in{animation:rboxin .55s cubic-bezier(.34,1.45,.6,1) 2.9s backwards}.rhead{display:flex;align-items:center;gap:10px}.rface{width:64px;height:64px;border-radius:14px;background:#ffffff14;object-fit:contain}
+@keyframes rpanelin{0%{transform:translateX(-115%) scaleY(.9)}13%{transform:translateX(4%) scaleY(1.06)}17%{transform:translateX(-1.5%) scaleY(.97)}21%{transform:translateX(.5%) scaleY(1.01)}25%,100%{transform:translateX(0) scaleY(1)}}
 @keyframes rbgz{0%{transform:translate(-50%,-50%) scale(.9)}100%{transform:translate(-50%,-50%) scale(1.15)}}
 @keyframes rface{0%,30%{filter:brightness(0)}36%{filter:brightness(0) invert(1) drop-shadow(0 0 18px #fff)}42%{filter:brightness(1.6) saturate(0) drop-shadow(0 0 22px #fff)}56%{filter:brightness(1.25) saturate(.7) drop-shadow(0 0 10px #bfe6ff)}72%,100%{filter:brightness(1) saturate(1)}}
 @keyframes rburst{0%,32%{opacity:0;transform:translate(-50%,-50%) scale(.2)}38%{opacity:1;transform:translate(-50%,-50%) scale(.9)}58%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes rpunch{0%,33%{transform:scale(1)}37%{transform:scale(1.07)}42%{transform:scale(.985)}47%{transform:scale(1.015)}52%,100%{transform:scale(1)}}
 @keyframes rzoom{0%{transform:scale(1)}100%{transform:scale(1.2)}}
 @keyframes rsprite{0%,16%{opacity:0;transform:translateX(60%)}30%{opacity:1;transform:translateX(0);filter:brightness(2)}45%,100%{opacity:1;transform:translateX(0);filter:brightness(1)}}
 @keyframes rlines{0%{opacity:0;transform:translateX(0)}15%{opacity:.8}100%{opacity:.35;transform:translateX(-80px)}}
-@keyframes rtitle{0%,48%{opacity:0;clip-path:inset(0 100% 0 0)}62%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
-@keyframes rtrack{0%,48%{letter-spacing:.34em}70%,100%{letter-spacing:.1em}}
+@keyframes rjelly{0%{opacity:0;transform:translateY(46px) scale(.7,1.5)}45%{opacity:1;transform:translateY(-12px) scale(1.14,.82)}65%{transform:translateY(3px) scale(.95,1.07)}82%{transform:translateY(-1px) scale(1.02,.99)}100%{opacity:1;transform:none}}
+@keyframes rfadein{to{opacity:1}}
+@keyframes rline{from{transform:scaleX(0)}}
+@keyframes rbarpop{0%{transform:scaleX(0)}70%{transform:scaleX(1.25)}100%{transform:scaleX(1)}}
 @keyframes rflash{0%{opacity:.9}8%{opacity:0}88%{opacity:0}94%{opacity:.85}100%{opacity:0}}
 @keyframes rstageout{0%,84%{opacity:1}95%,100%{opacity:0;visibility:hidden}}
-@keyframes rboxin{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rboxin{from{opacity:0;transform:translateY(60px) scale(.88)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rstage{display:none}.rbox-in{animation:none}}
 .rmodal[hidden]{display:none}
 .forcebox{border-color:#e8554e !important;text-align:center}.forcebox .big{font-size:56px;font-weight:900;color:#ff5a52;line-height:1.1}.rowc{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.rc-on{color:#5bd68a;font-weight:700}.rc-off{color:#8a90a0;filter:grayscale(1)}
@@ -277,7 +282,7 @@ let pendRes = null;
 function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: Date.now(), room: roomId }; }
 function pendHtml() {
   if (!pendRes || resSeen[pendRes.k] || pendRes.room !== roomId) return '';
-  const stage = Date.now() - pendRes.t0 < 3400 ? `<div class="rstage"><div class="rgrid"></div><div class="rlines"></div><div class="rpanel"><div class="rpanel-in"><div class="rzwrap"><img class="rbgin" src="img/logo-bg.webp" alt=""><img class="rfaceimg" src="img/mascot-face.webp" alt=""></div><div class="rburst"></div></div></div><div class="rtitle"><div class="rkick"><i></i>RESULT<i></i></div><div class="rmain">${esc(T('결과발표'))}</div><div class="rbar"></div></div><div class="rneon t"></div><div class="rneon b"></div><i class="rspark" style="left:14%;top:24%"></i><i class="rspark" style="left:82%;top:30%;animation-delay:.05s"></i><i class="rspark" style="left:70%;top:62%;animation-delay:.1s"></i><i class="rspark" style="left:22%;top:58%;animation-delay:.03s;width:14px;height:14px"></i><div class="rflash"></div></div>` : '';
+  const stage = Date.now() - pendRes.t0 < 3400 ? `<div class="rstage"><div class="rgrid"></div><div class="rlines"></div><div class="rpanel"><div class="rpanel-in"><div class="rzwrap"><img class="rbgin" src="img/logo-bg.webp" alt=""><img class="rfaceimg" src="img/mascot-face.webp" alt=""></div><div class="rburst"></div></div></div><div class="rtitle"><div class="rkick"><i></i>RESULT<i></i></div><div class="rmain">${[...T('결과발표')].map((c, i) => `<span class="ch" style="animation-delay:${(1.5 + i * 0.075).toFixed(3)}s">${esc(c)}</span>`).join('')}</div><div class="rbar"></div></div><div class="rneon t"></div><div class="rneon b"></div><i class="rspark" style="left:14%;top:24%"></i><i class="rspark" style="left:82%;top:30%;animation-delay:.05s"></i><i class="rspark" style="left:70%;top:62%;animation-delay:.1s"></i><i class="rspark" style="left:22%;top:58%;animation-delay:.03s;width:14px;height:14px"></i><div class="rflash"></div></div>` : '';
   return `<div class="rmodal" id="rmodal">${stage}<div class="rbox rbox-in"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${pendRes.box}<button id="rmok" data-k="${esc(pendRes.k)}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
 }
 let liveOrd = null, advOrd = null, resSeen = {}, sawPlaying = false;
