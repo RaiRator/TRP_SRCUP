@@ -423,6 +423,7 @@ async function renderLobby() {
   const load = async () => {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
+      dsync();
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
       const { data, error } = await sb.from('rooms').select('id,code,name,mode,config,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
         .in('status', ['waiting', 'picking', 'playing']).gte('created_at', since).order('created_at', { ascending: false });
@@ -517,6 +518,12 @@ function askText(title, ph) {
     mi.onkeydown = e => { if (e.key === 'Enter') done(mi.value); }; w.onclick = e => { if (e.target === w) done(null); };
     setTimeout(() => mi.focus(), 50);
   });
+}
+var _dsT = 0, _dsP = null;
+function dsync(now) { // 디스코드 현황판 동기화(실패해도 무시, 10초에 1번)
+  const left = _dsT + 10000 - Date.now();
+  if (left > 0 && !now) { if (!_dsP) _dsP = setTimeout(() => { _dsP = null; dsync(); }, left); return Promise.resolve(); }
+  _dsT = Date.now(); return Promise.race([sb.functions.invoke('notify-room', { body: { sync: true } }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 }
 let fabMode = null, fabData = null, fabTick = null;
 function fabRender() {
@@ -853,6 +860,7 @@ async function refreshRoom() {
       fabUpdate({ room: room.id, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
         showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
         hint: !canStart ? '상대가 있어야 시작할 수 있어요.' : allReady ? '모두 준비했어요.' : '' }); }
+    { const rk = present.map(p => p.profile_id + p.status).join(',') + room.status; if (rk !== window._rk) { window._rk = rk; dsync(); } }
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString(window.SRI ? SRI.loc : 'ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
     if (room.status === 'waiting' || room.status === 'playing') h += `<p class="mute" style="text-align:center;font-size:12px">${esc(T('1시간 동안 아무 조작이 없으면 방이 자동으로 닫혀요.'))}</p>`;
@@ -877,7 +885,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-xfer]').forEach(b => b.onclick = () => { if (confirm(T('방장을 넘길까요?'))) rpc('transfer_host', { p_room: roomId, p_target: b.dataset.xfer }); });
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? await askText(T('비밀번호를 입력하세요'), T('비밀번호')) : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
-  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm(T('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?'))) return; try { const lr = await sb.rpc('leave_room', { p_room: roomId }); if (lr.error) throw lr.error; location.href = location.pathname; } catch (e) { fail(e); } };
+  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm(T('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?'))) return; try { const lr = await sb.rpc('leave_room', { p_room: roomId }); if (lr.error) throw lr.error; await dsync(true); location.href = location.pathname; } catch (e) { fail(e); } };
   document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
   bindFilter();
   const ss = q('#saveset'); if (ss) ss.onclick = async () => { const rv = n => (q(`input[name="${n}"]:checked`) || {}).value; const mode = rv('s-mode'), f = curFilter(); draft = {}; try { $err.textContent = ''; const r0 = await sb.rpc('set_filter', { p_room: roomId, p_filter: f }); if (r0.error) throw r0.error; } catch (e) { return fail(e); } rpc('update_room', { p_room: roomId, p_name: q('#s-nm').value, p_mode: mode, p_password: q('#s-pw').value || null, p_clear_password: !!(q('#s-clr') && q('#s-clr').checked), p_t1: Math.max(30, Math.round(Number(q('#s-t').value) * 60) - (mode === 'pick' ? 30 : 0)), p_t2: 30, p_pick: Math.round(Number(q('#s-pk').value)), p_win: rv('s-win') }); };

@@ -30,11 +30,15 @@ Deno.serve(async (req) => {
   // 서열등급: 머리글 이름이 있으면 그걸, 없으면 시트의 J·K 열(10·11번째)
   const rk = (name: string, fallback: number) => { const i = col(name); return i >= 0 ? i : fallback; };
   const iOniRk = rk('오니서열등급', 9), iUraRk = rk('우라서열등급', 10);
+  // 영어 곡명(L열)·수록 타이틀(M열): 머리글에 '영어'/'수록'이 있으면 그걸, 없으면 L(12번째)·M(13번째) 열
+  const find = (re: RegExp, fb: number) => { const i = head.findIndex((h) => re.test(h.trim())); return i >= 0 ? i : fb; };
+  const iEn = find(/영어|english/i, 11), iPf = find(/수록/, 12);
+  const platsOf = (raw: string) => ['NAC', 'DF', 'NS2'].filter((k) => raw.toUpperCase().includes(k));
   if ([iNo, iJp, iCat, iOni].some((i) => i < 0)) return new Response('unexpected header: ' + head.join('|'), { status: 422 });
   const out = [];
   for (const r of rows.slice(1)) {
     const no = num(r[iNo] ?? ''); if (no === null || !(r[iJp] ?? '').trim()) continue;
-    out.push({ song_no: no, title: r[iJp].trim(), title_ko: (r[iKo] ?? '').trim() || null, category: (r[iCat] ?? '').trim() || null, oni: num(r[iOni] ?? ''), ura: iUra >= 0 ? num(r[iUra] ?? '') : null,
+    out.push({ song_no: no, title: r[iJp].trim(), title_ko: (r[iKo] ?? '').trim() || null, title_en: (r[iEn] ?? '').trim() || null, platforms: platsOf(r[iPf] ?? ''), category: (r[iCat] ?? '').trim() || null, oni: num(r[iOni] ?? ''), ura: iUra >= 0 ? num(r[iUra] ?? '') : null,
       oni_rank: (r[iOniRk] ?? '').trim() || null, ura_rank: (r[iUraRk] ?? '').trim() || null, cats: catsOf(r[iCat] ?? '') });
   }
   if (out.length < 100) return new Response('too few rows, aborting: ' + out.length, { status: 422 });
