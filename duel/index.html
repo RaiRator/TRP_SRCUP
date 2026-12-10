@@ -29,7 +29,7 @@
 :root{--bg:#14161c;--panel:#1c1f28;--panel-alt:#232733;--border:#2e3340;--red:#e3364a;--blue:#3aa0e3;--gold:#f0b429;--text:#eceef2;--dim:#8b91a3;--oni:#e0559c;--ura:#7b4fd1;--ok:#2ecc71}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text)}
-body{padding:24px 16px 96px;display:flex;flex-direction:column;align-items:center}
+body{padding:24px 16px 150px;display:flex;flex-direction:column;align-items:center}
 main{width:100%;max-width:640px}
 h1{font-size:22px;margin:0 0 16px;padding-bottom:16px;border-bottom:2px solid var(--border);letter-spacing:.5px}
 h1 span{color:var(--red)}
@@ -54,7 +54,7 @@ a{color:var(--blue)}
 footer{margin-top:40px;font-size:12px;color:var(--dim);line-height:1.6}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--border);background:var(--panel);color:var(--text)}
 .pill:hover{border-color:var(--blue);color:var(--blue)}
-@media(max-width:480px){.big{font-size:24px}body{padding:16px 12px 96px}}
+@media(max-width:480px){.big{font-size:24px}body{padding:16px 12px 150px}}
 input,select,button{min-height:44px;font-size:16px}
 button{padding:10px 16px}
 .pill{min-height:40px}
@@ -132,7 +132,7 @@ button{transition:transform .12s,filter .15s}button:hover:not(:disabled){filter:
 
 #chat[hidden]{display:none}
 .fab{position:fixed;right:14px;z-index:40;width:56px;height:56px;border-radius:50%;padding:0;font-size:24px;border:0;background:linear-gradient(135deg,#2f7d5b,#3aa0a3);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.fab[hidden]{display:none}#readyfab{bottom:calc(82px + env(safe-area-inset-bottom));filter:grayscale(1);opacity:.9;font-weight:800}#readyfab.on{filter:none;opacity:1;background:linear-gradient(135deg,#2f9d5b,#5bd68a)}#readyfab.go{filter:none;opacity:1;background:linear-gradient(135deg,#2563ff,#38b6ff);font-size:17px;letter-spacing:.5px;animation:gopulse 1s ease-in-out infinite}@keyframes gopulse{50%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(56,182,255,.25)}}#songmini{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:calc(100vw - 96px);display:flex;align-items:center;gap:8px;background:rgba(20,24,38,.94);border:1px solid #3a4258;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px}#songmini[hidden]{display:none}#songmini .smk{font-size:11px;color:#9aa3b8}#songmini .sd{background:#e8554e;color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700}#songmini .sn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#songmini .tm{font-variant-numeric:tabular-nums;color:#ffd166;font-weight:700}
+.fab[hidden]{display:none}#readyfab{bottom:calc(82px + env(safe-area-inset-bottom));filter:grayscale(1);opacity:.9;font-weight:800}#readyfab.on{filter:none;opacity:1;background:linear-gradient(135deg,#2f9d5b,#5bd68a)}#readyfab.go{filter:none;opacity:1;background:linear-gradient(135deg,#2563ff,#38b6ff);font-size:17px;letter-spacing:.5px;animation:gopulse 1s ease-in-out infinite}@keyframes gopulse{50%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(56,182,255,.25)}}#songmini{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;width:min(calc(100vw - 96px),340px);display:flex;flex-direction:column;align-items:stretch;gap:5px;background:rgba(20,24,38,.94);border:1px solid #3a4258;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px}#songmini[hidden]{display:none}#songmini .sr{min-width:0}#songmini .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px}#songmini .sc .song-card{margin:0;min-height:0;animation:none}#songmini .sr[hidden],#songmini .sg[hidden]{display:none}#songmini .sg b{display:block;font-size:13px;color:#cfe0ff}#songmini .sg span{display:block;font-size:12px;color:#9aa3b8;line-height:1.35}#songmini .smk{font-size:11px;color:#9aa3b8}#songmini .sd{background:#e8554e;color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700}#songmini .sn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#songmini .tm{font-variant-numeric:tabular-nums;color:#ffd166;font-weight:700}
 .fab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);font-size:11px;line-height:20px;padding:0 5px}
 #fabsheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:640px;margin:0 auto;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px 16px 0 0;padding:0 14px 16px}
 #fabsheet[hidden]{display:none}#fabsheet header{display:flex;justify-content:space-between;align-items:center;padding:10px 0;position:sticky;top:0;background:var(--panel)}#fabsheet header button{min-height:36px;padding:4px 12px}
@@ -210,21 +210,21 @@ body:has(.sheetcard[open])::after{content:'';position:fixed;inset:0;background:r
 @keyframes rboxin{from{opacity:0;transform:translateY(60px) scale(.88)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rstage{display:none}.rbox-in{animation:none}}
 .rmodal[hidden]{display:none}
-.pgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
-.pcard,.pslot{position:relative;height:92px;border-radius:16px;overflow:hidden;padding:0;min-height:0;width:100%;border:2px solid #2d3550;background:#1c2030;color:#fff}
+.mini{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;width:auto}.minirow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.pscroll{max-height:min(52vh,430px);overflow-y:auto;overscroll-behavior:contain;margin-top:12px;padding:4px;margin-left:-4px;margin-right:-4px}.pscroll .pgrid{margin-top:0}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pcard,.pslot{position:relative;height:72px;border-radius:16px;overflow:hidden;padding:0;min-height:0;width:100%;border:2px solid #2d3550;background:#1c2030;color:#fff}
 .pcard .pav{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.8);transition:filter .25s}
 .pcard.ready .pav,.pcard.host .pav,.pcard.big .pav{filter:none}
 .pfb{display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 60% 46%),hsl(calc(var(--h) + 50) 60% 28%))}
-.pcard .pav{object-position:center 46%}.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(8,10,20,.15) 0%,rgba(8,10,20,.45) 45%,rgba(8,10,20,.8) 100%);pointer-events:none}
-.pname{position:absolute;left:96px;right:44px;top:50%;transform:translateY(-50%);z-index:2;text-align:right;font-weight:800;font-size:17px;line-height:1.2;text-shadow:0 1px 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pseat{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(0,0,0,.55);border-radius:8px;font-size:11px;padding:1px 7px;line-height:1.4;color:#cbd2e6}
-.pbadge{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:2;font-size:17px;text-shadow:0 1px 4px #000}
-.pme{position:absolute;left:44px;top:50%;transform:translateY(-50%);z-index:2;line-height:1.4;font-size:11px;background:#3b6dff;color:#fff;border-radius:8px;padding:1px 7px}
+.pcard .pav{object-position:center 40%}.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(8,10,20,.85) 0%,rgba(8,10,20,.2) 55%,transparent 80%);pointer-events:none}
+.pname{position:absolute;left:30px;right:8px;bottom:6px;z-index:2;text-align:right;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pseat{position:absolute;left:7px;top:6px;z-index:2;background:rgba(0,0,0,.55);border-radius:8px;font-size:11px;padding:1px 7px;line-height:1.4;color:#cbd2e6}
+.pbadge{position:absolute;right:8px;top:4px;z-index:2;font-size:17px;text-shadow:0 1px 4px #000}
+.pme{position:absolute;left:34px;top:6px;z-index:2;line-height:1.4;font-size:11px;background:#3b6dff;color:#fff;border-radius:8px;padding:1px 7px}
 .pcard.ready{border-color:#3ddc84;box-shadow:0 0 0 1px #3ddc84,0 0 16px rgba(61,220,132,.45)}
 .pcard.host{border-color:#ffd166}
-.pslot{height:48px;border-style:dashed;background:transparent;color:#7d86a3;font-size:13px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pslot{height:54px;border-style:dashed;background:transparent;color:#7d86a3;font-size:13px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pslot b{font-size:22px;opacity:.7}.pslot.canmv{border-color:#4a76ff;color:#9fb8ff}.pslot:disabled{opacity:.45}
-.pclosed{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#8a90a0}
+.pslotw{position:relative}.pslotw .pslot{width:100%}.pslot.closedx{height:32px;font-size:11px;border-style:solid;border-color:#252b40;background:#171a27;opacity:.75;font-size:12px;color:#8a93ad;flex-direction:row;gap:6px}.pslot.closedx span{color:#6f8bff}.plock{position:absolute;right:6px;top:6px;min-height:0;width:28px;height:28px;padding:0;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid #2d3550;font-size:13px;line-height:1}.pclosed{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#8a90a0}
 .pclosed button{min-height:30px;padding:2px 9px;font-size:12px;border-radius:10px;background:#1c2030;border:1px solid #2d3550;color:#8a90a0}
 .pcard.big::after{display:none}.pcard.big .pname{display:none}.pcard.big .pseat{top:8px;transform:none}.pcard.big .pbadge{top:8px;transform:none}.pcard.big .pme{top:8px;transform:none}.pcard.big .pav{object-position:center}.pcard.big{aspect-ratio:1;height:auto;width:132px;margin:0 auto;border-color:#4a76ff;cursor:default}
 .forcebox{border-color:#e8554e !important;text-align:center}.forcebox .big{font-size:56px;font-weight:900;color:#ff5a52;line-height:1.1}.rowc{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.rc-on{color:#5bd68a;font-weight:700}.rc-off{color:#8a90a0;filter:grayscale(1)}
@@ -264,7 +264,7 @@ tr.mvsel td{background:rgba(58,160,227,.12)}.slot.mvt{border-color:var(--blue);c
 <div id="err"></div>
 <div id="app"><div class="loading"><i></i>불러오는 중…</div></div>
 <div id="toastbox"></div>
-<div id="fabs" hidden><div id="songmini" hidden><span class="smk"></span><span class="sd"></span><span class="sn"></span><span class="tm"></span></div><button id="readyfab" class="fab" aria-label="준비" hidden>✅<b id="readybadge" hidden></b></button><div id="forcemodal" class="rmodal" hidden style="z-index:80"><div class="rbox forcebox" style="border:2px solid #e8554e"><b style="color:#ff5a52;font-size:18px">⚠️ <span id="fmtext"></span></b><div class="big" id="fmcount" style="font-size:72px;font-weight:900;color:#ff5a52;margin:8px 0">10</div><button id="fmready" class="btn-block" style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)">✅ 준비</button></div></div><section id="fabsheet" hidden><header><b id="fabtitle"></b><button id="fabclose" class="ghost">닫기</button></header><div id="fabbody"></div></section></div>
+<div id="fabs" hidden><div id="songmini" hidden><div class="sg" hidden><b></b><span></span></div><div class="sr"><div class="sh"><span class="smk"></span><span class="tm"></span></div><div class="sc"></div></div></div><button id="readyfab" class="fab" aria-label="준비" hidden>✅<b id="readybadge" hidden></b></button><div id="forcemodal" class="rmodal" hidden style="z-index:80"><div class="rbox forcebox" style="border:2px solid #e8554e"><b style="color:#ff5a52;font-size:18px">⚠️ <span id="fmtext"></span></b><div class="big" id="fmcount" style="font-size:72px;font-weight:900;color:#ff5a52;margin:8px 0">10</div><button id="fmready" class="btn-block" style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)">✅ 준비</button></div></div><section id="fabsheet" hidden><header><b id="fabtitle"></b><button id="fabclose" class="ghost">닫기</button></header><div id="fabbody"></div></section></div>
 <div id="chat" hidden><button id="chatfab" aria-label="채팅">💬<b id="chatbadge" hidden>0</b></button><section id="chatsheet" hidden><header><b>채팅</b><button id="chatclose" class="ghost">닫기</button></header><div id="chatlog" data-nt></div><form id="chatform"><input id="chatin" maxlength="200" placeholder="메시지 입력" autocomplete="off"><button>보내기</button></form></section></div>
 <footer><a href="terms.html">이용안내·개인정보</a></footer>
 </main>
@@ -648,7 +648,7 @@ function fabUpdate(d) {
   fabData = d; const box = document.getElementById('fabs'); if (!box) return;
   box.hidden = false;
   const sf = {}, rf = document.getElementById('readyfab'), sheet = document.getElementById('fabsheet');
-  { const sm = document.getElementById('songmini'); sm.hidden = !d.songMini; if (d.songMini) { sm.querySelector('.smk').textContent = d.songMini.kind; sm.querySelector('.sd').textContent = d.songMini.diff; sm.querySelector('.sn').textContent = d.songMini.name; sm.title = d.songMini.name; } }
+  { const sm = document.getElementById('songmini'); sm.hidden = !d.songMini && !d.guide; { const sg = sm.querySelector('.sg'), sr = sm.querySelector('.sr'); sg.hidden = !d.guide; if (d.guide) { sg.querySelector('b').textContent = d.guide[0]; sg.querySelector('span').textContent = d.guide[1] || ''; } sr.hidden = !d.songMini; } if (d.songMini) { sm.querySelector('.smk').textContent = d.songMini.kind; { const sc = sm.querySelector('.sc'); if (sc.dataset.k !== d.songMini.key) { sc.dataset.k = d.songMini.key; sc.innerHTML = d.songMini.html; } } } }
   rf.hidden = !d.showReady;
   const isGo = d.isHost && d.allReady && d.canGo;
   rf.classList.toggle('on', !d.isHost && !!d.iReady); rf.classList.toggle('go', isGo);
@@ -792,7 +792,7 @@ async function refreshRoom() {
       <div style="display:flex;align-items:center;gap:8px;margin:4px 0 0"><h1 class="room-title" style="border:0;padding:0;margin:0;font-size:20px;flex:1">${esc(room.name || '사설방')}${room.locked ? ' 🔒' : ''}</h1>${repAvail ? `<button class="ghost" id="repbtn" aria-label="${T('신고')}" style="min-height:40px;min-width:44px;padding:4px 10px;font-size:20px">🚩</button>` : ''}${isHost && room.status === 'waiting' ? `<button class="ghost" id="gear" aria-label="${T('방 설정')}" style="min-height:40px;min-width:44px;padding:4px 10px;font-size:20px">⚙️</button>` : ''}</div>
       <div class="chips"><span class="chip s-${esc(room.status)}">${esc(STATUS_KO[room.status] || room.status)}</span><span class="chip status">${esc(modeLabel(room.mode))}</span><span class="chip status">${rule}</span></div>`;
     { const cur = (preview ? pre : null) || (isQueue && room.status === 'waiting' ? queue[0] : null) || open[0] || rounds[rounds.length - 1];
-      if (cur && (room.status === 'waiting' || room.status === 'picking' || room.status === 'playing')) { const dl = cur.deadline_at ? Math.max(0, new Date(cur.deadline_at).getTime() - now) : null; h += `<div class="songbar"><span class="sd">${esc(T(cur.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="sn">${esc(songName(cur.song_no))}</span>${dl !== null && room.status === 'playing' ? `<span class="st" data-dl="${esc(cur.deadline_at)}"></span>` : ''}</div>`; } }
+      if (cur && (room.status === 'waiting' || room.status === 'picking' || room.status === 'playing')) { const dl = cur.deadline_at ? Math.max(0, new Date(cur.deadline_at).getTime() - now) : null; /* 현재 곡은 왼쪽 아래 바로 이동 */ } }
     // 지금 할 일 안내
     let g = null;
     const full2 = players.length === 2;
@@ -809,7 +809,6 @@ async function refreshRoom() {
     else if (room.status === 'picking') g = amIn && !picked.includes(me.id) ? [T('곡을 골라 주세요'), T('이름을 검색해서 곡과 난이도를 선택하세요. 시간 안에 못 고르면 패배입니다.')] : [T('상대가 고르는 중입니다'), T('두 사람이 모두 고르면 곡이 동시에 공개됩니다.')];
     else if (room.status === 'playing' && !verdict) g = open.length && amIn ? [T('게임을 플레이하세요'), T('끝나면 결과 화면을 촬영해 사진과 점수를 제출하세요. 상대와 같은 시간 안에 제출해야 합니다.')] : [T('제출 완료'), T('상대가 제출하면 결과가 나옵니다.')];
     { const ne = sessionStorage.getItem('notifyErr'); if (ne && isHost) h += `<div class="card" style="border-color:#e8554e"><b>디스코드 알림 실패</b><div class="mute" style="word-break:break-all">${esc(ne)}</div><button class="ghost" id="nerr" style="margin-top:8px">닫기</button></div>`; }
-    if (g) h += `<div class="guide"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>`;
     if (isFree && room.status === 'waiting' && rounds.length) {
       const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })));
       const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
@@ -837,16 +836,20 @@ async function refreshRoom() {
       };
       const sortedP = [...players].sort((x, y) => x.seat - y.seat);
       let cells = sortedP.map(p => pcard(p)).join('');
-      const closedNums = [];
+      let closedCnt = 0; const closedList = [];
       for (let n = 1; n <= seatMax; n++) {
         if (bySeat[n]) continue;
-        if (closedSet.has(n)) { closedNums.push(n); continue; }
-        cells += `<button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove || canSlot ? '' : 'disabled'}><b>+</b>${n}</button>`;
+        if (closedSet.has(n)) {
+          closedCnt++;
+          cells += canSlot ? `<button class="pslot closedx" data-tog="${n}">🔒 ${n} <span>${esc(T('열기'))}</span></button>` : `<div class="pslot closedx">🔒 ${n}</div>`;
+          continue;
+        }
+        cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><b>+</b>${n}</button>${canSlot ? `<button class="plock" data-tog="${n}" title="${esc(T('자리 닫기'))}">🔒</button>` : ''}</div>`;
       }
-      const closedRow = closedNums.length ? `<div class="pclosed">🔒 ${esc(T('닫힌 자리'))} ${closedNums.length}${canSlot ? ' · ' + esc(T('길게 눌러 열기')) + ':' : ''} ${canSlot ? closedNums.map(n => `<button data-slot="${n}" data-hold="1">${n}</button>`).join('') : ''}</div>` : '';
-      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('빈 자리를 누르면 옮겨요.'))}${canSlot ? ' ' + esc(T('길게 누르면 자리를 닫아요.')) : ''}</div>` : '') : '';
-      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pgrid">${cells}</div>${closedRow}${slotHelp}`
-        + (isHost && players.length + specs.length > 1 && room.status !== 'done' && room.status !== 'void' ? '<button class="ghost btn-block" id="closeroom2" style="margin-top:10px">방 닫기 (모두 로비로)</button>' : '') + '</div>'
+      const closedRow = '';
+      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('빈 자리를 누르면 옮겨요.'))}${canSlot ? ' ' + esc(T('🔒를 누르면 그 자리를 닫아요.')) : ''}</div>` : '') : '';
+      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pscroll"><div class="pgrid">${cells}</div></div>${closedRow}${slotHelp}`
+        + (() => { const bt = []; if (isHost && me.role === 'admin' && room.status === 'waiting') bt.push(`<button id="dadd" class="ghost mini">🤖 ${T('더미 추가')}</button>`); if (isHost && players.length + specs.length > 1 && room.status !== 'done' && room.status !== 'void') bt.push(`<button class="ghost mini" id="closeroom2">${T('방 닫기')}</button>`); return bt.length ? `<div class="minirow">${bt.join('')}</div>` : ''; })() + '</div>'
         + (specs.length ? `<div class="card"><b>관전</b> <span class="mute">${specs.length}명</span><div style="margin-top:6px;line-height:2">${specs.map(p => `<span class="chip status">${esc(p.profiles?.display_name)}${p.profile_id === me.id ? ' (나)' : ''}</span>${isHost && p.profile_id !== me.id ? `<button class="ghost" data-kick="${p.profile_id}" style="min-height:28px;padding:0 8px;font-size:12px;margin:0 8px 0 2px">내보내기</button>` : ''}`).join(' ')}</div></div>` : '');
       // 플레이어 카드 팝업(방장 권한 · 내 관전 전환)
       cardPopTarget = null;
@@ -862,12 +865,7 @@ async function refreshRoom() {
     }
 
     if (isSpec && room.status === 'waiting') h += '<button id="unspec" class="btn-block">🎮 플레이어로 참가</button>';
-    if (amIn && room.status === 'waiting') h += iReady ? `<div class="mute" style="text-align:center;margin:6px 0">${esc(T('준비를 풀어야 자리 이동·관전 전환을 할 수 있어요.'))}</div>` : '<button id="spec" class="ghost btn-block">👀 관전으로 전환</button>';
     if (!amIn && !isSpec && room.status === 'waiting') h += `<button id="rejoin" class="btn-block" data-locked="${room.locked ? 1 : 0}">이 방에 참가</button>`;
-    if (isHost && me.role === 'admin' && (room.status === 'waiting' || players.some(p => p.profiles?.is_dummy))) {
-      const dms = players.filter(p => p.profiles?.is_dummy);
-      h += `<div class="card"><b>🤖 ${T('더미봇')}</b> <span class="mute">${T('혼자 테스트할 때 쓰는 운영자 전용 기능이에요. 대기 중엔 자동 준비, 플레이 중엔 랜덤 점수를 제출해요.')}</span><div style="margin-top:8px;line-height:2.2">${dms.map(p => `<span class="chip status">${esc(p.profiles.display_name)}${room.status === 'waiting' ? ` <a href="#" data-drm="${p.profile_id}" style="color:inherit">✕</a>` : ''}</span> `).join('')}</div>${room.status === 'waiting' ? `<button id="dadd" class="ghost btn-block" style="margin-top:8px">+ ${T('더미 추가')}</button>` : ''}</div>`;
-    }
     if (!isHost && amIn) {
       const tl2 = room.config.time_limits_sec || [300, 240], f2 = normFilter(room.config.filter, room.config.diff), tot2 = Math.round(tl2.reduce((x, y) => x + y, 0) / 60);
       const fl = [f2.pool === 'ura' ? T('우라만') : f2.pool === 'any' ? T('오니+우라') : T('오니만')].concat(f2.levels.length ? ['★' + [...f2.levels].sort((a, b) => a - b).join(',')] : [], [8, 9, 10].filter(n => f2.grades[n].length).map(n => T('{0}레벨 서열등급', n) + ' ' + f2.grades[n].map(k => T(k)).join('/')), f2.cats.length ? f2.cats.map(k => T(k)).join('/') : [], f2.plat.length ? f2.plat.map(k => T({ NAC: '아케이드', DF: '동더풀', NS2: '스위치2' }[k] || k)).join('/') : []).join(' · ');
@@ -979,7 +977,7 @@ async function refreshRoom() {
     { const fc = (preview ? pre : null) || (isQueue && room.status === 'waiting' ? queue[0] : null) || open[0] || rounds[rounds.length - 1], live = room.status === 'playing' || room.status === 'waiting' || room.status === 'picking';
       const kind = room.status === 'playing' ? '현재 플레이 중인 곡' : preview ? '이번 곡' : '다음 곡';
       const rowsR = players.map(p => ({ name: p.profiles?.display_name || '?', host: p.profile_id === room.host_id, ready: p.status === 'ready' }));
-      fabUpdate({ room: room.id, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
+      fabUpdate({ room: room.id, guide: g, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no), key: fc.song_no + fc.difficulty + (fc.picked_by || ''), html: songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '', true) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
         showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, isHost, allReady, canGo, canStart, readyCnt: others.filter(p => p.status === 'ready').length, forceAt: room.force_at ? new Date(room.force_at).getTime() : null, amUnready: amIn && !isHost && !iReady && room.status === 'waiting', readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
         hint: !canStart ? '상대가 있어야 시작할 수 있어요.' : allReady ? '모두 준비했어요.' : '' }); }
     if (isHost && me.role === 'admin' && players.some(p => p.profiles?.is_dummy) && (room.status === 'waiting' || room.status === 'playing')) sb.rpc('dummy_tick', { p_room: roomId }).then(() => {}, () => {});
@@ -1021,21 +1019,12 @@ function wire(room, sl) {
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = () => rpc('continue_room', { p_room: roomId });
   [q('#closeroom'), q('#closeroom2')].forEach(b => { if (b) b.onclick = async () => { if (!confirm(T('방을 닫으면 모두 로비로 나갑니다. 닫을까요?'))) return; try { const { error } = await sb.rpc('close_room', { p_room: roomId }); if (error) throw error; location.href = location.pathname; } catch (e) { fail(e); } }; });
-  document.querySelectorAll('[data-slot]').forEach(b => {
-    const seat = Number(b.dataset.slot); let t = null, held = false;
-    const isH = () => curRoom && curRoom.host_id === me.id && curRoom.status === 'waiting' && curRoom.mode !== 'pick';
-    const start = () => { held = false; clearTimeout(t); if (isH()) t = setTimeout(() => { held = true; if (navigator.vibrate) navigator.vibrate(30); rpc('toggle_slot', { p_room: roomId, p_seat: seat }); }, 550); };
-    const stop = () => clearTimeout(t);
-    b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
-    b.addEventListener('contextmenu', ev => ev.preventDefault());
-    b.onclick = async () => {
-      if (held) { held = false; return; }
-      if (b.dataset.hold) return;                       // 닫힌 자리 칩은 길게 눌러서만 동작
-      const mp = (window._players || []).find(x => x.profile_id === me.id);
-      if (!mp || mp.status === 'spectator') return;
-      if (mp.status === 'ready') return fail(new Error(T('준비를 풀어야 자리를 옮길 수 있어요.')));
-      return rpc('seat_move', { p_room: roomId, p_profile: me.id, p_seat: seat });
-    };
+  document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => rpc('toggle_slot', { p_room: roomId, p_seat: Number(b.dataset.tog) }));
+  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => {
+    const seat = Number(b.dataset.slot), mp = (window._players || []).find(x => x.profile_id === me.id);
+    if (!mp || mp.status === 'spectator') return;
+    if (mp.status === 'ready') return fail(new Error(T('준비를 풀어야 자리를 옮길 수 있어요.')));
+    return rpc('seat_move', { p_room: roomId, p_seat: seat, p_profile: me.id });
   });
   document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { cardSel = b.dataset.card; $app.dataset.sig = ''; refreshRoom(); });
   { const cp = q('#cardpop'); if (cp) cp.onclick = ev => { if (ev.target === cp) { cardSel = null; $app.dataset.sig = ''; refreshRoom(); } }; const cc = q('#cardclose'); if (cc) cc.onclick = () => { cardSel = null; $app.dataset.sig = ''; refreshRoom(); }; }
