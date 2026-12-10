@@ -1,0 +1,2 @@
+PretendardXB-sub.woff2 : Pretendard ExtraBold (subset). SIL Open Font License 1.1.
+https://github.com/orioncactus/pretendard

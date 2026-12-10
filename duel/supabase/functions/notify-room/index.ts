@@ -36,16 +36,18 @@ function embed(d: any) {
 async function reconcile(hook: string) {
   const adm = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: msgs } = await adm.from('discord_msgs').select('*');
-  let upd = 0, del = 0;
+  let upd = 0, del = 0; const errs: string[] = [];
   for (const m of msgs || []) {
-    const { data: r } = await adm.from('rooms').select('id,name,mode,locked,status,closed,config,host_id').eq('id', m.room_id).maybeSingle();
+    const { data: r, error: re } = await adm.from('rooms').select('id,name,mode,locked,status,closed,config,host_id').eq('id', m.room_id).maybeSingle();
+    if (re) { console.error('room lookup failed', re); errs.push('room: ' + re.message); continue; } // 조회 실패는 "방 없음"이 아니므로 아무것도 하지 않음
     const gone = !r || r.closed === true || r.status === 'done' || r.status === 'void';
     if (gone) {
       const x = await fetch(`${hook}/messages/${m.msg_id}`, { method: 'DELETE' });
       if (x.ok || x.status === 404) { await adm.from('discord_msgs').delete().eq('room_id', m.room_id); del++; }
       continue;
     }
-    const { data: pl } = await adm.from('room_players').select('profile_id,status').eq('room_id', r.id).in('status', ['joined', 'ready', 'spectator']);
+    const { data: pl, error: pe } = await adm.from('room_players').select('profile_id,status').eq('room_id', r.id).in('status', ['joined', 'ready', 'spectator']);
+    if (pe) { console.error('players lookup failed', pe); errs.push('players: ' + pe.message); continue; }
     const n = (pl || []).filter((p: any) => p.status !== 'spectator').length, spec = (pl || []).length - n;
     const { data: h } = await adm.from('profiles').select('display_name').eq('id', r.host_id).maybeSingle();
     const slots = 16 - (r.config?.closed?.length || 0);
@@ -56,7 +58,7 @@ async function reconcile(hook: string) {
     if (x.ok) { await adm.from('discord_msgs').update({ sig }).eq('room_id', m.room_id); upd++; }
     else if (x.status === 404) await adm.from('discord_msgs').delete().eq('room_id', m.room_id);
   }
-  return { upd, del };
+  return { upd, del, errs };
 }
 
 Deno.serve(async (req) => {
@@ -85,7 +87,8 @@ Deno.serve(async (req) => {
   try {
     const msg = await r.json();
     const adm = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    await adm.from('discord_msgs').upsert({ room_id: data.id, msg_id: msg.id, sig: `1|0|${data.slots}|waiting|${data.host}|${name}` });
-  } catch (_e) { /* 메시지는 갔지만 ID 저장 실패: 갱신/삭제만 불가 */ }
+    const up = await adm.from('discord_msgs').upsert({ room_id: data.id, msg_id: msg.id, sig: `1|0|${data.slots}|waiting|${data.host}|${name}` });
+    if (up.error) { console.error('discord_msgs upsert failed', up.error); return json({ ok: true, saved: false, warn: 'msg id not saved: ' + up.error.message }); }
+  } catch (e) { console.error('discord msg id save failed', e); return json({ ok: true, saved: false, warn: 'msg id not saved: ' + String(e) }); }
   return json({ ok: true });
 });

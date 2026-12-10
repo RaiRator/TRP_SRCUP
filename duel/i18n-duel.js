@@ -260,6 +260,7 @@ if (window.SRI) SRI.add({
   '준비한 사람이 없어요.': ['Nobody is ready.', '準備した人がいません。'],
   '✔ 준비 완료': ['✔ Ready', '✔ 準備完了'],
   '레디를 하지 않으면 관전 모드로 전환됩니다!': ['If you do not ready up, you will become a spectator!', '準備しないと観戦モードに切り替わります！'],
+  '결과발표': ['Results', '結果発表'],
   '곡 뽑기': ['Draw song', '曲を引く'], '곡 뽑기 (서버 랜덤)': ['Draw song (server random)', '曲を引く(サーバーランダム)'],
   '선곡 시작': ['Start picking', '選曲開始'], '경기 시작': ['Start match', '試合開始'], '경기 시작 (타이머 시작)': ['Start match (timer starts)', '試合開始(タイマー開始)'],
   '이번 곡': ['This song', '今回の曲'], '{0}번째 곡': ['Song #{0}', '{0}曲目'], '{0} / {1} 곡째': ['Song {0} of {1}', '{0} / {1} 曲目'],
