@@ -380,7 +380,7 @@ function rankOf(win, players, ords, subs) {
 }
 function rankHtml(rows, win) {
   const acc = win === 'accuracy', medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : T('{0}위', r);
-  return '<div class="ranklist">' + rows.map(x => `<div class="rankrow r${Math.min(x.rank, 4)}"><span class="rk">${x.miss ? '—' : medal(x.rank)}</span><span class="rn">${esc(x.name)}</span><span class="rt">${x.miss ? (x.ff ? '기권' : '미제출') : (acc ? '가 환산 ' + x.tot : Number(x.tot).toLocaleString())}</span></div>`).join('') + '</div>';
+  return '<div class="ranklist">' + rows.map(x => `<div class="rankrow r${Math.min(x.rank, 4)}"><span class="rk">${x.miss ? '—' : medal(x.rank)}</span><span class="rn">${esc(x.name)}</span><span class="rt">${x.miss ? (x.ff ? '기권' : '미제출') : (acc ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString())}</span></div>`).join('') + '</div>';
 }
 const capOf = room => 16 - ((room.config && room.config.closed) || []).length;
 function groupMatches(data) {
@@ -493,7 +493,7 @@ async function renderLobby() {
   loadHist();
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
   document.querySelectorAll('input[name=mode]').forEach(r => { r.onchange = () => { mkMode = r.value; }; });
-  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null, p_slots: Math.max(2, Math.min(16, Number(document.getElementById('cap').value) || 2)) }); if (error) throw error; { try { const nr = await sb.functions.invoke('notify-room', { body: { room: data.id } }); if (!nr.error && nr.data && nr.data.saved === false) sessionStorage.setItem('notifyErr', nr.data.warn || '메시지 ID 저장 실패(갱신·삭제 불가)'); if (nr.error) { let m = nr.error.message || String(nr.error); try { const j = await nr.error.context.json(); m = j.error || m; } catch (e) {} sessionStorage.setItem('notifyErr', m); } } catch (e) { sessionStorage.setItem('notifyErr', String(e && e.message || e)); } } go(data.id); } catch (e) { fail(e); } };
+  document.getElementById('mk').onclick = async () => { try { $err.textContent = ''; const { data, error } = await sb.rpc('create_room', { p_mode: document.querySelector('input[name=mode]:checked').value, p_password: document.getElementById('pw').value || null, p_name: document.getElementById('nm').value || null, p_slots: Math.max(2, Math.min(16, Number(document.getElementById('cap').value) || 2)) }); if (error) throw error; if (document.querySelector('input[name=mode]:checked').value === 'random') { try { await sb.rpc('set_filter', { p_room: data.id, p_filter: { pool: 'oni', levels: [], grades: { 8: [], 9: [], 10: [] }, cats: [], plat: ['NAC'] } }); } catch (e) {} } { try { const nr = await sb.functions.invoke('notify-room', { body: { room: data.id } }); if (!nr.error && nr.data && nr.data.saved === false) sessionStorage.setItem('notifyErr', nr.data.warn || '메시지 ID 저장 실패(갱신·삭제 불가)'); if (nr.error) { let m = nr.error.message || String(nr.error); try { const j = await nr.error.context.json(); m = j.error || m; } catch (e) {} sessionStorage.setItem('notifyErr', m); } } catch (e) { sessionStorage.setItem('notifyErr', String(e && e.message || e)); } } go(data.id); } catch (e) { fail(e); } };
   const load = async () => {
     try {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
@@ -566,7 +566,7 @@ function startChat() {
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
 let mkMode = 'random', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
 // 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
-function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(root, t.content); }
+function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; if (window.SRI && SRI.walk) [...t.content.children].forEach(c => SRI.walk(c)); morphKids(root, t.content); }
 function morphKids(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes], n = Math.max(A.length, B.length);
   for (let i = 0; i < n; i++) {
@@ -799,7 +799,7 @@ async function refreshRoom() {
     const canStart = players.length >= 2, others = players.filter(p => p.profile_id !== room.host_id), allReady = others.every(p => p.status === 'ready'), me_p = players.find(p => p.profile_id === me.id), iReady = !!me_p && me_p.status === 'ready', canGo = canStart && allReady;
     if (isSpec && !isHost) g = [T('관전 중입니다'), room.status === 'waiting' ? T('준비·시작 판정에서 빠져 있어요. 자리가 있으면 아래 "플레이어로 참가"로 돌아올 수 있어요.') : T('경기를 지켜볼 수 있어요. 점수는 제출하지 않아도 됩니다.')];
     else if (!amIn && !isSpec && room.status === 'waiting') g = [T('이 방에 참가할 수 있습니다'), T('아래 "이 방에 참가" 버튼을 누르세요.')];
-    else if (room.status === 'waiting' && !canStart) g = [T('사람을 기다리는 중입니다'), T('친구에게 방 이름이나 코드(') + room.code + T(')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.') + (isHost && room.mode !== 'pick' ? T(' 자리는 아래 "빈 자리"를 눌러 닫거나 열 수 있어요.') : '')];
+    else if (room.status === 'waiting' && !canStart) g = [T('사람을 기다리는 중입니다'), T('친구에게 방 이름이나 코드(') + room.code + T(')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.') + (isHost && room.mode !== 'pick' ? T(' 자리는 🔒 버튼으로 닫고, 닫힌 칸을 눌러 열 수 있어요.') : '')];
     else if (room.status === 'waiting' && preview && !allReady) g = [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))];
     else if (room.status === 'waiting' && preview) g = isHost ? [T('곡이 정해졌어요'), (room.mode === 'random' ? T('곡이 마음에 안 들면 전원이 리롤에 찬성해야 바뀝니다. ') : T('다른 곡으로 바꾸려면 아래에서 다시 고르세요. ')) + T('준비되면 "경기 시작"을 누르세요.')] : [T('곡이 정해졌어요'), T('방장이 시작하면 타이머가 시작됩니다.') + (room.mode === 'random' ? T(' 곡이 마음에 안 들면 리롤에 찬성하세요.') : '')];
     else if (room.status === 'waiting' && room.mode === 'pick') g = players.length === 2 ? (isHost ? [T('준비됐습니다'), T('아래 "선곡 시작" 버튼을 누르면 각자 곡을 고릅니다. 설정을 바꾸려면 지금 바꾸세요.')] : [T('방장이 시작하기를 기다려요'), T('방장이 선곡을 시작하면 곡을 고를 수 있어요.')]) : [T('듀얼은 2명이 필요해요'), T('3명 이상이면 일반 모드나 랜덤 선곡으로 바꿔 주세요.')];
@@ -869,7 +869,7 @@ async function refreshRoom() {
     if (!isHost && amIn) {
       const tl2 = room.config.time_limits_sec || [300, 240], f2 = normFilter(room.config.filter, room.config.diff), tot2 = Math.round(tl2.reduce((x, y) => x + y, 0) / 60);
       const fl = [f2.pool === 'ura' ? T('우라만') : f2.pool === 'any' ? T('오니+우라') : T('오니만')].concat(f2.levels.length ? ['★' + [...f2.levels].sort((a, b) => a - b).join(',')] : [], [8, 9, 10].filter(n => f2.grades[n].length).map(n => T('{0}레벨 서열등급', n) + ' ' + f2.grades[n].map(k => T(k)).join('/')), f2.cats.length ? f2.cats.map(k => T(k)).join('/') : [], f2.plat.length ? f2.plat.map(k => T({ NAC: '아케이드', DF: '동더풀', NS2: '스위치2' }[k] || k)).join('/') : []).join(' · ');
-      h += `<details class="card"><summary style="cursor:pointer;font-weight:700">${T('방 설정')} <span class="mute" style="font-weight:400">${T('방장만 바꿀 수 있어요')}</span></summary><div class="mute" style="margin-top:8px;line-height:1.7">${T('대결 방식')}: ${esc(modeLabel(room.mode))}<br>${T('승리 조건')}: ${esc(rule)}<br>${room.mode === 'pick' ? T('경기 제한 (2곡 합계)') : room.mode === 'free' ? T('곡당 제한 시간') : T('경기 제한')}: ${room.mode === 'free' ? Math.round(tl2[0] / 60 * 10) / 10 : tot2} ${T('분')}${room.mode === 'pick' ? '<br>' + T('선곡 제한 (자선곡)') + ': ' + (room.config.pick_secs || 120) + ' ' + T('초') : ''}${room.mode === 'random' ? '<br>' + T('곡 조건') + ': ' + esc(fl) : ''}<br>${T('비밀번호')}: ${room.locked ? '🔒' : '-'}</div></details>`;
+      h += `<details class="card"><summary style="cursor:pointer;font-weight:700">${T('방 설정')} <span class="mute" style="font-weight:400">${T('방장만 바꿀 수 있어요')}</span></summary><div class="mute" style="margin-top:8px;line-height:1.7">${T('대결 방식')}: ${esc(T(modeLabel(room.mode)))}<br>${T('승리 조건')}: ${esc(T(rule))}<br>${room.mode === 'pick' ? T('경기 제한 (2곡 합계)') : room.mode === 'free' ? T('곡당 제한 시간') : T('경기 제한')}: ${room.mode === 'free' ? Math.round(tl2[0] / 60 * 10) / 10 : tot2} ${T('분')}${room.mode === 'pick' ? '<br>' + T('선곡 제한 (자선곡)') + ': ' + (room.config.pick_secs || 120) + ' ' + T('초') : ''}${room.mode === 'random' ? '<br>' + T('곡 조건') + ': ' + esc(fl) : ''}<br>${T('비밀번호')}: ${room.locked ? '🔒' : '-'}</div></details>`;
     }
     if (room.status === 'waiting' && isHost && rounds.length === 0) {
       const tl = room.config.time_limits_sec || [300, 240];
