@@ -211,21 +211,21 @@ body:has(.sheetcard[open])::after{content:'';position:fixed;inset:0;background:r
 @keyframes rboxin{from{opacity:0;transform:translateY(60px) scale(.88)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rstage{display:none}.rbox-in{animation:none}}
 .rmodal[hidden]{display:none}
-.mini{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;width:auto}.minirow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.pscroll{max-height:min(60vh,470px);overflow-y:auto;overscroll-behavior:contain;margin-top:12px;padding:4px;margin-left:-4px;margin-right:-4px}.pscroll .pgrid{margin-top:0}.pgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:72px;align-items:stretch;gap:8px;margin-top:12px}
-.pcard,.pslot{position:relative;height:72px;border-radius:16px;overflow:hidden;padding:0;min-height:0;width:100%;border:2px solid #2d3550;background:#1c2030;color:#fff}
+.mini{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;width:auto}.minirow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.pscroll{margin-top:12px;padding:4px;margin-left:-4px;margin-right:-4px}.pscroll .pgrid{margin-top:0}.pgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:58px;align-items:stretch;gap:8px;margin-top:12px}
+.pcard,.pslot{position:relative;height:58px;border-radius:14px;overflow:hidden;padding:0;min-height:0;width:100%;border:2px solid #2d3550;background:#1c2030;color:#fff}
 .pcard .pav{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.8);transition:filter .25s}
 .pcard.ready .pav,.pcard.host .pav,.pcard.big .pav{filter:none}
 .pfb{display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 60% 46%),hsl(calc(var(--h) + 50) 60% 28%))}
 .pcard .pav{object-position:center 40%}.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(8,10,20,.85) 0%,rgba(8,10,20,.2) 55%,transparent 80%);pointer-events:none}
-.pname{position:absolute;left:30px;right:8px;bottom:6px;z-index:2;text-align:right;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pseat{position:absolute;left:7px;top:6px;z-index:2;background:rgba(0,0,0,.55);border-radius:8px;font-size:11px;padding:1px 7px;line-height:1.4;color:#cbd2e6}
-.pbadge{position:absolute;right:8px;top:4px;z-index:2;font-size:17px;text-shadow:0 1px 4px #000}
-.pmenu{position:absolute;left:8px;bottom:6px;z-index:2;font-size:15px;font-weight:800;line-height:1;background:rgba(0,0,0,.5);border-radius:8px;padding:2px 7px 5px;color:#cbd2e6}.pme{position:absolute;left:34px;top:6px;z-index:2;line-height:1.4;font-size:11px;background:#3b6dff;color:#fff;border-radius:8px;padding:1px 7px}
+.pname{position:absolute;left:24px;right:6px;bottom:4px;z-index:2;text-align:right;font-weight:800;font-size:12px;line-height:1.2;text-shadow:0 1px 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pseat{position:absolute;left:5px;top:4px;font-size:10px;z-index:2;background:rgba(0,0,0,.55);border-radius:8px;font-size:11px;padding:1px 7px;line-height:1.4;color:#cbd2e6}
+.pbadge{position:absolute;right:5px;top:2px;font-size:14px;z-index:2;font-size:17px;text-shadow:0 1px 4px #000}
+.pmenu{position:absolute;left:5px;bottom:3px;z-index:2;font-size:12px;font-weight:800;line-height:1;background:rgba(0,0,0,.5);border-radius:8px;padding:2px 7px 5px;color:#cbd2e6}.pme{position:absolute;left:34px;top:6px;z-index:2;line-height:1.4;font-size:11px;background:#3b6dff;color:#fff;border-radius:8px;padding:1px 7px}
 .pcard.ready{border-color:#3ddc84;box-shadow:0 0 0 1px #3ddc84,0 0 16px rgba(61,220,132,.45)}
 .pcard.host{border-color:#ffd166}
-.pslot{height:72px;border-style:dashed;background:transparent;color:#7d86a3;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pslot{height:58px;border-style:dashed;background:transparent;color:#7d86a3;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pslot b{font-size:22px;opacity:.7}.pslot.canmv{border-color:#4a76ff;color:#9fb8ff}.pslot:disabled{opacity:.45}
-.pslotw{position:relative;height:72px}.pslotw .pslot{width:100%;height:72px}.pslot.closedx{height:72px;border-style:dashed;border-color:#2a3047;background:#151824;color:#59627d;font-size:13px;flex-direction:column;gap:2px;opacity:1}.pslot.closedx span{color:#6f8bff;font-size:11px}.pslot.closedx i{font-style:normal;font-size:18px;opacity:.7}.plock{position:absolute;right:6px;top:6px;min-height:0;width:28px;height:28px;padding:0;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid #2d3550;font-size:13px;line-height:1}.pclosed{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#8a90a0}
+.pslotw{position:relative;height:58px}.pslotw .pslot{width:100%;height:58px}.pslot.closedx{height:58px;border-style:dashed;border-color:#2a3047;background:#151824;color:#59627d;font-size:13px;flex-direction:column;gap:2px;opacity:1}.pslot.closedx span{color:#6f8bff;font-size:11px}.pslot.closedx i{font-style:normal;font-size:18px;opacity:.7}.plock{position:absolute;right:6px;top:6px;min-height:0;width:28px;height:28px;padding:0;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid #2d3550;font-size:13px;line-height:1}.pclosed{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#8a90a0}
 .pclosed button{min-height:30px;padding:2px 9px;font-size:12px;border-radius:10px;background:#1c2030;border:1px solid #2d3550;color:#8a90a0}
 .pcard.big::after{display:none}.pcard.big .pname{display:none}.pcard.big .pseat{top:8px;transform:none}.pcard.big .pbadge{top:8px;transform:none}.pcard.big .pme{top:8px;transform:none}.pcard.big .pav{object-position:center}.pcard.big{aspect-ratio:1;height:auto;width:132px;margin:0 auto;border-color:#4a76ff;cursor:default}
 .forcebox{border-color:#e8554e !important;text-align:center}.forcebox .big{font-size:56px;font-weight:900;color:#ff5a52;line-height:1.1}.rowc{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.rc-on{color:#5bd68a;font-weight:700}.rc-off{color:#8a90a0;filter:grayscale(1)}
@@ -601,7 +601,7 @@ function startChat() {
 }
 const IS_PC = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)), pcBlock = () => IS_PC && !(me && me.role === 'admin');
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
-let mkMode = 'random', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
+let slotEdit = false, mkMode = 'random', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
 // 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
 function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; if (window.SRI && SRI.walk) [...t.content.children].forEach(c => SRI.walk(c)); morphKids(root, t.content); }
 function morphKids(a, b) {
@@ -880,15 +880,15 @@ async function refreshRoom() {
         if (bySeat[n]) continue;
         if (closedSet.has(n)) {
           closedCnt++;
-          cells += canSlot ? `<button class="pslot closedx" data-tog="${n}"><i>🔒</i>${n} <span>${esc(T('열기'))}</span></button>` : `<div class="pslot closedx"><i>🔒</i>${n}</div>`;
+          if (canSlot && slotEdit) cells += `<button class="pslot closedx" data-tog="${n}"><i>🔒</i>${n}</button>`;
           continue;
         }
-        cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><b>+</b>${n}</button>${canSlot ? `<button class="plock" data-tog="${n}" title="${esc(T('자리 닫기'))}">🔒</button>` : ''}</div>`;
+        cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><b>+</b>${n}</button>${canSlot && slotEdit ? `<button class="plock" data-tog="${n}" title="${esc(T('자리 닫기'))}">🔒</button>` : ''}</div>`;
       }
-      const closedRow = '';
-      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('카드를 누르면 메뉴가 열리고, 빈 자리를 누르면 옮겨요.'))}${canSlot ? ' ' + esc(T('🔒를 누르면 그 자리를 닫아요.')) : ''}</div>` : '') : '';
+      const closedRow = closedCnt ? `<div class="mute" style="margin-top:8px;font-size:12px">🔒 ${esc(T('닫힌 자리'))} ${closedCnt}${canSlot && !slotEdit ? ' · ' + esc(T('자리 편집에서 열 수 있어요')) : ''}</div>` : '';
+      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('카드를 누르면 메뉴가 열리고, 빈 자리를 누르면 옮겨요.'))}${canSlot && slotEdit ? ' ' + esc(T('🔒를 누르면 그 자리를 닫고, 닫힌 칸을 누르면 열어요.')) : ''}</div>` : '') : '';
       h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pscroll"><div class="pgrid">${cells}</div></div>${closedRow}${slotHelp}`
-        + (() => { const bt = []; if (isHost && me.role === 'admin' && room.status === 'waiting') bt.push(`<button id="dadd" class="ghost mini">🤖 ${T('더미 추가')}</button>`); if (isHost && players.length + specs.length > 1 && room.status !== 'done' && room.status !== 'void') bt.push(`<button class="ghost mini" id="closeroom2">${T('방 닫기')}</button>`); return bt.length ? `<div class="minirow">${bt.join('')}</div>` : ''; })() + '</div>'
+        + (() => { const bt = []; if (isHost && me.role === 'admin' && room.status === 'waiting') bt.push(`<button id="dadd" class="ghost mini">🤖 ${T('더미 추가')}</button>`); if (canSlot) bt.unshift(`<button id="slotedit" class="ghost mini">${slotEdit ? '✔ ' + T('완료') : '🔒 ' + T('자리 편집')}</button>`); if (isHost && players.length + specs.length > 1 && room.status !== 'done' && room.status !== 'void') bt.push(`<button class="ghost mini" id="closeroom2">${T('방 닫기')}</button>`); return bt.length ? `<div class="minirow">${bt.join('')}</div>` : ''; })() + '</div>'
         + (specs.length ? `<div class="card"><b>관전</b> <span class="mute">${specs.length}명</span><div style="margin-top:6px;line-height:2">${specs.map(p => `<span class="chip status">${esc(p.profiles?.display_name)}${p.profile_id === me.id ? ' (나)' : ''}</span>${isHost && p.profile_id !== me.id ? `<button class="ghost" data-kick="${p.profile_id}" style="min-height:28px;padding:0 8px;font-size:12px;margin:0 8px 0 2px">내보내기</button>` : ''}`).join(' ')}</div></div>` : '');
       // 플레이어 카드 팝업(방장 권한 · 내 관전 전환)
       cardPopTarget = null;
@@ -1053,6 +1053,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
   bindFilter();
   const rb = q('#repbtn'); if (rb) rb.onclick = () => { const rc = q('.repcard'); if (rc) rc.open = true; };
+  const se = q('#slotedit'); if (se) se.onclick = () => { slotEdit = !slotEdit; $app.dataset.sig = ''; refreshRoom(); };
   const og = q('#opengear'); if (og) og.addEventListener('click', () => { cardSel = null; const sc = q('.setcard'); if (sc) sc.open = true; $app.dataset.sig = ''; refreshRoom(); });
   const gr = q('#gear'); if (gr) gr.onclick = () => { const sc = q('.setcard'); if (sc) sc.open = true; };
   const da = q('#dadd'); if (da) da.onclick = () => rpc('add_dummy', { p_room: roomId });
