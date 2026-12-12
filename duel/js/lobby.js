@@ -26,8 +26,19 @@ async function renderLobby() {
     </details>
     <button id="mk" class="btn-block">방 만들기</button><button id="mkx" class="ghost btn-block" style="margin-top:8px">닫기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
+  <h2>🏆 랭크 매치 라이브</h2><div id="rklive" class="mute">불러오는 중…</div>
   <h2>최근 대전 내역</h2><div id="hist" class="mute">불러오는 중…</div>`;
   loadHist();
+  clearInterval(window._rkt);
+  const loadRk = async () => {
+    const el = document.getElementById('rklive'); if (!el) return clearInterval(window._rkt);
+    try {
+      const { data, error } = await sb.rpc('rank_live'); if (error) throw error;
+      const l = data.filter(x => !x.mine); if (!songs.size && l.length) await loadSongs();
+      el.className = ''; el.innerHTML = l.length ? l.map(x => `<a class="card" href="rank.html?watch=${esc(x.id)}" style="display:block;text-decoration:none;color:inherit"><div class="roomcard"><div class="grow"><b data-nt>${esc(x.n1)}</b> <span class="mute">${x.r1}</span> vs <b data-nt>${esc(x.n2)}</b> <span class="mute">${x.r2}</span><div class="mute"><span data-nt>${esc(songName(x.song_no))}</span> · <span>${x.status === 'playing' ? '플레이 중' : x.status === 'confirming' ? '결과 확인 중' : x.status === 'disputed' ? '운영진 검토 중' : '방금 종료'}</span></div></div><span class="pill">👀 관전하기</span></div></a>`).join('') : '<div class="card mute" style="text-align:center">지금 진행 중인 랭크 매치가 없어요.</div>';
+    } catch (e) { el.className = 'mute'; el.textContent = ''; }
+  };
+  loadRk(); window._rkt = setInterval(loadRk, 8000);
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
   document.querySelectorAll('input[name=mode]').forEach(r => { r.onchange = () => { mkMode = r.value; }; });
   { const cv = document.getElementById('capv'), ci = document.getElementById('cap'), mv = d => { mkCap = Math.max(2, Math.min(16, mkCap + d)); cv.textContent = mkCap; ci.value = mkCap; }; document.getElementById('capm').onclick = () => mv(-1); document.getElementById('capp').onclick = () => mv(1); }
