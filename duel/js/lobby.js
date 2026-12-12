@@ -15,9 +15,9 @@ async function renderLobby() {
   $app.innerHTML = `<div class="hello"><div class="who"><b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${IS_PC ? '🖥️ PC 사용 중' : '📱 모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}<div class="navrow"><a class="pill" href="?matches=1">📜 대전 내역</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px;margin-left:auto">로그아웃</button></div></div>
   <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard"><b>방 만들기</b>
     <div class="mkmodes">
-      <label class="mkm"><input type="radio" name="mode" value="random" ${mkMode === 'random' ? 'checked' : ''}><span class="mi">🎲</span><span class="mt"><b>랜덤 선곡</b><small>서버가 곡을 추첨해요. 가장 간단해요.</small></span></label>
-      <label class="mkm"><input type="radio" name="mode" value="free" ${mkMode === 'free' ? 'checked' : ''}><span class="mi">🎯</span><span class="mt"><b>일반 모드</b><small>방장이 곡을 하나씩 직접 골라요.</small></span></label>
-      <label class="mkm"><input type="radio" name="mode" value="queue" ${mkMode === 'queue' ? 'checked' : ''}><span class="mi">📋</span><span class="mt"><b>대기열 모드</b><small>모두가 곡을 예약하고 순서대로 해요.</small></span></label>
+      <label class="mkm"><input type="radio" name="mode" value="random" ${mkMode === 'random' ? 'checked' : ''}><span class="mi">🎲</span><span class="mt"><b>랜덤 선곡</b><small>곡을 랜덤으로 뽑아서 진행합니다.</small></span></label>
+      <label class="mkm"><input type="radio" name="mode" value="free" ${mkMode === 'free' ? 'checked' : ''}><span class="mi">🎯</span><span class="mt"><b>일반 모드</b><small>방장이 곡을 고르는 모드입니다.</small></span></label>
+      <label class="mkm"><input type="radio" name="mode" value="queue" ${mkMode === 'queue' ? 'checked' : ''}><span class="mi">📋</span><span class="mt"><b>대기열 모드</b><small>모두가 곡을 골라 예약할 수 있는 모드입니다.</small></span></label>
     </div>
     <div class="mkcap"><div><b>인원수</b><small>방 안에서도 바꿀 수 있어요</small></div><div class="stepper"><button type="button" id="capm" aria-label="줄이기">−</button><b id="capv">${mkCap}</b><button type="button" id="capp" aria-label="늘리기">+</button></div><input id="cap" type="hidden" value="${mkCap}"></div>
     <details class="mkopt"><summary>방 이름 · 비밀번호 (선택)</summary>
