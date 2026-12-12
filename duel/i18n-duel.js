@@ -391,4 +391,5 @@ if (window.SRI) SRI.add({
   '선곡 결정!': ['Song locked in!', '選曲決定!'],
   '제한 시간은 1~60분의 정수(소수점 없이)로 입력해 주세요.': ['Enter a whole number of minutes from 1 to 60 (no decimals).', '制限時間は1〜60分の整数(小数点なし)で入力してください。'],
   '선곡 제한은 소수점 없는 정수(초)로 입력해 주세요.': ['Enter the pick limit as a whole number of seconds.', '選曲制限は小数点なしの整数(秒)で入力してください。'],
+  '⏳ {0}초 뒤 시작': ['⏳ Starting in {0}s', '⏳ {0}秒後に開始'],
 });
