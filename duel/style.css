@@ -252,3 +252,28 @@ tr.mvsel td{background:rgba(58,160,227,.12)}.slot.mvt{border-color:var(--blue);c
 @keyframes dfpop{0%{transform:scale(.4) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes dfglow{0%{transform:scale(1.4)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.dfroll,#drawfx.done .dfr>*{animation:none}}
+
+.dfr{height:104px;min-height:0;overflow:hidden;border-radius:14px;display:block;box-shadow:0 0 0 2px #4a76ff,0 0 30px rgba(74,118,255,.45)}.dfstrip{will-change:transform}.dfit{height:104px;display:grid;align-items:center;padding:4px 0}
+#drawfx.done .dfr{animation:dfpop .55s cubic-bezier(.2,1.6,.4,1)}#drawfx.done .dfr>*{animation:none}
+
+.dfr{height:auto;overflow:visible;box-shadow:none;border-radius:0;display:grid;min-height:110px;place-items:center}
+.dfcard{width:100%;animation:dftick .09s ease-out}.dfcard.rolling{filter:saturate(1.3) blur(.6px)}
+@keyframes dftick{from{transform:translateY(-12px);opacity:.5}to{transform:none;opacity:1}}
+#drawfx.done .dfr{animation:none}#drawfx.done .dfcard{animation:dfpop .55s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 0 18px rgba(255,255,255,.5))}
+@media (prefers-reduced-motion:reduce){.dfcard{animation:none}}
+
+.dfcard{animation:none!important;filter:none!important}#drawfx:not(.done) .song-title-jp,#drawfx:not(.done) .diff-level{opacity:.95}
+#drawfx:not(.done) .song-card{height:96px;overflow:hidden}
+#drawfx:not(.done) .song-body{min-width:0;overflow:hidden}
+#drawfx:not(.done) .song-title-jp,#drawfx:not(.done) .song-title-kr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawfx .dfr{min-height:110px}
+
+#drawfx .song-card,#drawfx.done .song-card{height:96px;overflow:hidden}
+#drawfx .song-body,#drawfx.done .song-body{min-width:0;overflow:hidden}
+#drawfx .song-title-jp,#drawfx .song-title-kr,#drawfx.done .song-title-jp,#drawfx.done .song-title-kr{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+#drawfx{grid-template-columns:minmax(0,1fr)}#drawfx .dfbox{width:100%;min-width:0;margin:0 auto}#drawfx .dfr,#drawfx .dfcard{width:100%;min-width:0}#drawfx .song-card{width:100%;max-width:100%;box-sizing:border-box}#drawfx .song-diff-badge{flex:0 0 84px;width:84px}
+
+#drawfx .dft{visibility:hidden;opacity:0;font-size:34px;letter-spacing:1px;margin:0 0 14px;background:linear-gradient(180deg,#fff,#9fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(74,118,255,.9))}
+#drawfx.done .dft{visibility:visible;opacity:1;animation:dfstamp .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes dfstamp{0%{transform:scale(2.4) rotate(-6deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#drawfx.done .dft{animation:none}}

@@ -388,4 +388,5 @@ if (window.SRI) SRI.add({
   '곡을 랜덤으로 뽑아서 진행합니다.': ['Songs are drawn at random.', '曲をランダムに抽選して進行します。'],
   '방장이 곡을 고르는 모드입니다.': ['The host picks the songs.', 'ホストが曲を選ぶモードです。'],
   '모두가 곡을 골라 예약할 수 있는 모드입니다.': ['Everyone can pick and queue songs.', '全員が曲を選んで予約できるモードです。'],
+  '선곡 결정!': ['Song locked in!', '選曲決定!'],
 });
