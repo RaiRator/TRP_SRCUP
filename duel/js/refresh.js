@@ -173,7 +173,7 @@ async function refreshRoom() {
         ${seg('s-win', dv('s-win', room.config.win || 'score'), [['score', '점수 합계', '높은 쪽 승'], ['accuracy', '가+불가×2', '적은 쪽 승']])}
       </div>
       <div class="sgroup"><div class="sh">시간</div>
-        <div class="grid2"><label class="field"><span><span class="tl-pick">경기 제한 (2곡 합계)</span><span class="tl-one">곡당 제한 시간</span></span><span class="unitbox"><input id="s-t" data-keep type="number" inputmode="numeric" min="1" max="60" value="${totalMin}"><em>분</em></span></label>
+        <div class="grid2"><label class="field"><span><span class="tl-pick">경기 제한 (2곡 합계)</span><span class="tl-one">곡당 제한 시간</span></span><span class="unitbox"><input id="s-t" data-keep type="number" inputmode="numeric" step="1" min="1" max="60" value="${totalMin}"><em>분</em></span></label>
         <label class="field pickonly"><span>선곡 제한 (자선곡)</span><span class="unitbox"><input id="s-pk" data-keep type="number" inputmode="numeric" min="15" max="600" value="${room.config.pick_secs || 120}"><em>초</em></span></label></div>
       </div>
       <button id="saveset" class="btn-block">설정 저장</button></div></details>`;
