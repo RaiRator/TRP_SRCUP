@@ -56,7 +56,7 @@ function wire(room, sl) {
       const file = g('ph').files[0];
       const num = (id, max, label, need) => { const raw = String(g(id).value).trim(); if (raw === '') { if (need) throw new Error(label + ' 칸이 비어 있어요. 모든 칸을 입력해야 제출할 수 있어요. (없으면 0)'); return null; } if (!/^\d+$/.test(raw)) throw new Error(label + ': 0 이상의 정수만 입력할 수 있어요.'); const x = parseInt(raw, 10); if (x > max) throw new Error(label + ': ' + max.toLocaleString() + ' 이하로 입력해 주세요.'); return x; };
       const acc = room.config.win === 'accuracy';
-      const score = acc ? 0 : num('sc', 9999999, '점수', true), gd = null, ok = acc ? num('ok', 9999, '가', true) : null, ng = acc ? num('ng', 9999, '불가', true) : null;
+      const score = acc ? 0 : num('sc', 1100000, '점수', true), gd = null, ok = acc ? num('ok', 9999, '가', true) : null, ng = acc ? num('ng', 9999, '불가', true) : null;
       if (!file) throw new Error('사진을 선택해 주세요.');
       if (await photoStale(file, ord)) throw new Error(T('경기 시작 전에 찍은 사진이에요. 방금 플레이한 결과 화면을 직접 촬영해 주세요.'));
       btn.disabled = true;
