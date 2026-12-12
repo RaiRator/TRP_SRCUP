@@ -136,7 +136,7 @@ if (window.SRI) SRI.add({
   '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.': ['No songs match. Please widen the song filters.', '条件に合う曲がありません。曲の条件を広げてください。'], '바꿀 수 있는 다른 곡이 없어요.': ['No other song to switch to.', '変更できる他の曲がありません。'],
   '이미 곡이 정해졌어요.': ['A song is already set.', 'すでに曲が決まっています。'], '방을 찾을 수 없어요.': ['Room not found.', '部屋が見つかりません。'], '대기 중일 때만 가능해요.': ['Only possible while waiting.', '待機中のみ可能です。'], '인터넷 연결을 확인해 주세요.': ['Please check your internet connection.', 'インターネット接続を確認してください。'],
   '자세히 보기': ['View details', '詳細を見る'], '대전 내역 전체 보기': ['View all matches', '対戦履歴をすべて見る'], '대전 기록을 찾을 수 없습니다.': ['Match record not found.', '対戦記録が見つかりません。'], '불러오지 못했습니다: {0}': ['Could not load: {0}', '読み込めませんでした: {0}'],
-  '📜 대전 내역': ['📜 Match History', '📜 対戦履歴'], '로그아웃': ['Log out', 'ログアウト'], '가 환산 ': ['OK-equiv. ', '可換算 '],
+  '📜 대전 내역': ['📜 Match History', '📜 対戦履歴'], '🏆 랭크': ['🏆 Ranked', '🏆 ランク'], '로그아웃': ['Log out', 'ログアウト'], '가 환산 ': ['OK-equiv. ', '可換算 '],
   '사진은 {0}에 자동 삭제돼요': ['Photo is auto-deleted on {0}', '写真は {0} に自動削除されます'],
   '량 {0}': ['Good {0}', '良 {0}'], '가 {0}': ['OK {0}', '可 {0}'], '불가 {0}': ['Bad {0}', '不可 {0}'],
   '선곡이 끝났어요': ['Picks are done', '選曲が終わりました'],
