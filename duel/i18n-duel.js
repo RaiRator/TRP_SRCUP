@@ -389,4 +389,6 @@ if (window.SRI) SRI.add({
   '방장이 곡을 고르는 모드입니다.': ['The host picks the songs.', 'ホストが曲を選ぶモードです。'],
   '모두가 곡을 골라 예약할 수 있는 모드입니다.': ['Everyone can pick and queue songs.', '全員が曲を選んで予約できるモードです。'],
   '선곡 결정!': ['Song locked in!', '選曲決定!'],
+  '제한 시간은 1~60분의 정수(소수점 없이)로 입력해 주세요.': ['Enter a whole number of minutes from 1 to 60 (no decimals).', '制限時間は1〜60分の整数(小数点なし)で入力してください。'],
+  '선곡 제한은 소수점 없는 정수(초)로 입력해 주세요.': ['Enter the pick limit as a whole number of seconds.', '選曲制限は小数点なしの整数(秒)で入力してください。'],
 });
