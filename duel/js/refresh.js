@@ -100,7 +100,7 @@ async function refreshRoom() {
       const rk = rankOf(lz.win, lz.players, lz.songs.map(x => x.ord), lz.subs.map(x => ({ ord: x.ord, pid: x.pid, score: x.score, ok: x.ok, ng: x.ng, ff: x.ff })));
       const box = `<div class="mute">${esc(T('직전 경기 결과'))} · ${esc(lz.songs.map(x => songName(x.no)).join(' / '))}</div>${rankHtml(rk, lz.win)}`;
       h += `<div class="card result">${box}</div>`;
-      if (sawPlaying) setPend(lz.arch, box);
+      if (sawPlaying && !(lz.songs.length === 1 && resSeen[room.id + ':' + lz.songs[0].ord])) setPend(lz.arch, box);
     }
     h += '<!--PICKTOP-->';
     {
@@ -257,7 +257,7 @@ async function refreshRoom() {
       const kind = room.status === 'playing' ? '현재 플레이 중인 곡' : preview ? '이번 곡' : '다음 곡';
       const rowsR = players.map(p => ({ name: p.profiles?.display_name || '?', host: p.profile_id === room.host_id, ready: p.status === 'ready' }));
       const nav = isHost && room.status === 'waiting' && canStart ? (room.mode === 'random' && !preview && rounds.length === 0 ? { label: T('🎲 곡 뽑기'), rpc: 'draw_song', args: { p_room: roomId, p_ord: sl.length + 1 } } : (preview || (isQueue && queue.length)) ? { label: allReady ? T('▶ 경기 시작') : T('모두 준비해야 시작할 수 있어요'), disabled: !allReady, rpc: 'start_play', args: { p_room: roomId } } : null) : null;
-      { const rk2 = preview ? pre.ord + ':' + pre.song_no + pre.difficulty : ''; if (window._revRoom !== roomId) { window._revRoom = roomId; window._revKey = rk2; } else if (rk2 && rk2 !== window._revKey) { window._revKey = rk2; drawFx(pre); } else if (!rk2) window._revKey = ''; }
+      { const rk2 = preview ? pre.ord + ':' + pre.song_no + pre.difficulty : ''; if (window._revRoom !== roomId) { window._revRoom = roomId; window._revKey = rk2; } else if (rk2 && rk2 !== window._revKey) { window._revKey = rk2; if (room.mode === 'random') drawFx(pre); } else if (!rk2) window._revKey = ''; }
       fabUpdate({ nav, room: room.id, showGear: isHost && room.status === 'waiting', guide: g, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no), key: fc.song_no + fc.difficulty + (fc.picked_by || ''), html: songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '', true) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
         showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, isHost, allReady, canGo, canStart, readyCnt: others.filter(p => p.status === 'ready').length, forceAt: room.force_at ? new Date(room.force_at).getTime() : null, amUnready: amIn && !isHost && !iReady && room.status === 'waiting', readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
         hint: !canStart ? '상대가 있어야 시작할 수 있어요.' : allReady ? '모두 준비했어요.' : '' }); }
