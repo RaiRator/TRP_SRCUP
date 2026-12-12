@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14161c"><script src="../hub/shared.js"></script><meta name="google" content="notranslate"><title>SRCUP 랭크</title>
-<link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
+<link rel="stylesheet" href="fx.css"><link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
 <style>
 :root{--bg:#14161c;--panel:#1c1f28;--panel-alt:#232733;--border:#2e3340;--red:#e3364a;--blue:#3aa0e3;--gold:#f0b429;--text:#eceef2;--dim:#8b91a3;--oni:#e0559c;--ura:#7b4fd1;--ok:#2ecc71}
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@ input[type=number],input[type=file]{font-family:inherit;font-size:16px;color:var
 .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--border);background:var(--panel);color:var(--text)}
 #err{color:var(--red);margin:8px 0;white-space:pre-wrap;font-weight:600}
 .tier{display:flex;align-items:center;gap:14px}.badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--panel-alt);border:3px solid var(--gold);flex:none}
-.rt{font-size:34px;font-weight:900;line-height:1}.tn{font-size:15px;font-weight:800;color:var(--gold)}
+.rtg{font-size:34px;font-weight:900;line-height:1}.tn{font-size:15px;font-weight:800;color:var(--gold)}
 .wdl{display:flex;gap:18px;margin-top:10px;font-size:14px}.wdl b{font-size:18px}
 .bar{height:8px;border-radius:8px;background:var(--panel-alt);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--gold)}
 .song{display:flex;gap:12px;align-items:center}.lv{min-width:54px;text-align:center;border-radius:10px;padding:8px 6px;font-weight:900;font-size:20px;color:#fff;background:var(--oni)}.lv small{display:block;font-size:11px;font-weight:700;opacity:.9}.lv.ura{background:var(--ura)}
@@ -36,6 +36,32 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 .notice{border-left:3px solid var(--gold);padding:6px 10px;margin:6px 0;background:var(--panel-alt);border-radius:6px;font-size:14px}
 .warn{background:#3a2a10;border:1px solid #6b4a14;color:#f6d28b;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}.lrow:last-child{border:0}
+.filebtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:2px dashed var(--blue);border-radius:12px;color:var(--blue);font-weight:700;cursor:pointer;text-align:center;padding:8px}.filebtn.has{border-style:solid;background:#12293d;color:#cfe8fb}.filebtn input{display:none}
+/* ── 콜로세움 무대 ── */
+.arena{position:relative;overflow:hidden;border-radius:16px;padding:14px 12px 40px;margin:10px 0;border:1px solid #4a3a1c;background:radial-gradient(120% 90% at 50% 0%,#3a2a12 0%,#1d1710 45%,#12100c 100%);box-shadow:0 6px 28px rgba(0,0,0,.45),inset 0 0 40px rgba(240,180,41,.08)}
+.atitle{text-align:center;font-size:11px;letter-spacing:.5em;color:#c9a24a;opacity:.8;margin-bottom:6px;font-weight:800}
+.crowd{position:absolute;left:0;right:0;bottom:0;height:34px;background:radial-gradient(circle at 10px 28px,#2b2216 7px,transparent 8px) 0 0/22px 18px repeat-x,radial-gradient(circle at 21px 20px,#352a1b 8px,transparent 9px) 0 0/26px 22px repeat-x;opacity:.85;pointer-events:none}
+.torch{position:absolute;top:30px;width:14px;height:42px;border-radius:8px 8px 3px 3px;background:#3a2a14}.torch.l{left:6px}.torch.r{right:6px}
+.torch:before{content:"";position:absolute;left:-5px;top:-26px;width:24px;height:30px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3b0,#ffb020 45%,#ff6a1a 75%,transparent 80%);animation:flame 1.1s ease-in-out infinite alternate;filter:blur(.4px)}
+.torch.r:before{animation-delay:.4s}
+@keyframes flame{from{transform:scale(.9) translateY(1px);opacity:.85}to{transform:scale(1.12) translateY(-2px);opacity:1}}
+.afight{position:relative;display:grid;grid-template-columns:1fr 54px 1fr;align-items:start;gap:4px;padding:0 14px}
+.fgt{text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;transition:opacity .4s,transform .4s}
+.fgt b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;border:3px solid #c9a24a;background:linear-gradient(145deg,#2d4f8a,#1a2a4a)}
+.fgt.R .fav{background:linear-gradient(145deg,#8a2d3d,#4a1a24)}
+.fav i{position:absolute;top:-20px;font-style:normal;font-size:22px;animation:crown .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes crown{from{transform:translateY(-14px) scale(.2);opacity:0}to{transform:none;opacity:1}}
+.frt{font-size:12px;color:#c9b27a}
+.fsc{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
+.fdl{font-size:13px;font-weight:800}.fdl.up{color:var(--ok)}.fdl.dn{color:var(--red)}
+.fgt.win .fav{border-color:var(--gold);box-shadow:0 0 18px rgba(240,180,41,.7)}.fgt.win .fsc{color:var(--gold)}
+.fgt.lose{opacity:.55}
+.avs{align-self:center;text-align:center;font-size:18px;color:#c9a24a}.avs b{display:block;font-style:italic}
+.asong{margin-top:12px;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #3e3220}
+.arena .timer{font-size:15px;margin:4px 0 0}.afight{grid-template-columns:1fr 62px 1fr}
+.arena .stt{position:relative;z-index:1;text-align:center;font-size:12px;color:#e0c98a;margin-top:10px;text-shadow:0 1px 3px #000}
+@media(prefers-reduced-motion:reduce){.torch:before,.fav i,.dfc.fin{animation:none!important}}
 .pool{display:flex;flex-wrap:wrap;gap:6px}.pool span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--panel-alt);border:1px solid var(--border)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main>
@@ -48,6 +74,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 <script src="config.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/ocr.js"></script>
+<script src="js/arena.js"></script>
 <script>
 const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
 const $app = document.getElementById('app'), $err = document.getElementById('err');
@@ -71,13 +98,22 @@ const fmtT = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); retur
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
 async function needSongs(ids) {
   const miss = [...new Set(ids.filter(x => x != null && !songs.has(x)))]; if (!miss.length) return;
-  const { data } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura').in('song_no', miss); (data || []).forEach(s => songs.set(s.song_no, s));
+  const { data } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category').in('song_no', miss); (data || []).forEach(s => songs.set(s.song_no, s));
 }
 const urlCache = {};
 async function photoUrl(p) { if (!p) return null; if (urlCache[p]) return urlCache[p]; const r = await sb.storage.from('results').createSignedUrl(p, 3600); return (urlCache[p] = r.data?.signedUrl || null); }
-const songBox = (no, diff) => { const s = songs.get(no) || {}; const lv = s[diff] ?? '?'; return `<div class="song"><div class="lv ${diff === 'ura' ? 'ura' : ''}">${diff === 'ura' ? '裏' : '鬼'}<small>★${lv}</small></div><div class="st" data-nt>${esc(songName(no))}</div></div>`; };
+const songBox = (no, diff) => { const s = songs.get(no) || {}; const lv = s[diff] ?? '?'; return `<div class="song"><div class="lv ${diff === 'ura' ? 'ura' : ''}">${diff === 'ura' ? '裏' : '表'}<small>★${lv}</small></div><div class="st" data-nt>${esc(songName(no))}</div></div>`; };
 
-let wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0;
+const SRI_LANG = () => SRI.lang, SRI_KO = SRI.lang === 'ko';
+const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
+function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
+function songCard(no, diff, meta, sm) {
+  const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? (SRI_LANG() === 'en' && s.title_en ? s.title_en : s.title) : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : '';
+  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
+}
+const songInfo = songCard;
+const cmp = (a, b) => a > b ? 1 : a < b ? 2 : 0;
+let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0;
 function stopTimers() { timers.forEach(clearInterval); timers = []; }
 
 async function boot() {
@@ -88,6 +124,7 @@ async function boot() {
     if (error) throw error;
     me = p;
     if (me.status !== 'approved') { $app.innerHTML = '<div class="card">이용 가능한 상태가 아니에요.</div>'; return; }
+    try { poolItems = (await rpc('rank_pool_get')).items || []; await needSongs(poolItems.map(i => i.song_no)); } catch (_) {}
     const st = await rpc('rank_me');
     const w = new URLSearchParams(location.search).get('watch');
     if (st.active) { mid = st.active; mode = 'match'; } else if (st.queued) mode = 'queue'; else if (w) { wid = w; mode = 'watch'; }
@@ -112,7 +149,7 @@ async function renderHome() {
   const unread = nt.filter(n => !n.read);
   $app.innerHTML = `
   ${unread.length ? `<div class="card"><b>📢 알림</b>${unread.map(n => `<div class="notice">${esc(n.body)}</div>`).join('')}<button class="ghost full" id="nread" style="margin-top:6px">확인</button></div>` : ''}
-  <div class="card"><div class="tier"><div class="badge">${placing ? '❔' : t[2]}</div><div><div class="tn">${placing ? '배치 중 (' + st.games + '/5)' : t[1]}</div><div class="rt">${fmt(st.rating)}</div><div class="mute"><span data-nt>${esc(st.name)}</span>${st.pos ? `<span> · ${st.pos}위</span>` : ''}</div></div></div>
+  <div class="card"><div class="tier"><div class="badge">${placing ? '❔' : t[2]}</div><div><div class="tn">${placing ? '배치 중 (' + st.games + '/5)' : t[1]}</div><div class="rtg">${fmt(st.rating)}</div><div class="mute"><span data-nt>${esc(st.name)}</span>${st.pos ? `<span> · ${st.pos}위</span>` : ''}</div></div></div>
     ${placing ? `<div class="bar"><i style="width:${st.games * 20}%"></i></div><div class="mute" style="margin-top:6px">5경기를 마치면 등급이 공개돼요. 배치 중에는 레이팅이 크게 변해요.</div>` : ''}
     <div class="wdl"><span>승 <b>${st.w}</b></span><span>무 <b>${st.d}</b></span><span>패 <b>${st.l}</b></span></div></div>
   ${banned ? `<div class="warn">랭크 매칭이 제한되어 있어요. (${new Date(st.banned_until).toLocaleString(SRI.loc)}까지)</div>` : ''}
@@ -120,7 +157,7 @@ async function renderHome() {
   <button class="go full" id="find" ${banned || IS_PC ? 'disabled' : ''} style="font-size:18px;min-height:56px">🏆 랭크 매치 찾기</button>
   <div class="mute" style="margin-top:8px;line-height:1.6">· 이번 주 랭크 곡 중 1곡이 무작위로 정해져요. 단판, 제한 시간 10분 (그 안에 자유롭게 플레이·재도전)<br>· 점수와 결과 사진은 <b>한 번만</b> 제출할 수 있고, 둘 다 낼 때까지 상대에게 보이지 않아요.<br>· 마감까지 제출하지 못하면 패배, 나가기도 패배예요.</div>
   <h2 id="live">🔴 진행 중인 매치</h2><div class="card">${live.filter(l => !l.mine).length ? live.filter(l => !l.mine).map(l => `<div class="lrow" data-w="${l.id}"><div><b data-nt>${esc(l.n1)}</b> <span class="mute">${fmt(l.r1)}</span> vs <b data-nt>${esc(l.n2)}</b> <span class="mute">${fmt(l.r2)}</span><div class="mute"><span data-nt>${esc(songName(l.song_no))}</span> · <span>${l.status === 'playing' ? '플레이 중' : l.status === 'confirming' ? '결과 확인 중' : l.status === 'disputed' ? '운영진 검토 중' : '방금 종료'}</span></div></div><span class="pill">👀</span></div>`).join('') : '<div class="mute">지금 진행 중인 매치가 없어요.</div>'}</div>
-  <h2>이번 주 랭크 곡 (${esc(pool.week)} ~)</h2><div class="card">${pool.items.length ? `<div class="pool">${pool.items.map(i => `<span data-nt>${i.diff === 'ura' ? '裏' : '鬼'} ${esc(songName(i.song_no))}</span>`).join('')}</div>` : '<div class="mute">아직 정해지지 않았어요.</div>'}</div>
+  <h2>이번 주 랭크 곡 (${esc(pool.week)} ~)</h2><div class="card">${pool.items.length ? `<div class="pool">${pool.items.map(i => `<span data-nt>${i.diff === 'ura' ? '裏' : '表'} ${esc(songName(i.song_no))}</span>`).join('')}</div>` : '<div class="mute">아직 정해지지 않았어요.</div>'}</div>
   <h2>최근 경기</h2><div class="card">${hist.length ? `<table>${hist.map(h => `<tr><td class="res ${h.result}">${h.result === 'win' ? '승' : h.result === 'loss' ? '패' : '무'}</td><td data-nt>${esc(h.opp)}<div class="mute" data-nt>${esc(songName(h.song_no))}</div></td><td style="text-align:right">${fmt(h.my_sc)}<div class="mute">vs ${fmt(h.opp_sc)}</div></td><td style="text-align:right" class="mute">${h.after != null ? (h.after - h.before >= 0 ? '+' : '') + (h.after - h.before) : ''}</td></tr>`).join('')}</table>` : '<div class="mute">아직 경기가 없어요.</div>'}</div>
   <h2>순위 (배치 완료자 상위 50)</h2><div class="card">${top.length ? `<table>${top.map((x, i) => `<tr><td style="width:34px" class="mute">${i + 1}</td><td data-nt>${esc(x.name)}</td><td class="mute">${tierOf(x.rating)[1]}</td><td style="text-align:right"><b>${fmt(x.rating)}</b></td></tr>`).join('')}</table>` : '<div class="mute">아직 순위가 없어요.</div>'}</div>`;
   document.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { wid = x.dataset.w; mode = 'watch'; loop(); });
@@ -147,7 +184,7 @@ window.addEventListener('pagehide', () => { if (mode === 'queue') { try { sb.rpc
 
 // ───── 관전 ─────
 function renderWatch() {
-  let last = '';
+  let last = '', prevW = null;
   const tick = async () => {
     try {
       const v = await rpc('rank_spectate', { p_match: wid });
@@ -155,13 +192,16 @@ function renderWatch() {
       await needSongs([v.song_no]); skew = new Date(v.now).getTime() - Date.now(); mv = v;
       const sig = [v.status, v.sub1, v.sub2, v.sc1, v.sc2, v.winner].join('|'); if (sig === last) return; last = sig;
       const st = { playing: '플레이 중', confirming: '결과 확인 중', disputed: '운영진 검토 중', done: '종료' }[v.status];
-      const rv = v.sc1 != null && v.sc2 != null, w1 = v.winner === v.p1, w2 = v.winner === v.p2;
-      $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div><div class="card">${songBox(v.song_no, v.diff)}<div class="mute" style="margin-top:8px">${st}</div>
-        ${v.status === 'playing' ? '<div class="timer" id="tm">--</div>' : ''}
-        <div class="vs" style="margin-top:8px"><div><b data-nt>${esc(v.n1)}</b><span class="mute">${fmt(v.r1)}</span><div class="sc ${w1 ? 'win' : ''}">${rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳')}</div>${v.status === 'done' && v.d1 != null ? `<div class="mute">${v.d1 >= 0 ? '+' : ''}${v.d1}</div>` : ''}</div>
-        <div class="mute">vs</div><div><b data-nt>${esc(v.n2)}</b><span class="mute">${fmt(v.r2)}</span><div class="sc ${w2 ? 'win' : ''}">${rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳')}</div>${v.status === 'done' && v.d2 != null ? `<div class="mute">${v.d2 >= 0 ? '+' : ''}${v.d2}</div>` : ''}</div></div>
-        ${v.status === 'done' ? `<div style="text-align:center;margin-top:10px;font-weight:800;color:var(--gold)">${v.draw ? '무승부' : T('{0} 승리!', esc(w1 ? v.n1 : v.n2))}</div>` : ''}</div>
-        <div class="mute">점수는 두 사람이 모두 제출한 뒤에 공개돼요.</div>`;
+      const rv = v.sc1 != null && v.sc2 != null, w1 = v.status === 'done' && !v.draw && v.winner === v.p1, w2 = v.status === 'done' && !v.draw && v.winner === v.p2;
+      const prev = prevW; prevW = { st: v.status, rv }; const nowMs = Date.now() + skew;
+      if (v.status === 'playing' && (!prev && nowMs - new Date(v.started_at).getTime() < 15000)) fxDraw(wid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo);
+      else if (rv && !(prev && prev.rv) && v.status !== 'done') fxReveal(wid + 'c', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: cmp(v.sc1, v.sc2), final: false });
+      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv) fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 });
+            $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div>` + arenaHdr(
+        { n: v.n1, r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
+        { n: v.n2, r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
+        { song: songBox(v.song_no, v.diff), mid: v.status === 'playing' ? '<div class="timer" id="tm">--</div>' : '', foot: `<div class="stt">${st}${v.status === 'done' ? ' · ' + (v.draw ? '무승부' : T('{0} 승리!', esc(w1 ? v.n1 : v.n2))) : ''}</div>` }) +
+        `<div class="mute">점수는 두 사람이 모두 제출한 뒤에 공개돼요.</div>`;
       document.getElementById('wb').onclick = () => { stopTimers(); mode = 'home'; wid = null; history.replaceState(null, '', location.pathname); loop(); };
     } catch (e) { fail(e); }
   };
@@ -176,11 +216,16 @@ async function renderMatch() {
     try {
       const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now();
       await needSongs([v.song_no]);
+      const prev = prevSt; prevSt = v.status; let fxp = null;
+      const nowMs = Date.now() + skew;
+      if (v.status === 'playing' && (prev === 'accepting' || (prev === undefined && nowMs - new Date(v.started_at).getTime() < 15000))) fxp = new Promise(r => fxDraw(mid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo, r));
+      else if (v.status === 'confirming' && prev !== 'confirming' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'c', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: cmp(v.my_sc, v.opp_sc), me: 1, final: false }, r));
+      else if (v.status === 'done' && prev !== 'done' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null ? v.my_after - v.my_before : null }, r));
       const sig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|');
       if (sig !== lastSig) { lastSig = sig; await drawMatch(v); }
     } catch (e) { fail(e); }
   };
-  lastSig = ''; await tick(); timers.push(setInterval(tick, 2500));
+  prevSt = undefined; lastSig = ''; await tick(); timers.push(setInterval(tick, 2500));
   timers.push(setInterval(() => {
     const el = document.getElementById('tm'); if (!el || !mv) return;
     const end = mv.status === 'accepting' ? mv.accept_deadline : mv.status === 'playing' ? mv.deadline_at : mv.confirm_deadline;
@@ -190,7 +235,8 @@ async function renderMatch() {
 }
 const oppLine = v => `<div class="mute">상대 <b data-nt style="color:var(--text)">${esc(v.opp.name)}</b> · ${fmt(v.opp.rating)}</div>`;
 async function drawMatch(v) {
-  const hdr = `<div class="card">${oppLine(v)}${v.song_no ? `<div style="margin-top:10px">${songBox(v.song_no, v.diff)}</div>` : ''}</div>`;
+  const dn = v.status === 'done', mw = dn && !v.draw && v.winner === me.id, ow = dn && !v.draw && v.winner !== me.id;
+  const hdr = arenaHdr({ n: me.display_name, r: v.my_before ?? v.me_rating, win: mw, lose: ow, delta: dn && v.my_after != null ? v.my_after - v.my_before : null }, { n: v.opp.name, r: v.opp.rating, win: ow, lose: mw }, { song: v.song_no ? songBox(v.song_no, v.diff) : '' });
   if (v.status === 'accepting') {
     $app.innerHTML = `<div class="card" style="text-align:center"><b style="font-size:20px">상대를 찾았어요!</b><div style="margin:8px 0" data-nt>${esc(v.opp.name)} · ${fmt(v.opp.rating)}</div><div class="timer" id="tm">--</div>
       ${v.accepted_me ? '<div class="mute">상대가 수락할 때까지 기다리는 중…</div>' : '<button class="go full" id="acc" style="font-size:18px;min-height:56px">수락</button>'}
@@ -203,7 +249,7 @@ async function drawMatch(v) {
     $app.innerHTML = hdr + `<div class="card"><div class="mute" style="text-align:center">남은 시간</div><div class="timer" id="tm">--</div><div class="mute" style="text-align:center">시간 안에 자유롭게 플레이하세요. 마음에 드는 결과만 제출하면 돼요.</div></div>` +
       (v.my_submitted ? `<div class="card" style="text-align:center"><b>✅ 제출 완료</b><div class="sc" style="margin:6px 0">${fmt(v.my_sc)}</div><div class="mute">${v.opp_submitted ? '곧 공개돼요…' : '상대가 제출하면 결과가 공개돼요. (마감까지 제출하지 않으면 패배)'}</div></div>` :
       `<div class="card"><b>결과 제출 (한 번만)</b><div class="mute" style="margin:4px 0 10px">점수와 결과 화면 사진을 올려 주세요. 둘 다 제출하기 전에는 상대에게 보이지 않아요. 사진은 플레이 시작 이후에 찍은 것이어야 해요.</div>
-      <input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수 (0~1,100,000)"><input type="file" id="ph" accept="image/*" style="margin-top:8px"><button class="full" id="sub" style="margin-top:10px">제출하기</button></div>`) +
+      <input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수 (0~1,100,000)"><label class="filebtn" style="margin-top:8px"><span id="fn">📷 결과 화면 사진 찍기</span><input type="file" id="ph" accept="image/*" capture="environment"></label><button class="full" id="sub" style="margin-top:10px">제출하기</button></div>`) +
       `<button class="ghost full" id="lv" style="margin-top:4px">나가기 (패배 처리)</button>`;
     const sb_ = document.getElementById('sub'); if (sb_) sb_.onclick = () => submitScore('rank_submit');
     document.getElementById('lv').onclick = () => { if (confirm(T('지금 나가면 패배로 처리돼요. 나갈까요?'))) act(async () => { await rpc('rank_forfeit', { p_match: mid }); }); };
@@ -219,7 +265,7 @@ async function drawMatch(v) {
       `<div class="card"><div class="mute" style="text-align:center">확인 제한 시간</div><div class="timer" id="tm" style="font-size:30px">--</div>
         ${need ? `<b>상대의 점수와 사진이 맞나요?</b><div class="mute" style="margin:4px 0 10px">사진 속 점수와 입력한 점수가 같은지 확인해 주세요. 시간 안에 응답하지 않으면 맞다고 처리돼요.</div><div class="row"><button class="go" id="ok">맞아요</button><button class="danger" id="bad">문제 있어요</button></div>` :
         `<div class="mute">${v.my_judged_opp === 'bad' ? '상대에게 다시 입력을 요청했어요. 기다려 주세요.' : '내 확인 완료. 상대가 확인하면 결과가 정해져요.'}</div>`}</div>`) +
-      (redo ? `<div class="card"><b>⚠️ 상대가 내 점수·사진을 의심했어요</b><div class="mute" style="margin:4px 0 10px">한 번만 다시 입력할 수 있어요. 한 번 더 문제가 되면 운영진이 검토해요.</div><input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수"><input type="file" id="ph" accept="image/*" style="margin-top:8px"><button class="full" id="re" style="margin-top:10px">다시 제출</button></div>` : '');
+      (redo ? `<div class="card"><b>⚠️ 상대가 내 점수·사진을 의심했어요</b><div class="mute" style="margin:4px 0 10px">한 번만 다시 입력할 수 있어요. 한 번 더 문제가 되면 운영진이 검토해요.</div><input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수"><label class="filebtn" style="margin-top:8px"><span id="fn">📷 결과 화면 사진 찍기</span><input type="file" id="ph" accept="image/*" capture="environment"></label><button class="full" id="re" style="margin-top:10px">다시 제출</button></div>` : '');
     const ok = document.getElementById('ok'), bad = document.getElementById('bad'), re = document.getElementById('re');
     if (ok) ok.onclick = () => act(() => rpc('rank_confirm', { p_match: mid, p_ok: true }));
     if (bad) bad.onclick = () => { if (confirm(T('문제가 있다고 알릴까요? 상대가 한 번 다시 입력할 수 있어요.'))) act(() => rpc('rank_confirm', { p_match: mid, p_ok: false })); };
@@ -259,5 +305,6 @@ async function submitScore(fn) {
     await rpc(fn, { p_match: mid, p_score: n, p_photo: path });
   });
 }
+document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
 boot();
 </script></body></html>
