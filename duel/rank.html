@@ -139,7 +139,7 @@ const songInfo = songCard;
 const tcol = r => r < 1350 ? '#c9803a' : r < 1500 ? '#c0c8d4' : r < 1650 ? '#f0b429' : r < 1800 ? '#5fd6c4' : r < 1950 ? '#6fb8ff' : '#e06cff';
 const pvSeen = id => { try { return sessionStorage.getItem('rkfx:r:' + id + 'c'); } catch (_) { return null; } };
 const cmp = (a, b) => a > b ? 1 : a < b ? 2 : 0;
-let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0, lastPl = false, pendFile = null;
+let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0, lastPl = false, pendFile = null, fxBusy = false, tickFn = null;
 function stopTimers() { timers.forEach(clearInterval); timers = []; }
 
 async function boot() {
@@ -214,6 +214,7 @@ window.addEventListener('pagehide', () => { if (mode === 'queue') { try { sb.rpc
 function renderWatch() {
   let last = '', prevW = null;
   const tick = async () => {
+    if (fxBusy) return;
     try {
       const v = await rpc('rank_spectate', { p_match: wid });
       if (v.mine) { const st = await rpc('rank_me'); if (st.active) { mid = st.active; mode = 'match'; stopTimers(); return loop(); } }
@@ -222,9 +223,11 @@ function renderWatch() {
       const st = { playing: '플레이 중', confirming: '결과 확인 중', disputed: '운영진 검토 중', done: '종료' }[v.status];
       const rv = v.sc1 != null && v.sc2 != null, w1 = v.status === 'done' && !v.draw && v.winner === v.p1, w2 = v.status === 'done' && !v.draw && v.winner === v.p2;
       const prev = prevW; prevW = { st: v.status, rv }; const nowMs = Date.now() + skew;
-      if (v.status === 'playing' && (!prev && nowMs - new Date(v.started_at).getTime() < 15000)) fxDraw(wid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo);
-      else if (rv && !(prev && prev.rv) && v.status !== 'done') fxReveal(wid + 'c', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: cmp(v.sc1, v.sc2), final: false });
-      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 });
+      let fxw = null;
+      if (v.status === 'playing' && (!prev && nowMs - new Date(v.started_at).getTime() < 15000)) fxw = new Promise(r => fxDraw(wid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo, r));
+      else if (rv && !(prev && prev.rv) && v.status !== 'done') fxw = new Promise(r => fxReveal(wid + 'c', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: cmp(v.sc1, v.sc2), final: false }, r));
+      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxw = new Promise(r => fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 }, r));
+      if (fxw) { fxBusy = true; try { await fxw; } finally { fxBusy = false; } }
             $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div>` + arenaHdr(
         { n: v.n1, av: avs[v.p1], r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
         { n: v.n2, av: avs[v.p2], r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
@@ -240,7 +243,7 @@ function renderWatch() {
 // ───── 매치 ─────
 async function renderMatch() {
   const tick = async () => {
-    if (busy) return;
+    if (busy || fxBusy) return;
     try {
       const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now();
       await needSongs([v.song_no]); await needAv([v.opp.id]);
@@ -250,6 +253,7 @@ async function renderMatch() {
       else if (v.status === 'confirming' && prev !== 'confirming' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'c', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: cmp(v.my_sc, v.opp_sc), me: 1, final: false }, r));
       else if (v.status === 'done' && prev !== 'done' && !pvSeen(mid) && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null && !v.practice ? v.my_after - v.my_before : null }, r));
       const sig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|');
+      if (fxp && sig !== lastSig) { fxBusy = true; try { await fxp; } finally { fxBusy = false; } }
       if (sig !== lastSig) {
         const keep = v.status === 'playing' && !v.my_submitted && lastPl && document.getElementById('ph') && document.getElementById('sc');
         lastSig = sig;
@@ -259,7 +263,7 @@ async function renderMatch() {
       lastPl = v.status === 'playing' && !v.my_submitted;
     } catch (e) { fail(e); }
   };
-  prevSt = undefined; lastSig = ''; lastPl = false; await tick(); timers.push(setInterval(tick, 2500));
+  tickFn = tick; prevSt = undefined; lastSig = ''; lastPl = false; await tick(); timers.push(setInterval(tick, 2500));
   timers.push(setInterval(() => {
     const el = document.getElementById('tm'); if (!el || !mv) return;
     const end = mv.status === 'accepting' ? mv.accept_deadline : mv.status === 'playing' ? mv.deadline_at : mv.confirm_deadline;
@@ -325,7 +329,7 @@ function toHome() { stopTimers(); mode = 'home'; mid = null; mv = null; lastSig 
 async function act(fn) {
   if (busy) return; busy = true; clr();
   try { await fn(); } catch (e) { fail(e); }
-  busy = false; lastSig = ''; if (mode === 'match') { try { const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now(); await needSongs([v.song_no]); await needAv([v.opp.id]); lastSig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|'); await drawMatch(v); } catch (e) { fail(e); } }
+  busy = false; lastSig = ''; if (mode === 'match' && tickFn) await tickFn();
 }
 async function submitScore(fn) {
   const sc = document.getElementById('sc'), ph = document.getElementById('ph');
