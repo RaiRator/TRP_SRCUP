@@ -71,12 +71,24 @@ function drawFx(pre) {
     const old = document.getElementById('drawfx'); if (old) old.remove();
     const nos = [...songs.keys()]; if (!nos.length) return;
     const w = document.createElement('div'); w.id = 'drawfx';
-    w.innerHTML = `<div class="dfbox"><div class="dft">${esc(T('곡이 정해졌어요!'))}</div><div class="dfr"></div></div>`;
+    w.innerHTML = `<div class="dfbox"><div class="dft">${esc(T('선곡 결정!'))}</div><div class="dfr"></div></div>`;
     document.body.appendChild(w);
     const box = w.querySelector('.dfr'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let n = 0; const fin = () => { box.innerHTML = songCard(pre.song_no, pre.difficulty, ''); w.classList.add('done'); setTimeout(() => { w.classList.add('out'); setTimeout(() => w.remove(), 400); }, 2600); };
-    w.onclick = () => { w.remove(); clearInterval(iv); };
-    const roll = () => { const no = nos[Math.floor(Math.random() * nos.length)], s = songs.get(no); box.innerHTML = `<div class="dfroll">${esc(s ? (SRI_LANG() === 'ko' ? (s.title_ko || s.title) : s.title) : '')}</div>`; };
-    roll(); const iv = setInterval(() => { if (!document.getElementById('drawfx')) return clearInterval(iv); roll(); if (++n >= (reduce ? 1 : 16)) { clearInterval(iv); fin(); } }, 90);
+    box.innerHTML = `<div class="dfcard">${songCard(pre.song_no, pre.difficulty, '')}</div>`;
+    const cardEl = box.querySelector('.song-card');
+    const show = (no, df) => { const t = document.createElement('div'); t.innerHTML = songCard(no, df, ''); const n = t.firstElementChild, nb = n.querySelector('.song-diff-badge'), ob = cardEl.querySelector('.song-diff-badge'); ob.className = nb.className; ob.innerHTML = nb.innerHTML; cardEl.querySelector('.song-body').innerHTML = n.querySelector('.song-body').innerHTML; cardEl.querySelectorAll('.song-title-jp,.song-title-kr').forEach(el => { let f = parseFloat(getComputedStyle(el).fontSize) || 18; while (el.scrollWidth > el.clientWidth + 1 && f > 9) { f -= 1; el.style.fontSize = f + 'px'; } }); };
+    show(pre.song_no, pre.difficulty);
+    w.onclick = () => w.remove();
+    const done = () => { show(pre.song_no, pre.difficulty); w.classList.add('done'); setTimeout(() => { w.classList.add('out'); setTimeout(() => w.remove(), 400); }, 2400); };
+    if (reduce) { done(); return; }
+    let t = 0, step = 55;
+    const tick = () => {
+      if (!document.getElementById('drawfx')) return;
+      if (t >= 1900) return done();
+      const no = nos[Math.floor(Math.random() * nos.length)], s0 = songs.get(no);
+      show(no, s0 && s0.ura && Math.random() < .3 ? 'ura' : 'oni');
+      t += step; step = Math.round(step * 1.13) + 2; setTimeout(tick, step);
+    };
+    tick();
   } catch (e) {}
 }
