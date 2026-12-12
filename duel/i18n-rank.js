@@ -1,5 +1,7 @@
 // 랭크 화면 번역 사전. 형식: '한국어': ['English', '日本語'], {0} 은 바뀌는 부분
 if (window.SRI) SRI.add({
+  '이겼어요!': ['You won!', '勝ちました!'], '졌어요...': ['You lost...', '負けました…'],
+  '상대가 제출했어요. 마감 전에 제출해 주세요!': ['Your opponent has submitted. Submit before the deadline!', '相手が提出しました。締切前に提出してください!'],
   '랭크': ['Ranked', 'ランク'], '← 사설방': ['← Private Rooms', '← プライベートルーム'], '← 목록으로': ['← Back to list', '← 一覧へ'],
   '먼저 사설방에서 로그인해 주세요.': ['Please log in from Private Rooms first.', '先にプライベートルームでログインしてください。'],
   '이용 가능한 상태가 아니에요.': ['Your account cannot use this right now.', '現在ご利用いただけない状態です。'],

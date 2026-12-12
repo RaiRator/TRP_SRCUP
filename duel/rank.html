@@ -50,7 +50,8 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 .fgt b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fav{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;border:3px solid #c9a24a;background:linear-gradient(145deg,#2d4f8a,#1a2a4a)}
 .fgt.R .fav{background:linear-gradient(145deg,#8a2d3d,#4a1a24)}
-.fav i{position:absolute;top:-20px;font-style:normal;font-size:22px;animation:crown .6s cubic-bezier(.2,1.6,.4,1) both}
+.fav img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;z-index:1}.fav .fin{position:relative}
+.fav i{z-index:2;position:absolute;top:-20px;font-style:normal;font-size:22px;animation:crown .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes crown{from{transform:translateY(-14px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 .frt{font-size:12px;color:#c9b27a}
 .fsc{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -102,7 +103,9 @@ async function needSongs(ids) {
 }
 const urlCache = {};
 async function photoUrl(p) { if (!p) return null; if (urlCache[p]) return urlCache[p]; const r = await sb.storage.from('results').createSignedUrl(p, 3600); return (urlCache[p] = r.data?.signedUrl || null); }
-const songBox = (no, diff) => { const s = songs.get(no) || {}; const lv = s[diff] ?? '?'; return `<div class="song"><div class="lv ${diff === 'ura' ? 'ura' : ''}">${diff === 'ura' ? '裏' : '表'}<small>★${lv}</small></div><div class="st" data-nt>${esc(songName(no))}</div></div>`; };
+const songBox = (no, diff) => songCard(no, diff, '', true);
+const avs = {};
+async function needAv(ids) { const miss = [...new Set(ids.filter(x => x && !(x in avs)))]; if (!miss.length) return; miss.forEach(x => avs[x] = null); try { const { data } = await sb.from('profiles').select('id,avatar_url').in('id', miss); (data || []).forEach(r => avs[r.id] = r.avatar_url || null); } catch (_) {} }
 
 const SRI_LANG = () => SRI.lang, SRI_KO = SRI.lang === 'ko';
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
@@ -112,8 +115,9 @@ function songCard(no, diff, meta, sm) {
   return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
 }
 const songInfo = songCard;
+const pvSeen = id => { try { return sessionStorage.getItem('rkfx:r:' + id + 'c'); } catch (_) { return null; } };
 const cmp = (a, b) => a > b ? 1 : a < b ? 2 : 0;
-let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0;
+let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0, lastPl = false, pendFile = null;
 function stopTimers() { timers.forEach(clearInterval); timers = []; }
 
 async function boot() {
@@ -189,17 +193,17 @@ function renderWatch() {
     try {
       const v = await rpc('rank_spectate', { p_match: wid });
       if (v.mine) { const st = await rpc('rank_me'); if (st.active) { mid = st.active; mode = 'match'; stopTimers(); return loop(); } }
-      await needSongs([v.song_no]); skew = new Date(v.now).getTime() - Date.now(); mv = v;
+      await needSongs([v.song_no]); await needAv([v.p1, v.p2]); skew = new Date(v.now).getTime() - Date.now(); mv = v;
       const sig = [v.status, v.sub1, v.sub2, v.sc1, v.sc2, v.winner].join('|'); if (sig === last) return; last = sig;
       const st = { playing: '플레이 중', confirming: '결과 확인 중', disputed: '운영진 검토 중', done: '종료' }[v.status];
       const rv = v.sc1 != null && v.sc2 != null, w1 = v.status === 'done' && !v.draw && v.winner === v.p1, w2 = v.status === 'done' && !v.draw && v.winner === v.p2;
       const prev = prevW; prevW = { st: v.status, rv }; const nowMs = Date.now() + skew;
       if (v.status === 'playing' && (!prev && nowMs - new Date(v.started_at).getTime() < 15000)) fxDraw(wid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo);
       else if (rv && !(prev && prev.rv) && v.status !== 'done') fxReveal(wid + 'c', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: cmp(v.sc1, v.sc2), final: false });
-      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv) fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 });
+      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 });
             $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div>` + arenaHdr(
-        { n: v.n1, r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
-        { n: v.n2, r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
+        { n: v.n1, av: avs[v.p1], r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
+        { n: v.n2, av: avs[v.p2], r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
         { song: songBox(v.song_no, v.diff), mid: v.status === 'playing' ? '<div class="timer" id="tm">--</div>' : '', foot: `<div class="stt">${st}${v.status === 'done' ? ' · ' + (v.draw ? '무승부' : T('{0} 승리!', esc(w1 ? v.n1 : v.n2))) : ''}</div>` }) +
         `<div class="mute">점수는 두 사람이 모두 제출한 뒤에 공개돼요.</div>`;
       document.getElementById('wb').onclick = () => { stopTimers(); mode = 'home'; wid = null; history.replaceState(null, '', location.pathname); loop(); };
@@ -215,17 +219,23 @@ async function renderMatch() {
     if (busy) return;
     try {
       const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now();
-      await needSongs([v.song_no]);
+      await needSongs([v.song_no]); await needAv([v.opp.id]);
       const prev = prevSt; prevSt = v.status; let fxp = null;
       const nowMs = Date.now() + skew;
       if (v.status === 'playing' && (prev === 'accepting' || (prev === undefined && nowMs - new Date(v.started_at).getTime() < 15000))) fxp = new Promise(r => fxDraw(mid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo, r));
       else if (v.status === 'confirming' && prev !== 'confirming' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'c', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: cmp(v.my_sc, v.opp_sc), me: 1, final: false }, r));
-      else if (v.status === 'done' && prev !== 'done' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null ? v.my_after - v.my_before : null }, r));
+      else if (v.status === 'done' && prev !== 'done' && !pvSeen(mid) && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null ? v.my_after - v.my_before : null }, r));
       const sig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|');
-      if (sig !== lastSig) { lastSig = sig; await drawMatch(v); }
+      if (sig !== lastSig) {
+        const keep = v.status === 'playing' && !v.my_submitted && lastPl && document.getElementById('ph') && document.getElementById('sc');
+        lastSig = sig;
+        if (keep) { const oh = document.getElementById('oh'); if (oh) { oh.textContent = v.opp_submitted ? T('상대가 제출했어요. 마감 전에 제출해 주세요!') : ''; oh.style.display = v.opp_submitted ? '' : 'none'; } }
+        else await drawMatch(v);
+      }
+      lastPl = v.status === 'playing' && !v.my_submitted;
     } catch (e) { fail(e); }
   };
-  prevSt = undefined; lastSig = ''; await tick(); timers.push(setInterval(tick, 2500));
+  prevSt = undefined; lastSig = ''; lastPl = false; await tick(); timers.push(setInterval(tick, 2500));
   timers.push(setInterval(() => {
     const el = document.getElementById('tm'); if (!el || !mv) return;
     const end = mv.status === 'accepting' ? mv.accept_deadline : mv.status === 'playing' ? mv.deadline_at : mv.confirm_deadline;
@@ -236,7 +246,7 @@ async function renderMatch() {
 const oppLine = v => `<div class="mute">상대 <b data-nt style="color:var(--text)">${esc(v.opp.name)}</b> · ${fmt(v.opp.rating)}</div>`;
 async function drawMatch(v) {
   const dn = v.status === 'done', mw = dn && !v.draw && v.winner === me.id, ow = dn && !v.draw && v.winner !== me.id;
-  const hdr = arenaHdr({ n: me.display_name, r: v.my_before ?? v.me_rating, win: mw, lose: ow, delta: dn && v.my_after != null ? v.my_after - v.my_before : null }, { n: v.opp.name, r: v.opp.rating, win: ow, lose: mw }, { song: v.song_no ? songBox(v.song_no, v.diff) : '' });
+  const hdr = arenaHdr({ n: me.display_name, av: me.avatar_url, r: v.my_before ?? v.me_rating, win: mw, lose: ow, delta: dn && v.my_after != null ? v.my_after - v.my_before : null }, { n: v.opp.name, av: avs[v.opp.id], r: v.opp.rating, win: ow, lose: mw }, { song: v.song_no ? songBox(v.song_no, v.diff) : '' });
   if (v.status === 'accepting') {
     $app.innerHTML = `<div class="card" style="text-align:center"><b style="font-size:20px">상대를 찾았어요!</b><div style="margin:8px 0" data-nt>${esc(v.opp.name)} · ${fmt(v.opp.rating)}</div><div class="timer" id="tm">--</div>
       ${v.accepted_me ? '<div class="mute">상대가 수락할 때까지 기다리는 중…</div>' : '<button class="go full" id="acc" style="font-size:18px;min-height:56px">수락</button>'}
@@ -248,10 +258,10 @@ async function drawMatch(v) {
   if (v.status === 'playing') {
     $app.innerHTML = hdr + `<div class="card"><div class="mute" style="text-align:center">남은 시간</div><div class="timer" id="tm">--</div><div class="mute" style="text-align:center">시간 안에 자유롭게 플레이하세요. 마음에 드는 결과만 제출하면 돼요.</div></div>` +
       (v.my_submitted ? `<div class="card" style="text-align:center"><b>✅ 제출 완료</b><div class="sc" style="margin:6px 0">${fmt(v.my_sc)}</div><div class="mute">${v.opp_submitted ? '곧 공개돼요…' : '상대가 제출하면 결과가 공개돼요. (마감까지 제출하지 않으면 패배)'}</div></div>` :
-      `<div class="card"><b>결과 제출 (한 번만)</b><div class="mute" style="margin:4px 0 10px">점수와 결과 화면 사진을 올려 주세요. 둘 다 제출하기 전에는 상대에게 보이지 않아요. 사진은 플레이 시작 이후에 찍은 것이어야 해요.</div>
+      `<div class="card"><b>결과 제출 (한 번만)</b><div class="warn" id="oh" style="${v.opp_submitted ? '' : 'display:none'}">${v.opp_submitted ? esc(T('상대가 제출했어요. 마감 전에 제출해 주세요!')) : ''}</div><div class="mute" style="margin:4px 0 10px">점수와 결과 화면 사진을 올려 주세요. 둘 다 제출하기 전에는 상대에게 보이지 않아요. 사진은 플레이 시작 이후에 찍은 것이어야 해요.</div>
       <input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수 (0~1,100,000)"><label class="filebtn" style="margin-top:8px"><span id="fn">📷 결과 화면 사진 찍기</span><input type="file" id="ph" accept="image/*" capture="environment"></label><button class="full" id="sub" style="margin-top:10px">제출하기</button></div>`) +
       `<button class="ghost full" id="lv" style="margin-top:4px">나가기 (패배 처리)</button>`;
-    const sb_ = document.getElementById('sub'); if (sb_) sb_.onclick = () => submitScore('rank_submit');
+    restoreDraft(); const sb_ = document.getElementById('sub'); if (sb_) sb_.onclick = () => submitScore('rank_submit');
     document.getElementById('lv').onclick = () => { if (confirm(T('지금 나가면 패배로 처리돼요. 나갈까요?'))) act(async () => { await rpc('rank_forfeit', { p_match: mid }); }); };
     return;
   }
@@ -289,22 +299,24 @@ function toHome() { stopTimers(); mode = 'home'; mid = null; mv = null; lastSig 
 async function act(fn) {
   if (busy) return; busy = true; clr();
   try { await fn(); } catch (e) { fail(e); }
-  busy = false; lastSig = ''; if (mode === 'match') { try { const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now(); await needSongs([v.song_no]); lastSig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|'); await drawMatch(v); } catch (e) { fail(e); } }
+  busy = false; lastSig = ''; if (mode === 'match') { try { const v = await rpc('rank_view', { p_match: mid }); mv = v; skew = new Date(v.now).getTime() - Date.now(); await needSongs([v.song_no]); await needAv([v.opp.id]); lastSig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|'); await drawMatch(v); } catch (e) { fail(e); } }
 }
 async function submitScore(fn) {
   const sc = document.getElementById('sc'), ph = document.getElementById('ph');
   const n = Number(sc.value);
   if (sc.value === '' || !Number.isInteger(n) || n < 0 || n > 1100000) return fail({ message: 'bad score' });
-  const file = ph.files && ph.files[0]; if (!file) return fail({ message: '결과 사진을 올려 주세요.' });
+  const file = (ph.files && ph.files[0]) || pendFile; if (!file) return fail({ message: '결과 사진을 올려 주세요.' });
   if (mv && mv.started_at) { const t = await photoTime(file); if (t && t < new Date(mv.started_at).getTime() - 60000) return fail({ message: '매치 시작 전에 찍은 사진이에요. 플레이 후 찍은 결과 사진을 올려 주세요.' }); }
   if (!confirm(T('{0}점으로 제출할까요?', fmt(n)) + '\n' + T('제출 후에는 바꿀 수 없어요.'))) return;
   await act(async () => {
     const path = `${me.id}/rank_${mid}_${Date.now()}.jpg`;
     const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
     if (up.error) throw up.error;
-    await rpc(fn, { p_match: mid, p_score: n, p_photo: path });
+    await rpc(fn, { p_match: mid, p_score: n, p_photo: path }); pendFile = null; try { sessionStorage.removeItem('rkdraft:' + mid); } catch (_) {}
   });
 }
-document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
+function restoreDraft() { try { const d = sessionStorage.getItem('rkdraft:' + mid), sc = document.getElementById('sc'); if (d && sc && !sc.value) sc.value = d; } catch (_) {} const l = document.querySelector('.filebtn'), n = document.getElementById('fn'); if (pendFile && l && n) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sc') { try { sessionStorage.setItem('rkdraft:' + mid, e.target.value); } catch (_) {} } });
+document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
 boot();
 </script></body></html>
