@@ -21,7 +21,7 @@ async function photoUrl(path) {
   return r.data.signedUrl;
 }
 let pendRes = null;
-function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: Date.now(), room: roomId }; }
+function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: pendRes && pendRes.room === roomId && Date.now() - pendRes.t0 < 8000 ? pendRes.t0 : Date.now(), room: roomId }; }
 function pendHtml() {
   if (!pendRes || resSeen[pendRes.k] || pendRes.room !== roomId) return '';
   const stage = Date.now() - pendRes.t0 < 3400 ? `<div class="rstage"><div class="rgrid"></div><div class="rlines"></div><div class="rpanel"><div class="rpanel-in"><div class="rzwrap"><img class="rbgin" src="img/logo-bg.webp" alt=""><img class="rfaceimg" src="img/mascot-face.webp" alt=""></div><div class="rburst"></div></div></div><div class="rtitle"><div class="rkick"><i></i>RESULT<i></i></div><div class="rmain">${[...T('결과발표')].map((c, i) => `<span class="ch" style="animation-delay:${(1.5 + i * 0.075).toFixed(3)}s">${esc(c)}</span>`).join('')}</div><div class="rbar"></div></div><div class="rneon t"></div><div class="rneon b"></div><i class="rspark" style="left:14%;top:24%"></i><i class="rspark" style="left:82%;top:30%;animation-delay:.05s"></i><i class="rspark" style="left:70%;top:62%;animation-delay:.1s"></i><i class="rspark" style="left:22%;top:58%;animation-delay:.03s;width:14px;height:14px"></i><div class="rflash"></div></div>` : '';

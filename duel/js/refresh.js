@@ -62,6 +62,10 @@ async function refreshRoom() {
     }
     const urls = {};
     await Promise.all(subs.filter(x => x.photo_path).map(async x => { urls[x.id] = await photoUrl(x.photo_path); }));
+    let lzPh = null;
+    { const lz0 = room.status === 'waiting' && !rounds.length ? room.last_result : null;
+      if (lz0 && lz0.arch) { window._lzPh = window._lzPh || {}; const c0 = window._lzPh[lz0.arch];
+        if (c0 && c0.exp > Date.now()) lzPh = c0.ph; else { try { const sr = await sb.from('submissions').select('room_id,ord,profile_id,photo_path,uploaded_at,purged_at').eq('room_id', lz0.arch), ph = {}; await Promise.all((sr.data || []).filter(x => x.photo_path || x.purged_at).map(async x => { const u = x.photo_path ? await photoUrl(x.photo_path) : null; ph[x.room_id + ':' + x.ord + ':' + x.profile_id] = { url: u, uploaded_at: x.uploaded_at, purged_at: x.purged_at }; })); window._lzPh[lz0.arch] = { ph, exp: Date.now() + 40 * 60000 }; lzPh = ph; } catch (e) {} } } }
     const lastSub = subs.length ? Math.max(...subs.map(s => new Date(s.uploaded_at).getTime())) : 0;
     const canReport = lastSub && now < lastSub + 86400000;
 
@@ -84,7 +88,7 @@ async function refreshRoom() {
     else if (room.status === 'waiting' && preview) g = isHost ? [T('곡이 정해졌어요'), (room.mode === 'random' ? T('곡이 마음에 안 들면 전원이 리롤에 찬성해야 바뀝니다. ') : T('다른 곡으로 바꾸려면 아래에서 다시 고르세요. ')) + T('준비되면 "경기 시작"을 누르세요.')] : [T('곡이 정해졌어요'), T('방장이 시작하면 타이머가 시작됩니다.') + (room.mode === 'random' ? T(' 곡이 마음에 안 들면 리롤에 찬성하세요.') : '')];
     else if (room.status === 'waiting' && room.mode === 'pick') g = players.length === 2 ? (isHost ? [T('준비됐습니다'), T('아래 "선곡 시작" 버튼을 누르면 각자 곡을 고릅니다. 설정을 바꾸려면 지금 바꾸세요.')] : [T('방장이 시작하기를 기다려요'), T('방장이 선곡을 시작하면 곡을 고를 수 있어요.')]) : [T('듀얼은 2명이 필요해요'), T('3명 이상이면 일반 모드나 랜덤 선곡으로 바꿔 주세요.')];
     else if (room.status === 'waiting' && isQueue) g = !queue.length ? [T('대기열이 비어 있어요'), T('아래에서 곡을 검색해 대기열에 예약해 주세요.')] : !allReady ? [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))] : (isHost ? [T('모두 준비했어요'), T('"경기 시작"을 누르면 다음 곡이 시작됩니다.')] : [T('모두 준비했어요'), T('방장이 시작하기를 기다려요.')]);
-    else if (room.status === 'waiting' && isFree) g = amIn ? [rounds.length ? T('다음 곡을 골라 주세요') : T('곡을 골라 주세요'), T('아래에서 곡 이름을 검색해 난이도를 누르면 정해집니다.') + (rounds.length && isHost ? T(' 그만하려면 "경기 종료"를 누르세요.') : '')] : [T('곡을 고르는 중입니다'), T('잠시만 기다려 주세요.')];
+    else if (room.status === 'waiting' && isFree) g = isHost ? [rounds.length ? T('다음 곡을 골라 주세요') : T('곡을 골라 주세요'), T('아래에서 곡 이름을 검색해 난이도를 누르면 정해집니다.') + (rounds.length ? T(' 그만하려면 "경기 종료"를 누르세요.') : '')] : [T('방장이 곡을 고르는 중입니다'), T('잠시만 기다려 주세요.')];
     else if (room.status === 'waiting') g = isHost ? [T('준비됐습니다'), T('왼쪽 아래 "곡 뽑기" 버튼을 누르면 곡이 먼저 정해집니다. 리롤을 거친 뒤 "경기 시작"을 누르면 시간이 흐릅니다.')] : [T('방장이 곡을 뽑기를 기다려요'), T('곡이 정해지면 여기에 보여요.')];
     else if (room.status === 'picking') g = amIn && !picked.includes(me.id) ? [T('곡을 골라 주세요'), T('이름을 검색해서 곡과 난이도를 선택하세요. 시간 안에 못 고르면 패배입니다.')] : [T('상대가 고르는 중입니다'), T('두 사람이 모두 고르면 곡이 동시에 공개됩니다.')];
     else if (room.status === 'playing' && !verdict) g = open.length && amIn ? [T('게임을 플레이하세요'), T('끝나면 결과 화면을 촬영해 사진과 점수를 제출하세요. 상대와 같은 시간 안에 제출해야 합니다.')] : [T('제출 완료'), T('상대가 제출하면 결과가 나옵니다.')];
@@ -99,8 +103,8 @@ async function refreshRoom() {
     if (lz && lz.players && lz.subs) {
       const rk = rankOf(lz.win, lz.players, lz.songs.map(x => x.ord), lz.subs.map(x => ({ ord: x.ord, pid: x.pid, score: x.score, ok: x.ok, ng: x.ng, ff: x.ff })));
       const box = `<div class="mute">${esc(T('직전 경기 결과'))} · ${esc(lz.songs.map(x => songName(x.no)).join(' / '))}</div>${rankHtml(rk, lz.win)}`;
-      h += `<div class="card result">${box}</div>`;
-      if (sawPlaying && !(lz.songs.length === 1 && resSeen[room.id + ':' + lz.songs[0].ord])) setPend(lz.arch, box);
+      if (sawPlaying && !(lz.songs.length === 1 && (resSeen[room.id + ':' + lz.songs[0].ord] || (pendRes && pendRes.k === room.id + ':' + lz.songs[0].ord)))) setPend(lz.arch, box);
+      h += gameDetail({ id: lz.arch, at: lz.at, win: lz.win, players: lz.players, songs: lz.songs, subs: lz.subs }, 0, lzPh).replace(esc(T('최종 결과')), esc(T('직전 경기 결과')));
     }
     h += '<!--PICKTOP-->';
     {
@@ -182,7 +186,7 @@ async function refreshRoom() {
       h += '</div>';
     }
     let pickTop = '';
-    if (room.mode === 'free' && amIn && canStart && (room.status === 'waiting' || room.status === 'playing')) {
+    if (room.mode === 'free' && isHost && canStart && (room.status === 'waiting' || room.status === 'playing')) {
       const early = room.status === 'playing' && rounds.length && !roundOver(rounds[rounds.length - 1]);
       pickTop = `<div class="card"><b>${pre ? '다른 곡으로 바꾸기' : early ? '다음 곡 미리 고르기' : (rounds.length ? '다음 곡 고르기' : '곡 고르기')}</b> ${early ? `<div class="mute">${esc(T('지금 곡이 끝나면 이 곡으로 이어져요.'))}</div>` : ''}<span class="mute">곡 이름으로 검색해 난이도를 누르세요.</span>${pre && room.status === 'playing' ? `<div style="margin-top:8px"><div class="mute" style="font-size:12px">${esc(T('다음 곡 (예약됨)'))}</div>${songCard(pre.song_no, pre.difficulty, '', true)}</div>` : ''}<input id="q" data-keep placeholder="🔍 곡 이름 검색 (일본어·한국어)" style="margin-top:8px"><div id="pk"></div></div>`;
     }
