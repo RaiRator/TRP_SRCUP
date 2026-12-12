@@ -16,13 +16,15 @@ function fabRender() {
     fabStarted = d.forceAt;
     sb.rpc('start_play', { p_room: d.room, p_force: left > 0 ? false : true }).then(r => { if (r.error) { setTimeout(() => { fabStarted = null; }, 1500); if (!/too early|not ready/.test(r.error.message)) fail(r.error); } else { $app.dataset.sig = ''; refreshRoom(); } });
   }
+  { const fb = document.querySelector('#songmini .sact button'); if (fb && fb.dataset.fc === '1') { if (left !== null && left > 0) fb.textContent = T('⏳ {0}초 뒤 시작', left); else { fb.dataset.fc = ''; } } }
   { const tm = document.querySelector('#songmini .tm'); if (tm) { const sl0 = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null; tm.textContent = sl0 == null ? '' : Math.floor(sl0 / 60) + ':' + String(sl0 % 60).padStart(2, '0'); } }
   const sheet = document.getElementById('fabsheet'); if (!sheet || sheet.hidden) return;
   const body = document.getElementById('fabbody'), title = document.getElementById('fabtitle');
   if (fabMode === 'song') {
     title.textContent = T(d.songTitle || '현재 곡');
     const sl = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null;
-    body.innerHTML = d.songHtml ? d.songHtml + (sl != null ? `<div class="mute" style="text-align:center;margin-top:8px">${esc(T('남은 시간'))} ${Math.floor(sl / 60)}:${String(sl % 60).padStart(2, '0')}</div>` : '') : `<p class="mute">${esc(T('아직 정해진 곡이 없어요.'))}</p>`;
+    const shtml = d.songHtml ? d.songHtml + (sl != null ? `<div class="mute stm" style="text-align:center;margin-top:8px">${esc(T('남은 시간'))} <span class="stv">${Math.floor(sl / 60)}:${String(sl % 60).padStart(2, '0')}</span></div>` : '') : `<p class="mute">${esc(T('아직 정해진 곡이 없어요.'))}</p>`, ssig = 'song|' + shtml.replace(/(<span class="stv">)[^<]*/, '$1');
+    if (body.dataset.fsig !== ssig) { body.dataset.fsig = ssig; body.innerHTML = shtml; } else { const sv = body.querySelector('.stv'); if (sv && sl != null) sv.textContent = Math.floor(sl / 60) + ':' + String(sl % 60).padStart(2, '0'); }
     return;
   }
   title.textContent = T('준비');
@@ -34,7 +36,10 @@ function fabRender() {
     else if (fabConfirm) act = `<div class="card forcebox"><b style="color:#ff5a52">${esc(T('레디 하지 않은 플레이어가 있습니다!'))}</b><p>${esc(T('이대로 진행하시겠습니까?'))}</p><button id="fabforce" class="btn-block" ${d.readyCnt < 1 ? 'disabled' : ''}>${esc(T('시작 (10초 뒤 자동 시작)'))}</button><button id="fabfno" class="ghost btn-block" style="margin-top:8px">${esc(T('취소'))}</button>${d.readyCnt < 1 ? `<p class="mute">${esc(T('준비한 사람이 없어요.'))}</p>` : ''}</div>`;
     else act = `<button id="fabstart" class="ghost btn-block">▶ ${esc(T('현재 인원으로 시작'))}</button>`;
   } else if (d.canReady) act = `<button id="fabready" class="btn-block ${d.iReady ? 'ghost' : ''}" ${d.iReady ? '' : 'style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)"'}>${esc(T(d.iReady ? '준비 취소' : '✅ 준비'))}</button>`;
-  body.innerHTML = act + `<div style="margin-top:10px">${d.rows.map(r => `<div class="rowc"><span>${esc(r.name)}${r.host ? ' <span class="chip status">' + esc(T('방장')) + '</span>' : ''}</span><span class="${r.host || r.ready ? 'rc-on' : 'rc-off'}">${esc(T(r.host ? '방장' : r.ready ? '✔ 준비 완료' : '대기 중'))}</span></div>`).join('')}</div>`;
+  const rhtml = act + `<div style="margin-top:10px">${d.rows.map(r => `<div class="rowc"><span>${esc(r.name)}${r.host ? ' <span class="chip status">' + esc(T('방장')) + '</span>' : ''}</span><span class="${r.host || r.ready ? 'rc-on' : 'rc-off'}">${esc(T(r.host ? '방장' : r.ready ? '✔ 준비 완료' : '대기 중'))}</span></div>`).join('')}</div>`;
+  const rsig = 'ready|' + rhtml.replace(/(<div class="big">)\d+/, '$1');
+  if (body.dataset.fsig === rsig) { const bg = body.querySelector('.big'); if (bg && forcing && left > 0) bg.textContent = left; return; }
+  body.dataset.fsig = rsig; body.innerHTML = rhtml;
   const go = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
   go('fabready', async ev => { ev.target.disabled = true; try { await fabRpc('set_ready', { p_room: d.room, p_ready: !d.iReady }); } catch (e) {} });
   go('fabgo', async ev => { ev.target.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); document.getElementById('fabsheet').hidden = true; } catch (e) { ev.target.disabled = false; } });
@@ -47,7 +52,7 @@ function fabUpdate(d) {
   fabData = d; const box = document.getElementById('fabs'); if (!box) return;
   box.hidden = false;
   const sf = {}, rf = document.getElementById('readyfab'), sheet = document.getElementById('fabsheet');
-  { const sm = document.getElementById('songmini'); sm.hidden = !d.songMini && !d.guide && !d.nav; { const sa = sm.querySelector('.sact'); if (sa) { sa.hidden = !d.nav; if (d.nav) { const b = sa.querySelector('button'); b.textContent = d.nav.label; b.disabled = !!d.nav.disabled; b.onclick = async () => { b.disabled = true; try { await fabRpc(d.nav.rpc, d.nav.args); } catch (e) { b.disabled = false; } }; } } } { const sg = sm.querySelector('.sg'), sr = sm.querySelector('.sr'); sg.hidden = !d.guide; if (d.guide) { sg.querySelector('b').textContent = d.guide[0]; sg.querySelector('span').textContent = d.guide[1] || ''; } sr.hidden = !d.songMini; } if (d.songMini) { sm.querySelector('.smk').textContent = d.songMini.kind; { const sc = sm.querySelector('.sc'); if (sc.dataset.k !== d.songMini.key) { sc.dataset.k = d.songMini.key; sc.innerHTML = d.songMini.html; } } } }
+  { const sm = document.getElementById('songmini'); sm.hidden = !d.songMini && !d.guide && !d.nav && !(d.isHost && d.forceAt && d.forceAt > Date.now()); { const sa = sm.querySelector('.sact'); if (sa) { const fl = d.forceAt ? Math.ceil((d.forceAt - Date.now()) / 1000) : null; if (d.isHost && fl !== null && fl > 0) { sa.hidden = false; const fb = sa.querySelector('button'); fb.textContent = T('⏳ {0}초 뒤 시작', fl); fb.disabled = true; fb.dataset.fc = '1'; } else if (d.nav) { sa.querySelector('button').dataset.fc = ''; sa.hidden = false; const b = sa.querySelector('button'); b.textContent = d.nav.label; b.disabled = !!d.nav.disabled; b.onclick = async () => { b.disabled = true; try { await fabRpc(d.nav.rpc, d.nav.args); } catch (e) { b.disabled = false; } }; } else { sa.hidden = true; } } } { const sg = sm.querySelector('.sg'), sr = sm.querySelector('.sr'); sg.hidden = !d.guide; if (d.guide) { sg.querySelector('b').textContent = d.guide[0]; sg.querySelector('span').textContent = d.guide[1] || ''; } sr.hidden = !d.songMini; } if (d.songMini) { sm.querySelector('.smk').textContent = d.songMini.kind; { const sc = sm.querySelector('.sc'); if (sc.dataset.k !== d.songMini.key) { sc.dataset.k = d.songMini.key; sc.innerHTML = d.songMini.html; } } } }
   rf.hidden = !d.showReady;
   { const gf = document.getElementById('gearfab'); gf.hidden = !d.showGear; gf.onclick = () => { const sc = document.querySelector('.setcard'); if (sc) sc.open = true; }; }
   const isGo = d.isHost && d.allReady && d.canGo;
