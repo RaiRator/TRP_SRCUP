@@ -292,3 +292,39 @@ tr.mvsel td{background:rgba(58,160,227,.12)}.slot.mvt{border-color:var(--blue);c
 
 /* 곡 뽑기 연출 중에는 결정된 곡을 가림 */
 body.fxon #app .song-card,body.fxon #songmini{visibility:hidden}
+
+/* 관전 응원 반응 */
+#emofx{position:fixed;inset:0;pointer-events:none;z-index:55;overflow:hidden}
+#emofx img{position:absolute;bottom:-70px;width:56px;height:56px;object-fit:contain;animation:emorise 3s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+@keyframes emorise{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:1;transform:translateY(-60px) scale(1.1)}100%{transform:translateY(-70vh) scale(.9) rotate(8deg);opacity:0}}
+#songmini .semo{display:flex;gap:8px;margin-top:8px;justify-content:space-between}
+#songmini .semo[hidden]{display:none}
+.emob{flex:1;min-height:46px;padding:4px;border-radius:14px;background:#232a40;border:1px solid #333c5a}.emob img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto}.emob:active{transform:scale(.92)}
+/* 진행 현황 / 승부 예측 */
+.prog{display:flex;flex-direction:column;gap:6px}.progrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--panel-alt,#232733)}
+.progrow .pn{font-weight:700;min-width:0;word-break:break-all}.pst{flex:none;font-size:13px;font-weight:700;color:#aab3cc}.pst.done{color:#5bd68a}.pst.ff{color:#ff8a82}
+.predbox{margin-top:12px;padding-top:12px;border-top:1px dashed #3a4258}.predrow{display:flex;gap:8px;margin-top:8px}
+.predbtn{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:#232a40;border:1px solid #333c5a;color:#fff;padding:6px}.predbtn span{font-weight:700;word-break:break-all;font-size:14px}.predbtn small{color:#9aa6c8;font-size:12px}
+.predbtn.on{background:#1b2d5e;border-color:#4a76ff;box-shadow:0 0 0 1px #4a76ff inset}.predbtn:disabled{opacity:1;cursor:default}
+.predhit{margin-top:8px;font-weight:700;color:#9aa6c8}.predhit.ok{color:#ffd766}
+
+/* 결과 발표: 연출 → 순위 공개까지 하나의 시퀀스 */
+@media (prefers-reduced-motion:no-preference){
+.rseqm{background:transparent;align-items:flex-start;padding-top:17vh;overflow:auto}
+.rseqm .rstage{animation:none;opacity:1}
+.rseqm .rfx{position:absolute;inset:0;animation:rfxout .5s ease 2.55s forwards}
+@keyframes rfxout{to{opacity:0;transform:scale(1.04)}}
+.rseqm .rtitle{animation:rtitleup .7s cubic-bezier(.3,1.15,.4,1) 2.6s forwards}
+@keyframes rtitleup{to{transform:translateY(-57vh) scale(.62)}}
+.rseqm .rbox{position:relative;z-index:2;background:transparent;border:0;box-shadow:none;opacity:0;animation:rfadein .3s ease 2.85s forwards}
+.rseqm .rhead{display:none}
+.rseqm .rbox>.mute{opacity:0;animation:rfadein .4s ease 2.95s forwards;text-align:center}
+.rseqm .rankrow{opacity:0;animation:rowin .5s cubic-bezier(.2,1.25,.4,1) var(--d,3s) both}
+.rseqm .rankrow.r1{animation:rowin .5s cubic-bezier(.2,1.25,.4,1) var(--d,3s) both,rwin 1.6s ease-out calc(var(--d,3s) + .35s) both}
+.rseqm .rankrow:nth-last-child(1){--d:3.0s}.rseqm .rankrow:nth-last-child(2){--d:3.6s}.rseqm .rankrow:nth-last-child(3){--d:4.2s}.rseqm .rankrow:nth-last-child(4){--d:4.8s}
+.rseqm .rankrow:nth-last-child(5){--d:5.4s}.rseqm .rankrow:nth-last-child(6){--d:6.0s}.rseqm .rankrow:nth-last-child(7){--d:6.6s}.rseqm .rankrow:nth-last-child(8){--d:7.2s}
+.rseqm .rseqok{opacity:0;animation:rfadein .4s ease calc(3s + min(var(--n,2),8) * .6s + .3s) both}
+@keyframes rowin{from{opacity:0;transform:translateY(28px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes rwin{0%{box-shadow:0 0 0 0 rgba(255,214,102,0)}30%{box-shadow:0 0 34px 8px rgba(255,214,102,.65);transform:scale(1.04)}100%{box-shadow:0 0 16px 2px rgba(255,214,102,.3);transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.rseqm .rfx,.rseqm .rtitle{display:none}.rseqm{background:rgba(0,0,0,.6)}}
