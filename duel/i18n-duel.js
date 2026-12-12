@@ -64,6 +64,10 @@ if (window.SRI) SRI.add({
   '랭크 매치 이탈·미응답이 반복되어 30분 동안 랭크 매칭이 제한됩니다.': ['Repeated leaving/no-response limits your ranked matchmaking for 30 minutes.', '離脱・無応答の繰り返しにより、30分間ランクマッチが制限されます。'],
   '랭크 매치 이탈·미응답이 반복되어 {0}시간 동안 랭크 매칭이 제한됩니다.': ['Repeated leaving/no-response limits your ranked matchmaking for {0} hours.', '離脱・無応答の繰り返しにより、{0}時間ランクマッチが制限されます。'],
   '지금 진행 중인 랭크 매치가 없어요.': ['No ranked matches in progress.', '現在進行中のランクマッチはありません。'],
+  '📷 사진에서 점수를 읽는 중…': ['📷 Reading the score from the photo…', '📷 写真からスコアを読み取り中…'],
+  '점수를 읽지 못했어요. 직접 입력해 주세요.': ['Could not read the score. Please enter it yourself.', 'スコアを読み取れませんでした。手入力してください。'],
+  '사진에서 읽은 점수 (눌러서 입력):': ['Scores read from the photo (tap to fill in):', '写真から読み取ったスコア(タップで入力):'],
+  '틀릴 수 있어요. 사진과 꼭 비교해 보세요.': ['It may be wrong. Please compare with the photo.', '間違っている場合があります。写真と必ず見比べてください。'],
   '🏆 랭크': ['🏆 Ranked', '🏆 ランク'],
   '🏆 랭크 매치 라이브': ['🏆 Ranked live', '🏆 ランクマッチ ライブ'], '관전하기': ['Watch', '観戦'], '👀 관전하기': ['👀 Watch', '👀 観戦する'],
 });
