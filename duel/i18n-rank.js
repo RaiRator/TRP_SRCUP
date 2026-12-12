@@ -1,5 +1,7 @@
 // 랭크 화면 번역 사전. 형식: '한국어': ['English', '日本語'], {0} 은 바뀌는 부분
 if (window.SRI) SRI.add({
+  '🤖 연습 매치 (더미 상대 · 기록 안 됨)': ['🤖 Practice match (dummy · not recorded)', '🤖 練習マッチ(ダミー・記録なし)'], '🤖 연습 매치예요. 결과·레이팅·전적에 반영되지 않아요.': ['🤖 Practice match. Results, rating and record are not counted.', '🤖 練習マッチです。結果・レーティング・戦績には反映されません。'], '연습 매치라 기록되지 않았어요.': ['Practice match — not recorded.', '練習マッチのため記録されません。'],
+  '규칙 보기': ['Rules', 'ルール'], '결과 화면 사진': ['Result screen photo', 'リザルト画面の写真'], '점수 확인': ['Check your score', 'スコア確認'], '⚔ 랭크 매치 찾기': ['⚔ Find a ranked match', '⚔ ランクマッチを探す'],
   '이겼어요!': ['You won!', '勝ちました!'], '졌어요...': ['You lost...', '負けました…'],
   '상대가 제출했어요. 마감 전에 제출해 주세요!': ['Your opponent has submitted. Submit before the deadline!', '相手が提出しました。締切前に提出してください!'],
   '랭크': ['Ranked', 'ランク'], '← 사설방': ['← Private Rooms', '← プライベートルーム'], '← 목록으로': ['← Back to list', '← 一覧へ'],

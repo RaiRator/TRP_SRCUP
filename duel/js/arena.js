@@ -62,7 +62,7 @@
     const nm = lead === 1 ? r.n1 : r.n2;
     const head = !lead ? SRI.T('무승부') : r.final ? (r.me ? SRI.T(r.me === lead ? '승리!' : '패배') : SRI.T('{0} 승리!', nm)) : (r.me ? SRI.T(r.me === lead ? '이겼어요!' : '졌어요...') : SRI.T('{0} 우세!', nm));
     const w = document.createElement('div'); w.className = 'rmodal rseqm'; w.id = 'fxl'; layer = w;
-    w.innerHTML = `${stage}<div class="rbox rbox-in rseq" style="--n:2"><div style="text-align:center;font-weight:900;font-size:20px;margin-bottom:10px" data-nt>${esc2(head)}</div>${rowHtml}${r.final ? '' : `<div class="mute" style="text-align:center;margin-top:8px">${esc2(SRI.T('(확인이 끝나면 확정돼요)'))}</div>`}<button class="btn-block rseqok" id="fxok" style="margin-top:12px;width:100%">${esc2(SRI.T('확인'))}</button></div>`;
+    w.innerHTML = `${stage}<div class="rbox rbox-in rseq" style="--n:2"><div class="rhd ${r.me && lead ? (r.me === lead ? 'w' : 'l') : lead ? 'w' : ''}" data-nt>${esc2(head)}</div>${rowHtml}${r.final ? '' : `<div class="mute" style="text-align:center;margin-top:8px">${esc2(SRI.T('(확인이 끝나면 확정돼요)'))}</div>`}<button class="btn-block rseqok" id="fxok" style="margin-top:12px;width:100%">${esc2(SRI.T('확인'))}</button></div>`;
     document.body.appendChild(w); document.body.classList.add('fxon');
     w.querySelector('#fxok').onclick = () => { close(); done && done(); };
   };
