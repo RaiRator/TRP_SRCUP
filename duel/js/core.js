@@ -1,0 +1,88 @@
+const C = window.DUEL_CONFIG;
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+const $app = document.getElementById('app'), $err = document.getElementById('err');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let _ft;
+document.addEventListener('keydown', e => { if (e.key !== 'Backspace') return; const t = e.target, tg = t && t.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return; e.preventDefault(); });
+const ERRS = [[/too few slots/, '현재 인원보다 적게 설정할 수 없어요.'], [/nothing to forfeit/, '기권할 곡이 없어요.'], [/unready first/, '준비를 먼저 풀어 주세요.'], [/too many spectators/, '관전 인원이 가득 찼어요.'], [/spectator/, '관전 중에는 점수를 제출할 수 없어요.'], [/not ready/, '아직 준비하지 않은 참가자가 있어요.'], [/queue full/, '대기열이 가득 찼어요 (최대 16곡).'], [/host only/, '방장만 할 수 있어요.'], [/room full/, '자리가 없어요.'], [/wrong password/, '비밀번호가 맞지 않아요.'], [/kicked/, '이 방에서 내보내져 다시 참가할 수 없어요.'], [/not approved/, '이용 승인이 필요해요.'], [/deadline passed/, '제출 시간이 지났어요.'], [/need 2 players/, '2명 이상 있어야 해요.'], [/duel needs 2/, '자선곡 듀얼은 2명만 가능해요.'], [/no song matches filter/, '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.'], [/no other song matches/, '바꿀 수 있는 다른 곡이 없어요.'], [/already drawn/, '이미 곡이 정해졌어요.'], [/room not found|room gone/, '방을 찾을 수 없어요.'], [/not waiting|can only change while waiting/, '대기 중일 때만 가능해요.'], [/too fast/, '너무 빨리 보내고 있어요. 잠시 후 다시 시도하세요.'], [/Failed to fetch|NetworkError|network/i, '인터넷 연결을 확인해 주세요.']];
+const errText = e => { const m = (e && e.message) || String(e); const f = ERRS.find(x => x[0].test(m)); return f ? T(f[1]) : m; };
+function toast(msg, kind) {
+  const box = document.getElementById('toastbox'); if (!box) return;
+  box.innerHTML = '<div id="toast" class="' + (kind || 'bad') + '" role="alert"></div>'; const t = box.firstChild; t.textContent = msg; t.onclick = () => { box.innerHTML = ''; };
+  clearTimeout(_ft); _ft = setTimeout(() => { box.innerHTML = ''; }, kind === 'good' ? 2200 : 6000);
+}
+const fail = e => toast(errText(e), 'bad');
+const photoCache = new Map();
+async function photoUrl(path) {
+  const c = photoCache.get(path); if (c && c.exp > Date.now()) return c.url;
+  const r = await sb.storage.from('results').createSignedUrl(path, 3600);
+  if (r.error || !r.data) return null;
+  photoCache.set(path, { url: r.data.signedUrl, exp: Date.now() + 50 * 60000 });
+  return r.data.signedUrl;
+}
+let pendRes = null;
+function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: Date.now(), room: roomId }; }
+function pendHtml() {
+  if (!pendRes || resSeen[pendRes.k] || pendRes.room !== roomId) return '';
+  const stage = Date.now() - pendRes.t0 < 3400 ? `<div class="rstage"><div class="rgrid"></div><div class="rlines"></div><div class="rpanel"><div class="rpanel-in"><div class="rzwrap"><img class="rbgin" src="img/logo-bg.webp" alt=""><img class="rfaceimg" src="img/mascot-face.webp" alt=""></div><div class="rburst"></div></div></div><div class="rtitle"><div class="rkick"><i></i>RESULT<i></i></div><div class="rmain">${[...T('결과발표')].map((c, i) => `<span class="ch" style="animation-delay:${(1.5 + i * 0.075).toFixed(3)}s">${esc(c)}</span>`).join('')}</div><div class="rbar"></div></div><div class="rneon t"></div><div class="rneon b"></div><i class="rspark" style="left:14%;top:24%"></i><i class="rspark" style="left:82%;top:30%;animation-delay:.05s"></i><i class="rspark" style="left:70%;top:62%;animation-delay:.1s"></i><i class="rspark" style="left:22%;top:58%;animation-delay:.03s;width:14px;height:14px"></i><div class="rflash"></div></div>` : '';
+  return `<div class="rmodal" id="rmodal">${stage}<div class="rbox rbox-in"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${pendRes.box}<button id="rmok" data-k="${esc(pendRes.k)}" class="btn-block" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
+}
+let liveOrd = null, advOrd = null, resSeen = {}, sawPlaying = false;
+let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
+
+async function loadSongs() {
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category').order('song_no').range(from, from + 999);
+    if (error) throw error;
+    data.forEach(s => songs.set(s.song_no, s));
+    if (data.length < 1000) break;
+  }
+}
+// 곡명: 한국어=한국어 비공식명(없으면 원제), 영어=영어명(없으면 원제), 일본어=원제
+const SRI_LANG = () => (window.SRI && SRI.lang) || 'ko';
+const songName = n => { const s = songs.get(n); return s ? (SRI_LANG() === 'ko' ? (s.title_ko || s.title) : SRI_LANG() === 'en' ? (s.title_en || s.title) : s.title) : T('곡 #{0}', n); };
+
+async function boot() {
+  try {
+    try { const m = sessionStorage.getItem('duelMsg'); if (m) { sessionStorage.removeItem('duelMsg'); fail({ message: m }); } } catch (_) {}
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    const u = session.user, meta = u.user_metadata || {};
+    if (C.USE_VERIFY_FUNCTION) {
+      if (sessionStorage.getItem('guildOk') !== '1') {
+        if (!session.provider_token) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
+        const r = await sb.functions.invoke('verify-guild', { body: { provider_token: session.provider_token } });
+        if (r.error) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
+        sessionStorage.setItem('guildOk', '1');
+      }
+      const pr = await sb.from('profiles').select('*').eq('id', u.id).single();
+      if (pr.error) throw pr.error;
+      me = pr.data;
+    } else {
+      let inGuild = sessionStorage.getItem('guildOk') === '1';
+      if (!inGuild) {
+        if (!session.provider_token) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
+        const r = await fetch('https://discord.com/api/users/@me/guilds', { headers: { Authorization: 'Bearer ' + session.provider_token } });
+        if (!r.ok) throw new Error('디스코드 서버 목록을 확인하지 못했습니다. 다시 로그인해 주세요.');
+        inGuild = (await r.json()).some(g => g.id === C.DISCORD_GUILD_ID);
+        if (!inGuild) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
+        sessionStorage.setItem('guildOk', '1');
+      }
+      const name = meta.custom_claims?.global_name || meta.full_name || meta.name || 'user';
+      const did = meta.provider_id || meta.sub || u.id;
+      const { data, error } = await sb.rpc('ensure_profile', { p_discord_id: String(did), p_name: name, p_in_guild: true });
+      if (error) throw error;
+      me = data;
+    }
+    { const av0 = meta.avatar_url || meta.picture; if (av0 && /^https:\/\/cdn\.discordapp\.com\//.test(av0)) { const av = av0.split('?')[0] + '?size=256'; if (me.avatar_url !== av) sb.rpc('set_avatar', { p_url: av }).then(() => {}, () => {}); } }
+    if (me.status !== 'approved') { await renderBlocked(); return; }
+    await loadSongs();
+    roomId ? renderRoom() : renderLobby();
+  } catch (e) { fail(e); }
+}
+
+function renderLogin(msg) {
+  $app.innerHTML = '<div class="card loginc"><a class="joinlink" href="' + esc((window.SRCUP && SRCUP.links && SRCUP.links.discord) || '#') + '" target="_blank" rel="noopener">SRCUP 디스코드에 참여하세요!</a><button id="go" class="btn-block">디스코드로 로그인</button><p class="mute" style="font-size:12px;margin-top:10px">만 14세 이상 이용 가능합니다.</p>' + srLinks() + '<p class="mute">' + esc(msg || '') + '</p></div>';
+  document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds guilds.members.read', redirectTo: location.origin + location.pathname } });
+}
+

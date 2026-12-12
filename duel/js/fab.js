@@ -1,0 +1,82 @@
+let fabMode = null, fabData = null, fabTick = null;
+let fabConfirm = false, fabStarted = null;
+function fabRpc(fn, args) { return sb.rpc(fn, args).then(r => { if (r.error) throw r.error; $app.dataset.sig = ''; refreshRoom(); return r; }).catch(e => { fail(e); throw e; }); }
+function fabRender() {
+  const d = fabData; const fm = document.getElementById('forcemodal');
+  if (!d) { if (fm) fm.hidden = true; return; }
+  const left = d.forceAt ? Math.ceil((d.forceAt - Date.now()) / 1000) : null, forcing = left !== null && left > -20;
+  // 미준비 인원에게 뜨는 빨간 경고
+  if (fm) {
+    const show = forcing && left > 0 && d.amUnready;
+    fm.hidden = !show;
+    if (show) { document.getElementById('fmtext').textContent = T('레디를 하지 않으면 관전 모드로 전환됩니다!'); document.getElementById('fmcount').textContent = left; const fb = document.getElementById('fmready'); fb.onclick = async () => { fb.disabled = true; try { await fabRpc('set_ready', { p_room: d.room, p_ready: true }); } catch (e) {} fb.disabled = false; }; }
+  }
+  // 방장 클라이언트가 자동으로 시작을 호출
+  if (d.isHost && forcing && fabStarted !== d.forceAt && (left <= 0 || d.allReady)) {
+    fabStarted = d.forceAt;
+    sb.rpc('start_play', { p_room: d.room, p_force: left > 0 ? false : true }).then(r => { if (r.error) { setTimeout(() => { fabStarted = null; }, 1500); if (!/too early|not ready/.test(r.error.message)) fail(r.error); } else { $app.dataset.sig = ''; refreshRoom(); } });
+  }
+  { const tm = document.querySelector('#songmini .tm'); if (tm) { const sl0 = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null; tm.textContent = sl0 == null ? '' : Math.floor(sl0 / 60) + ':' + String(sl0 % 60).padStart(2, '0'); } }
+  const sheet = document.getElementById('fabsheet'); if (!sheet || sheet.hidden) return;
+  const body = document.getElementById('fabbody'), title = document.getElementById('fabtitle');
+  if (fabMode === 'song') {
+    title.textContent = T(d.songTitle || '현재 곡');
+    const sl = d.deadline ? Math.max(0, Math.floor((d.deadline - Date.now()) / 1000)) : null;
+    body.innerHTML = d.songHtml ? d.songHtml + (sl != null ? `<div class="mute" style="text-align:center;margin-top:8px">${esc(T('남은 시간'))} ${Math.floor(sl / 60)}:${String(sl % 60).padStart(2, '0')}</div>` : '') : `<p class="mute">${esc(T('아직 정해진 곡이 없어요.'))}</p>`;
+    return;
+  }
+  title.textContent = T('준비');
+  let act = '';
+  if (d.isHost) {
+    if (forcing && left > 0) act = `<div class="card forcebox"><b>${esc(T('곧 시작합니다'))}</b><div class="big">${left}</div><div class="mute">${esc(T('준비하지 않은 사람은 관전으로 전환돼요.'))}</div><button id="fabfcancel" class="ghost btn-block" style="margin-top:8px">${esc(T('시작 취소'))}</button></div>`;
+    else if (d.allReady && d.canGo) act = `<button id="fabgo" class="btn-block" style="background:linear-gradient(135deg,#2563ff,#38b6ff);font-size:20px;font-weight:800">GO! ${esc(T('시작'))}</button>`;
+    else if (!d.canStart) act = `<p class="mute">${esc(T('상대가 있어야 시작할 수 있어요.'))}</p>`;
+    else if (fabConfirm) act = `<div class="card forcebox"><b style="color:#ff5a52">${esc(T('레디 하지 않은 플레이어가 있습니다!'))}</b><p>${esc(T('이대로 진행하시겠습니까?'))}</p><button id="fabforce" class="btn-block" ${d.readyCnt < 1 ? 'disabled' : ''}>${esc(T('시작 (10초 뒤 자동 시작)'))}</button><button id="fabfno" class="ghost btn-block" style="margin-top:8px">${esc(T('취소'))}</button>${d.readyCnt < 1 ? `<p class="mute">${esc(T('준비한 사람이 없어요.'))}</p>` : ''}</div>`;
+    else act = `<button id="fabstart" class="ghost btn-block">▶ ${esc(T('현재 인원으로 시작'))}</button>`;
+  } else if (d.canReady) act = `<button id="fabready" class="btn-block ${d.iReady ? 'ghost' : ''}" ${d.iReady ? '' : 'style="background:linear-gradient(135deg,#2f9d5b,#5bd68a)"'}>${esc(T(d.iReady ? '준비 취소' : '✅ 준비'))}</button>`;
+  body.innerHTML = act + `<div style="margin-top:10px">${d.rows.map(r => `<div class="rowc"><span>${esc(r.name)}${r.host ? ' <span class="chip status">' + esc(T('방장')) + '</span>' : ''}</span><span class="${r.host || r.ready ? 'rc-on' : 'rc-off'}">${esc(T(r.host ? '방장' : r.ready ? '✔ 준비 완료' : '대기 중'))}</span></div>`).join('')}</div>`;
+  const go = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  go('fabready', async ev => { ev.target.disabled = true; try { await fabRpc('set_ready', { p_room: d.room, p_ready: !d.iReady }); } catch (e) {} });
+  go('fabgo', async ev => { ev.target.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); document.getElementById('fabsheet').hidden = true; } catch (e) { ev.target.disabled = false; } });
+  go('fabstart', () => { fabConfirm = true; fabRender(); });
+  go('fabfno', () => { fabConfirm = false; fabRender(); });
+  go('fabforce', async ev => { ev.target.disabled = true; try { fabConfirm = false; await fabRpc('force_start_begin', { p_room: d.room }); } catch (e) {} });
+  go('fabfcancel', async () => { try { fabStarted = null; await fabRpc('force_start_cancel', { p_room: d.room }); } catch (e) {} });
+}
+function fabUpdate(d) {
+  fabData = d; const box = document.getElementById('fabs'); if (!box) return;
+  box.hidden = false;
+  const sf = {}, rf = document.getElementById('readyfab'), sheet = document.getElementById('fabsheet');
+  { const sm = document.getElementById('songmini'); sm.hidden = !d.songMini && !d.guide && !d.nav; { const sa = sm.querySelector('.sact'); if (sa) { sa.hidden = !d.nav; if (d.nav) { const b = sa.querySelector('button'); b.textContent = d.nav.label; b.disabled = !!d.nav.disabled; b.onclick = async () => { b.disabled = true; try { await fabRpc(d.nav.rpc, d.nav.args); } catch (e) { b.disabled = false; } }; } } } { const sg = sm.querySelector('.sg'), sr = sm.querySelector('.sr'); sg.hidden = !d.guide; if (d.guide) { sg.querySelector('b').textContent = d.guide[0]; sg.querySelector('span').textContent = d.guide[1] || ''; } sr.hidden = !d.songMini; } if (d.songMini) { sm.querySelector('.smk').textContent = d.songMini.kind; { const sc = sm.querySelector('.sc'); if (sc.dataset.k !== d.songMini.key) { sc.dataset.k = d.songMini.key; sc.innerHTML = d.songMini.html; } } } }
+  rf.hidden = !d.showReady;
+  { const gf = document.getElementById('gearfab'); gf.hidden = !d.showGear; gf.onclick = () => { const sc = document.querySelector('.setcard'); if (sc) sc.open = true; }; }
+  const isGo = d.isHost && d.allReady && d.canGo;
+  rf.classList.toggle('on', !d.isHost && !!d.iReady); rf.classList.toggle('go', isGo);
+  const bd = document.getElementById('readybadge'); bd.hidden = !d.showReady || isGo; bd.textContent = d.readyN + '/' + d.readyTot;
+  rf.firstChild.nodeValue = isGo ? 'GO!' : d.isHost ? '▶' : '✅';
+  sf.onclick = () => { fabMode = 'song'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender(); };
+  rf.onclick = async () => {
+    if (isGo && !(d.forceAt && d.forceAt > Date.now())) { rf.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); } catch (e) {} rf.disabled = false; return; }
+    fabMode = 'ready'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender();
+  };
+  document.getElementById('fabclose').onclick = () => { sheet.hidden = true; fabConfirm = false; };
+  if (!fabTick) fabTick = setInterval(fabRender, 1000);
+  if (sheet.hidden === false && ((fabMode === 'song' && sf.hidden) || (fabMode === 'ready' && rf.hidden))) sheet.hidden = true;
+  fabRender();
+}
+
+// 곡이 정해질 때 모두에게 뜨는 추첨 연출
+function drawFx(pre) {
+  try {
+    const old = document.getElementById('drawfx'); if (old) old.remove();
+    const nos = [...songs.keys()]; if (!nos.length) return;
+    const w = document.createElement('div'); w.id = 'drawfx';
+    w.innerHTML = `<div class="dfbox"><div class="dft">${esc(T('곡이 정해졌어요!'))}</div><div class="dfr"></div></div>`;
+    document.body.appendChild(w);
+    const box = w.querySelector('.dfr'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let n = 0; const fin = () => { box.innerHTML = songCard(pre.song_no, pre.difficulty, ''); w.classList.add('done'); setTimeout(() => { w.classList.add('out'); setTimeout(() => w.remove(), 400); }, 2600); };
+    w.onclick = () => { w.remove(); clearInterval(iv); };
+    const roll = () => { const no = nos[Math.floor(Math.random() * nos.length)], s = songs.get(no); box.innerHTML = `<div class="dfroll">${esc(s ? (SRI_LANG() === 'ko' ? (s.title_ko || s.title) : s.title) : '')}</div>`; };
+    roll(); const iv = setInterval(() => { if (!document.getElementById('drawfx')) return clearInterval(iv); roll(); if (++n >= (reduce ? 1 : 16)) { clearInterval(iv); fin(); } }, 90);
+  } catch (e) {}
+}

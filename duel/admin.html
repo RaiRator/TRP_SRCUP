@@ -83,7 +83,7 @@ async function render() {
     sb.from('reports').select('*, rooms(code)').eq('status', 'open').order('created_at'),
     sb.from('submissions').select('*, rooms(code)').not('photo_path', 'is', null).order('uploaded_at', { ascending: false }).limit(120),
     sb.from('profiles').select('*').order('created_at', { ascending: false }),
-    sb.from('sanctions').select('profile_id,kind,reason,created_at').order('created_at', { ascending: false }),
+    sb.from('sanctions').select('*').order('created_at', { ascending: false }),
     sb.from('reports').select('*, rooms(code)').neq('status', 'open').order('created_at', { ascending: false }).limit(30)
   ]);
   [rp, sub, pf, sn, hr].forEach(x => { if (x.error) throw x.error; });
@@ -102,10 +102,17 @@ async function render() {
     ${urls[s.id] ? `<a href="${esc(urls[s.id])}" target="_blank" rel="noopener"><img src="${esc(urls[s.id])}" alt="결과 사진" loading="lazy" style="max-width:100%;border-radius:8px;margin:8px 0"></a>` : '<p class="mute">사진을 불러오지 못했습니다.</p>'}
     <button class="danger" data-del="${s.id}">지금 바로 삭제</button></div>`; }).join('') : '<p class="mute">저장된 사진이 없습니다.</p>');
 
-  const cnt = {}; sn.data.forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
+  const cnt = {}; sn.data.filter(x => !x.revoked_at).forEach(x => { (cnt[x.profile_id] ||= { warning: 0, suspend: 0, ban: 0 })[x.kind] = ((cnt[x.profile_id] || {})[x.kind] || 0) + 1; });
   const stLabel = { approved: '정상', pending: '대기', suspended: '일시 정지', banned: '영구 정지' };
   let hUsr = `<h2>이용자 관리 (${pf.data.length})</h2><div class="card"><input id="usq" placeholder="이름 또는 디스코드 ID 검색"><div id="ulist" style="margin-top:8px"></div></div>`;
-  const tabs = [['rep', '신고' + (rp.data.length ? ' (' + rp.data.length + ')' : ''), hRep], ['pic', '저장된 사진 (' + sub.data.length + ')', hPic], ['usr', '이용자', hUsr]];
+  const kindKo = { warning: '경고', void_record: '기록 무효', suspend: '일시 정지', ban: '영구 정지' }, fmt = d => esc(new Date(d).toLocaleString('ko-KR'));
+  const hSan = `<h2>제재 이력 (${sn.data.length})</h2><div class="mute" style="margin-bottom:8px">사유 수정·정지 일수 변경·취소(해제)가 가능해요. 취소해도 이력은 남아요.</div>` + (sn.data.length ? sn.data.map(x => {
+    const act0 = x.until ? new Date(x.until) > new Date() : x.kind === 'ban';
+    return `<div class="card"><div class="row"><div class="grow"><b>${esc(nm[x.profile_id] || '?')}</b> <span class="chip">${kindKo[x.kind] || esc(x.kind)}</span> ${x.revoked_at ? '<span class="chip" style="background:#555">취소됨</span>' : act0 ? '<span class="chip" style="background:var(--red,#d9534f)">진행 중</span>' : ''}</div></div>
+      <div class="mute">${fmt(x.created_at)}${x.until ? ' · ~' + fmt(x.until) : ''}</div><div style="margin-top:4px">${esc(x.reason || '(사유 없음)')}</div>
+      ${x.edited_at ? `<div class="mute" style="margin-top:4px">수정 ${fmt(x.edited_at)}${x.edited_by ? ' · ' + esc(nm[x.edited_by] || '') : ''}${x.edit_note ? ' · ' + esc(x.edit_note) : ''}</div>` : ''}
+      ${x.revoked_at ? `<div class="mute" style="margin-top:4px">취소 ${fmt(x.revoked_at)}${x.revoked_by ? ' · ' + esc(nm[x.revoked_by] || '') : ''}</div>` : `<div class="row" style="margin-top:8px"><button class="ghost" data-sedit="${x.id}" data-kind="${x.kind}">수정</button><button class="danger" data-srev="${x.id}">취소(해제)</button></div>`}</div>`; }).join('') : '<p class="mute">제재 이력이 없습니다.</p>');
+  const tabs = [['rep', '신고' + (rp.data.length ? ' (' + rp.data.length + ')' : ''), hRep], ['pic', '저장된 사진 (' + sub.data.length + ')', hPic], ['usr', '이용자', hUsr], ['san', '제재 이력', hSan]];
   $app.innerHTML = '<div class="atabs">' + tabs.map(t => `<button class="atab${curTab === t[0] ? ' on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('') + '</div>' + tabs.map(t => `<div class="apane" data-pane="${t[0]}" style="display:${curTab === t[0] ? '' : 'none'}">${t[2]}</div>`).join('');
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { curTab = b.dataset.tab; try { sessionStorage.setItem('admTab', curTab); } catch (_) {} document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-pane]').forEach(x => { x.style.display = x.dataset.pane === curTab ? '' : 'none'; }); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-chat]').forEach(b => b.onclick = async () => {
@@ -124,6 +131,8 @@ async function render() {
   };
   const act = async (fn, args) => { try { $err.textContent = ''; const { error } = await sb.rpc(fn, args); if (error) throw error; await render(); } catch (e) { fail(e); } };
   drawUsers(); document.getElementById('usq').oninput = drawUsers;
+  document.querySelectorAll('[data-sedit]').forEach(b => b.onclick = () => { const x = sn.data.find(y => y.id === b.dataset.sedit); const r = prompt('사유 수정', x.reason || ''); if (r === null) return; let d = null; if (b.dataset.kind === 'suspend') { const v = prompt('정지 일수 (처음 제재일부터 계산, 비우면 유지)', ''); if (v === null) return; if (v.trim()) { d = parseInt(v, 10); if (!(d > 0)) return fail(new Error('일수를 올바르게 입력하세요.')); } } act('admin_sanction_edit', { p_id: x.id, p_reason: r, p_days: d }); });
+  document.querySelectorAll('[data-srev]').forEach(b => b.onclick = async () => { if (await confirmSkip('이 제재를 취소할까요? (이력은 남고 효력만 사라져요)')) act('admin_sanction_revoke', { p_id: b.dataset.srev }); });
   document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const id = b.dataset.rep, k = document.getElementById('k-' + id).value; act('resolve_report', { p_report: id, p_uphold: !!k, p_kind: k || null, p_days: parseInt(document.getElementById('d-' + id).value, 10) || 7 }); });
   const pq = document.getElementById('pq'); if (pq) pq.oninput = () => { const t = pq.value.trim().toLowerCase(); document.querySelectorAll('.pcard').forEach(c => { c.style.display = !t || c.dataset.q.includes(t) ? '' : 'none'; }); };
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
