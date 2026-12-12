@@ -66,20 +66,21 @@ function fabUpdate(d) {
 }
 
 // 곡이 정해질 때 모두에게 뜨는 추첨 연출
+function fxClose(w) { try { if (w && w.parentNode) w.remove(); } catch (e) {} if (!document.getElementById('drawfx')) document.body.classList.remove('fxon'); }
 function drawFx(pre) {
   try {
     const old = document.getElementById('drawfx'); if (old) old.remove();
     const nos = [...songs.keys()]; if (!nos.length) return;
     const w = document.createElement('div'); w.id = 'drawfx';
     w.innerHTML = `<div class="dfbox"><div class="dft">${esc(T('선곡 결정!'))}</div><div class="dfr"></div></div>`;
-    document.body.appendChild(w);
+    document.body.appendChild(w); document.body.classList.add('fxon'); setTimeout(() => fxClose(w), 9000);
     const box = w.querySelector('.dfr'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.innerHTML = `<div class="dfcard">${songCard(pre.song_no, pre.difficulty, '')}</div>`;
     const cardEl = box.querySelector('.song-card');
     const show = (no, df) => { const t = document.createElement('div'); t.innerHTML = songCard(no, df, ''); const n = t.firstElementChild, nb = n.querySelector('.song-diff-badge'), ob = cardEl.querySelector('.song-diff-badge'); ob.className = nb.className; ob.innerHTML = nb.innerHTML; cardEl.querySelector('.song-body').innerHTML = n.querySelector('.song-body').innerHTML; cardEl.querySelectorAll('.song-title-jp,.song-title-kr').forEach(el => { let f = parseFloat(getComputedStyle(el).fontSize) || 18; while (el.scrollWidth > el.clientWidth + 1 && f > 9) { f -= 1; el.style.fontSize = f + 'px'; } }); };
     show(pre.song_no, pre.difficulty);
-    w.onclick = () => w.remove();
-    const done = () => { show(pre.song_no, pre.difficulty); w.classList.add('done'); setTimeout(() => { w.classList.add('out'); setTimeout(() => w.remove(), 400); }, 2400); };
+    w.onclick = () => fxClose(w);
+    const done = () => { show(pre.song_no, pre.difficulty); w.classList.add('done'); setTimeout(() => { w.classList.add('out'); setTimeout(() => fxClose(w), 400); }, 1800); };
     if (reduce) { done(); return; }
     let t = 0, step = 55;
     const tick = () => {
