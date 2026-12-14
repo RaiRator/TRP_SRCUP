@@ -299,12 +299,13 @@ async function drawMatch(v) {
     const [mu, ou] = await Promise.all([photoUrl(v.my_ph), photoUrl(v.opp_ph)]);
     const need = v.my_judged_opp == null && v.status === 'confirming';
     const redo = v.opp_judged_me === 'bad' && v.my_resubmits < 1 && v.status === 'confirming';
-    $app.innerHTML = hdr + pbn + `<div class="card"><div class="vs"><div><span class="mute">나</span><b data-nt>${esc(me.display_name)}</b><div class="sc">${fmt(v.my_sc)}</div></div><div class="mute">vs</div><div><span class="mute">상대</span><b>${esc(v.opp.name)}</b><div class="sc">${fmt(v.opp_sc)}</div></div></div>
-      ${mu ? `<div class="mute" style="margin-top:10px">내 사진</div><img class="ph" src="${esc(mu)}" data-zoom>` : ''}${ou ? `<div class="mute" style="margin-top:10px">상대 사진</div><img class="ph" src="${esc(ou)}" data-zoom>` : ''}</div>` +
-      (v.status === 'disputed' ? `<div class="warn">⚖️ 확인이 엇갈려 운영진이 검토 중이에요. 결과가 정해지면 알림으로 알려드려요. 레이팅은 그때 반영돼요.</div>` :
+    const scoreCard = `<div class="card"><div class="vs"><div><span class="mute">나</span><b data-nt>${esc(me.display_name)}</b><div class="sc">${fmt(v.my_sc)}</div></div><div class="mute">vs</div><div><span class="mute">상대</span><b>${esc(v.opp.name)}</b><div class="sc">${fmt(v.opp_sc)}</div></div></div>
+      ${mu ? `<div class="mute" style="margin-top:10px">내 사진</div><img class="ph" src="${esc(mu)}" data-zoom>` : ''}${ou ? `<div class="mute" style="margin-top:10px">상대 사진</div><img class="ph" src="${esc(ou)}" data-zoom>` : ''}</div>`;
+    const judgeCard = (v.status === 'disputed' ? `<div class="warn">⚖️ 확인이 엇갈려 운영진이 검토 중이에요. 결과가 정해지면 알림으로 알려드려요. 레이팅은 그때 반영돼요.</div>` :
       `<div class="card"><div class="mute" style="text-align:center">확인 제한 시간</div><div class="timer" id="tm" style="font-size:30px">--</div>
         ${need ? `<b>상대의 점수와 사진이 맞나요?</b><div class="mute" style="margin:4px 0 10px">사진 속 점수와 입력한 점수가 같은지 확인해 주세요. 시간 안에 응답하지 않으면 맞다고 처리돼요.</div><div class="row"><button class="go" id="ok">맞아요</button><button class="danger" id="bad">문제 있어요</button></div>` :
-        `<div class="mute">${v.my_judged_opp === 'bad' ? '상대에게 다시 입력을 요청했어요. 기다려 주세요.' : '내 확인 완료. 상대가 확인하면 결과가 정해져요.'}</div>`}</div>`) +
+        `<div class="mute">${v.my_judged_opp === 'bad' ? '상대에게 다시 입력을 요청했어요. 기다려 주세요.' : '내 확인 완료. 상대가 확인하면 결과가 정해져요.'}</div>`}</div>`);;
+    $app.innerHTML = hdr + pbn + judgeCard + scoreCard +
       (redo ? `<div class="card"><b>⚠️ 상대가 내 점수·사진을 의심했어요</b><div class="mute" style="margin:4px 0 10px">한 번만 다시 입력할 수 있어요. 한 번 더 문제가 되면 운영진이 검토해요.</div><input type="number" id="sc" inputmode="numeric" min="0" max="1100000" placeholder="점수"><label class="filebtn" style="margin-top:8px"><span id="fn">📷 결과 화면 사진 찍기</span><input type="file" id="ph" accept="image/*" capture="environment"></label><button class="full" id="re" style="margin-top:10px">다시 제출</button></div>` : '');
     const ok = document.getElementById('ok'), bad = document.getElementById('bad'), re = document.getElementById('re');
     if (ok) ok.onclick = () => act(() => rpc('rank_confirm', { p_match: mid, p_ok: true }));
