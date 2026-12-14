@@ -95,7 +95,6 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 <script src="i18n-rank.js"></script>
 <script src="config.js"></script>
 <script src="js/photo.js"></script>
-<script src="js/ocr.js"></script>
 <script src="js/arena.js"></script>
 <script>
 const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
@@ -346,8 +345,10 @@ async function submitScore(fn) {
     await rpc(fn, { p_match: mid, p_score: n, p_photo: path }); pendFile = null; try { sessionStorage.removeItem('rkdraft:' + mid); } catch (_) {}
   });
 }
-function restoreDraft() { try { const d = sessionStorage.getItem('rkdraft:' + mid), sc = document.getElementById('sc'); if (d && sc && !sc.value) sc.value = d; } catch (_) {} const l = document.querySelector('.filebtn'), n = document.getElementById('fn'); if (pendFile && l && n) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } }
+let pvUrl = null;
+function showPv(f) { const l = document.querySelector('.filebtn'); if (!l || !f) return; let im = document.getElementById('pv'); if (!im) { im = document.createElement('img'); im.id = 'pv'; im.className = 'ph'; im.style.cssText = 'display:block;margin-top:8px;cursor:zoom-in'; im.onclick = () => window.open(im.src, '_blank'); l.insertAdjacentElement('afterend', im); } if (pvUrl) URL.revokeObjectURL(pvUrl); pvUrl = URL.createObjectURL(f); im.src = pvUrl; }
+function restoreDraft() { if (pendFile) showPv(pendFile); try { const d = sessionStorage.getItem('rkdraft:' + mid), sc = document.getElementById('sc'); if (d && sc && !sc.value) sc.value = d; } catch (_) {} const l = document.querySelector('.filebtn'), n = document.getElementById('fn'); if (pendFile && l && n) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sc') { try { sessionStorage.setItem('rkdraft:' + mid, e.target.value); } catch (_) {} } });
-document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
+document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; showPv(pendFile); l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
 boot();
 </script></body></html>
