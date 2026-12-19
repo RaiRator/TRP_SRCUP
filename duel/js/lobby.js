@@ -12,7 +12,7 @@ async function renderMatches() {
 async function renderLobby() {
   { const qs = new URLSearchParams(location.search); if (qs.get('match')) return renderMatch(qs.get('match')); if (qs.get('matches')) return renderMatches(); }
   clearInterval(timer);
-  $app.innerHTML = `<div class="hello"><div class="who"><b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${IS_PC ? '🖥️ PC 사용 중' : '📱 모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}<div class="navrow"><a class="pill" href="?matches=1">📜 대전 내역</a><a class="pill" href="rank.html">🏆 랭크</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px;margin-left:auto">로그아웃</button></div></div>
+  $app.innerHTML = `<div class="hello"><div class="who">${window.srAv ? srAv(me, 40, 'hav') : ''}<b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${IS_PC ? '🖥️ PC 사용 중' : '📱 모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}<div class="navrow"><a class="pill" href="?matches=1">📜 대전 내역</a><a class="pill" href="rank.html">🏆 랭크</a><a class="pill" href="profile.html">👤 프로필</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px;margin-left:auto">로그아웃</button></div></div>
   <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard"><b>방 만들기</b>
     <div class="mkmodes">
       <label class="mkm"><input type="radio" name="mode" value="random" ${mkMode === 'random' ? 'checked' : ''}><span class="mi">🎲</span><span class="mt"><b>랜덤 선곡</b><small>곡을 랜덤으로 뽑아서 진행합니다.</small></span></label>
@@ -53,7 +53,7 @@ async function renderLobby() {
       const cl = await sb.rpc('cleanup_rooms'); if (cl.error) throw new Error('방 정리 실패: ' + cl.error.message);
       dsync();
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
-      const { data, error } = await sb.from('rooms').select('id,code,name,mode,config,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name))')
+      const { data, error } = await sb.from('rooms').select('id,code,name,mode,config,status,locked,host_id,created_at,room_players(profile_id,status,profiles(display_name,equipped_titles,avatar_url,avatar_deco,show_deco,frame_id,is_dummy))')
         .in('status', ['waiting', 'picking', 'playing']).gte('created_at', since).order('created_at', { ascending: false });
       if (error) throw error;
       const el = document.getElementById('rooms'); if (!el) return;
@@ -62,10 +62,10 @@ async function renderLobby() {
       { const ids = data.map(r => r.id).join(','); if (el.dataset.ids !== ids) { el.dataset.ids = ids; el.innerHTML = ''; } }
       morphInto(el, data.length ? data.map(r => {
         const pl = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready'), pres = (r.room_players || []).filter(p => p.status === 'joined' || p.status === 'ready' || p.status === 'spectator'), nSp = pres.length - pl.length;
-        const host = pres.find(p => p.profile_id === r.host_id)?.profiles?.display_name || '?';
+        const hp = pres.find(p => p.profile_id === r.host_id)?.profiles, host = hp?.display_name || '?', ht = window.SRTITLES && (hp?.equipped_titles || []).map(id => SRTITLES.byId(id)).find(Boolean);
         const mine = pres.some(p => p.profile_id === me.id), full = pl.length >= capOf(r);
         const spec = !mine && (r.status !== 'waiting' || full || pcBlock()), label = mine ? '입장' : (spec ? '👀 관전' : '참가');
-        return `<div class="card"><div class="roomcard"><div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span>${nSp ? `<span class="chip status">👀 ${nSp}</span>` : ''}</div><div class="mute" style="margin-top:4px">방장 ${esc(host)}</div></div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${spec ? 'data-spec="1"' : ''} style="flex:none">${label}</button></div></div>`;
+        return `<div class="card"><div class="roomcard">${window.srAv ? srAv(hp, 44, 'rav') : ''}<div class="grow"><b>${esc(r.name || host + ' 님의 방')}</b> ${r.locked ? '<span class="chip lock">🔒</span>' : ''}<div class="chips"><span class="chip s-${esc(r.status)}">${esc(STATUS_KO[r.status] || r.status)}</span><span class="chip status">${modeLabel(r.mode)}</span><span class="chip status">${r.config && r.config.win === 'accuracy' ? '가+불가' : '점수 합계'}</span><span class="chip status">${pl.length}/${capOf(r)}명</span>${nSp ? `<span class="chip status">👀 ${nSp}</span>` : ''}</div><div class="mute" style="margin-top:4px">방장 ${esc(host)}${ht ? ' ' + SRTITLES.chip(ht, T, 'tmini') : ''}</div>${window.srAv && pl.length > 1 ? `<div class="avstack">${pl.slice(0, 6).map(x => srAv({ ...x.profiles, avatar_deco: null }, 22)).join('')}${pl.length > 6 ? `<em>+${pl.length - 6}</em>` : ''}</div>` : ''}</div><button data-room="${r.id}" data-locked="${r.locked && !mine ? 1 : 0}" ${spec ? 'data-spec="1"' : ''} style="flex:none">${label}</button></div></div>`;
       }).join('') : '<div class="card mute" style="text-align:center">지금 열린 방이 없습니다.<br>위에서 방을 만들어 상대를 기다려 보세요.</div>');
       el.querySelectorAll('[data-room]').forEach(btn => btn.onclick = async () => {
         try {

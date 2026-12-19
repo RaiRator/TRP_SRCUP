@@ -6,7 +6,7 @@ async function refreshRoom() {
   try {
     const [rm, pl, so, su, ev, rv, qu, pd] = await Promise.all([
       sb.from('rooms').select('*').eq('id', roomId).single(),
-      sb.from('room_players').select('profile_id,seat,status,profiles(display_name,is_dummy,avatar_url)').eq('room_id', roomId).order('seat'),
+      sb.from('room_players').select('profile_id,seat,status,profiles(display_name,is_dummy,avatar_url,avatar_deco,show_deco,frame_id,equipped_titles)').eq('room_id', roomId).order('seat'),
       sb.from('room_songs').select('*').eq('room_id', roomId).order('ord'),
       sb.from('submissions').select('*').eq('room_id', roomId),
       sb.from('events').select('*').eq('room_id', roomId).order('created_at'),
@@ -114,11 +114,19 @@ async function refreshRoom() {
       const canMove = room.status === 'waiting' && amIn && !iReady;
       window._players = players; window._sl = sl;
       const hue = t => [...t].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+      const tlist = p => ((p.profiles?.equipped_titles) || []).map(id => window.SRTITLES && SRTITLES.byId(id)).filter(Boolean);
+      const tdot = t => { const c = SRTITLES.COLORS[t.colorType] || SRTITLES.COLORS.blue; return `<span class="ttdot${t.glow ? ' glow' : ''}" style="--tc:${c.bd};--tg:${c.glow}" title="${esc(T(t.label))}"></span>`; };
+      const nCells = players.length + Array.from({ length: seatMax }, (_, i) => i + 1).filter(n => !bySeat[n] && !closedSet.has(n)).length;
+      const PM = cap <= 4 ? 'w' : cap <= 8 ? 'm' : 'c'; // 방 최대 인원(cap) 기준 3단계
+      const tinfo = p => { const l = tlist(p); if (!l.length || !window.SRTITLES) return PM === 'c' ? '<span class="pts"></span>' : ''; if (PM === 'w') return `<span class="pts w">${l.map(t => SRTITLES.chip(t, T, 'tmini')).join('')}</span>`; if (PM === 'm') return `<span class="pts m">${l.map(t => SRTITLES.chip(t, T, 'tmini')).join('')}</span>`; return `<span class="pts d">${l.map(tdot).join('')}</span>`; };
       const pcard = (p, big) => {
         const nm = p.profiles?.display_name || '?', url = p.profiles?.avatar_url, dm = p.profiles?.is_dummy, host = p.profile_id === room.host_id, mine = p.profile_id === me.id, rdy = p.status === 'ready';
         const bg = url ? `<img class="pav" src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<div class="pav pfb" style="--h:${hue(nm)}">${dm ? '🤖' : esc([...nm][0] || '?')}</div>`;
-        const inner = `${bg}<span class="pseat">${p.seat}</span><span class="pbadge">${host ? '👑' : room.status === 'picking' ? (picked.includes(p.profile_id) ? '✔' : '…') : rdy && room.status === 'waiting' ? '✔' : ''}</span>${mine ? `<span class="pme">${esc(T('나'))}</span>` : ''}${!big && room.status === 'waiting' && (mine ? amIn : isHost) ? '<span class="pmenu">⋯</span>' : ''}<span class="pname">${esc(nm.replace(/^🤖\s*/, ''))}</span>`;
-        return big ? `<div class="pcard big ${host ? 'host' : ''}">${inner}</div>` : `<button class="pcard ${rdy && room.status === 'waiting' ? 'ready' : ''} ${host ? 'host' : ''}" data-card="${p.profile_id}">${inner}</button>`;
+        const badge = host ? '👑' : room.status === 'picking' ? (picked.includes(p.profile_id) ? '✔' : '…') : rdy && room.status === 'waiting' ? '✔' : '';
+        const meB = mine ? `<span class="pme">${esc(T('나'))}</span>` : '', menu = !big && room.status === 'waiting' && (mine ? amIn : isHost) ? '<span class="pmenu">⋯</span>' : '', nmS = esc(nm.replace(/^🤖\s*/, ''));
+        if (big) return `<div class="pcard big ${host ? 'host' : ''}">${bg}<span class="pseat">${p.seat}</span><span class="pbadge">${badge}</span>${meB}<span class="pname">${nmS}</span></div>`;
+        const st = host ? esc(T('방장')) : rdy && room.status === 'waiting' ? esc(T('준비 완료')) : '';
+        return `<button class="pcard v2 ${rdy && room.status === 'waiting' ? 'ready' : ''} ${host ? 'host' : ''}" data-card="${p.profile_id}"><span class="pseat"><i class="sn">${p.seat}</i>${badge ? `<i class="sb">${badge}</i>` : ''}</span><span class="pbadge">${badge}</span>${meB}${menu}<span class="pavw">${window.srDeco && srDeco(p.profiles) ? `<span class="avd">${bg}${srDeco(p.profiles)}</span>` : bg}${PM === 'w' && url && !dm ? `<span class="pdc">${window.srIcon ? srIcon('discord', 11) : ''}</span>` : ''}${PM === 'm' && st ? `<span class="pst">${st}</span>` : ''}</span><span class="pinfo"><span class="pnm">${nmS}</span>${PM !== 'm' && st ? `<span class="pst">${st}</span>` : ''}${PM === 'm' ? tinfo(p) : ''}</span>${PM !== 'm' ? tinfo(p) : ''}</button>`;
       };
       const sortedP = [...players].sort((x, y) => x.seat - y.seat);
       let cells = sortedP.map(p => pcard(p)).join('');
@@ -126,11 +134,11 @@ async function refreshRoom() {
       for (let n = 1; n <= seatMax; n++) {
         if (bySeat[n]) continue;
         if (closedSet.has(n)) continue;
-        cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><b>+</b>${n}</button></div>`;
+        cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><span class="pseat"><i class="sn">${n}</i></span><b>+</b><span class="pel">${esc(T('빈 자리'))}${PM === 'w' && canMove ? ' ' + esc(T('(클릭하여 입장)')) : ''}</span></button></div>`;
       }
       const closedRow = '';
       const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('카드를 누르면 메뉴가 열리고, 빈 자리를 누르면 옮겨요.'))}</div>` : '') : '';
-      h += `<div class="card"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pscroll"><div class="pgrid">${cells}</div></div>${closedRow}${slotHelp}`
+      h += `<div class="card pbox"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pscroll"><div class="pgrid pg-${PM}">${cells}</div></div>${closedRow}${slotHelp}`
         + (() => { const bt = []; if (isHost && me.role === 'admin' && room.status === 'waiting') bt.push(`<button id="dadd" class="ghost mini">🤖 ${T('더미 추가')}</button>`); return bt.length ? `<div class="minirow">${bt.join('')}</div>` : ''; })() + '</div>'
         + (specs.length ? `<div class="card"><b>관전</b> <span class="mute">${specs.length}명</span><div style="margin-top:6px;line-height:2">${specs.map(p => `<span class="chip status">${esc(p.profiles?.display_name)}${p.profile_id === me.id ? ' (나)' : ''}</span>${isHost && p.profile_id !== me.id ? `<button class="ghost" data-kick="${p.profile_id}" style="min-height:28px;padding:0 8px;font-size:12px;margin:0 8px 0 2px">내보내기</button>` : ''}`).join(' ')}</div></div>` : '');
       // 플레이어 카드 팝업(방장 권한 · 내 관전 전환)
@@ -142,7 +150,7 @@ async function refreshRoom() {
           if (isHost && !mineT) { if (tp.profiles?.is_dummy) acts.push(`<button class="ghost btn-block" data-drm="${tp.profile_id}" data-closepop="1">${esc(T('더미 내보내기'))}</button>`); else acts.push(`<button class="btn-block" data-xfer="${tp.profile_id}" data-closepop="1">👑 ${esc(T('방장 위임'))}</button>`, `<button class="ghost btn-block" data-kick="${tp.profile_id}" data-closepop="1" style="color:#ff7a72">${esc(T('내보내기'))}</button>`); }
           if (mineT && isHost) acts.push(`<button class="btn-block" id="opengear" data-closepop="1">⚙️ ${esc(T('방 설정'))}</button>`, `<button class="ghost btn-block" id="closeroom3" data-closepop="1" style="color:#ff7a72">${esc(T('방 닫기'))}</button>`);
           if (mineT && amIn && !isHost) acts.push(`<button class="ghost btn-block" data-specgo="1" data-closepop="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="font-size:12px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`);
-          cardPopTarget = acts.length ? `<div class="rmodal" id="cardpop"><div class="rbox" style="text-align:center">${pcard(tp, true)}<div style="font-weight:800;font-size:18px;margin:10px 0 2px">${esc((tp.profiles?.display_name || '').replace(/^🤖\s*/, ''))}</div><div class="mute" style="margin-bottom:12px">${esc(T('{0}번 자리', tp.seat))}${tp.profile_id === room.host_id ? ' · ' + esc(T('방장')) : ''}</div><div style="display:grid;gap:8px">${acts.join('')}</div><button class="ghost btn-block" id="cardclose" style="margin-top:10px">${esc(T('닫기'))}</button></div></div>` : null;
+          cardPopTarget = acts.length ? `<div class="rmodal" id="cardpop"><div class="rbox" style="text-align:center">${pcard(tp, true)}<div style="font-weight:800;font-size:18px;margin:10px 0 2px">${esc((tp.profiles?.display_name || '').replace(/^🤖\s*/, ''))}</div>${tlist(tp).length ? `<div class="ttlrow">${tlist(tp).map(t => SRTITLES.banner(t, T)).join('')}</div>` : ''}<div class="mute" style="margin-bottom:12px">${esc(T('{0}번 자리', tp.seat))}${tp.profile_id === room.host_id ? ' · ' + esc(T('방장')) : ''}</div><div style="display:grid;gap:8px">${acts.join('')}</div><button class="ghost btn-block" id="cardclose" style="margin-top:10px">${esc(T('닫기'))}</button></div></div>` : null;
         } else cardSel = null;
       }
     }
