@@ -512,3 +512,7 @@ body.sub .card.pbox{background:none;border:0;box-shadow:none;padding:0;margin:8p
 .roomcard .rav{margin:0 4px 0 4px}
 .avstack{display:flex;align-items:center;margin-top:8px;padding-left:2px}.avstack .avd{margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--panel,#1c2030)}.avstack .avd:first-child{margin-left:0}.avstack em{font-style:normal;font-size:11px;color:var(--dim,#8b91a3);margin-left:6px}
 .pg-c .pcard.v2 .avd{margin:3px 0 4px}.pg-m .pcard.v2 .avd,.pg-w .pcard.v2 .avd{margin:2px}
+
+/* 아바타 테두리/장식이 좌석 탭·왕관·'나' 표시를 가리지 않게 */
+.pcard.v2 .pseat,.pcard.v2 .pbadge,.pcard.v2 .pme,.pcard.v2 .pmenu{z-index:6}
+.pcard.v2 .pavw{z-index:1}
