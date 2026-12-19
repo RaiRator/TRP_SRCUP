@@ -115,19 +115,28 @@ $save.onclick = async () => {
   catch (e) { $err.textContent = T(String(e.message || e)); $save.disabled = !dirty(); }
 };
 window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' 응답이 ' + ms / 1000 + '초 넘게 없어요.')), ms))]);
 (async function boot() {
+  const t0 = Date.now();
+  const slow = setTimeout(() => { if ($app.textContent.includes('불러오는 중')) $app.innerHTML = '<div class="msg">' + esc(T('서버 응답이 느려요. 잠시만 기다려 주세요…')) + '<br><button id="rl" style="margin-top:10px;padding:8px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font:inherit">' + esc(T('다시 시도')) + '</button></div>'; const b = document.getElementById('rl'); if (b) b.onclick = () => location.reload(); }, 6000);
   try {
-    const { data: { session } } = await sb.auth.getSession();
+    const { data: { session } } = await tmo(sb.auth.getSession(), 10000, '로그인 정보');
     if (!session) { $app.innerHTML = `<a href="./">${esc(T('사설방에서 로그인해 주세요.'))}</a>`; return; }
-    const { data: p, error } = await sb.from('profiles').select('id,display_name,status,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single();
-    if (error) throw error; me = p;
+    // 3개를 동시에 요청 (순차 요청보다 훨씬 빠름)
+    const [pr, frr, ttr] = await tmo(Promise.all([
+      sb.from('profiles').select('id,display_name,status,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
+      sb.rpc('my_frames'), sb.rpc('my_titles')]), 15000, '서버');
+    if (pr.error) throw pr.error; me = pr.data;
     if (me.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
-    try { fr = await rpc('my_frames'); me.frame_id = fr.equipped; } catch (_) {}
-    const r = await rpc('my_titles');
+    if (!frr.error && frr.data) { fr = frr.data; me.frame_id = fr.equipped; }
+    if (ttr.error) throw ttr.error;
+    const r = ttr.data || {};
     const known = new Set(TITLES.map(t => t.id));
     owned = new Set((r.owned || []).filter(x => known.has(x)));
     saved = (r.equipped || []).filter(x => owned.has(x)); sel = saved.slice();
     document.getElementById('bar').hidden = false; draw();
+    try { console.log('profile loaded in', Date.now() - t0, 'ms'); } catch (_) {}
   } catch (e) { $app.className = 'msg'; $app.textContent = T('불러오지 못했어요. patch57.sql 이 적용됐는지 확인해 주세요.') + ' ' + (e.message || e); }
+  finally { clearTimeout(slow); }
 })();
 </script></body></html>

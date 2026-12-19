@@ -78,4 +78,5 @@ if (window.SRI) SRI.add({
   '랭크 티어를 달성하면 열려요. 선택한 테두리가 로비·대기실·랭크에서 보여요.': ['Unlocked by reaching a ranked tier. Your frame shows in the lobby, rooms and ranked.', 'ランクティアを達成すると解放されます。選んだ枠はロビー・待機室・ランクで表示されます。'],
   '🔒 랭크 티어를 달성하면 열려요.': ['🔒 Reach this ranked tier to unlock.', '🔒 ランクティアを達成すると解放されます。'],
   '브론즈': ['Bronze', 'ブロンズ'], '실버': ['Silver', 'シルバー'], '골드': ['Gold', 'ゴールド'], '플래티넘': ['Platinum', 'プラチナ'], '다이아': ['Diamond', 'ダイヤ'], '마스터': ['Master', 'マスター'],
+  '서버 응답이 느려요. 잠시만 기다려 주세요…': ['The server is slow. Please wait…', 'サーバーの応答が遅いです。しばらくお待ちください…'], '다시 시도': ['Retry', '再試行'],
 });
