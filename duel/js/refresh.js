@@ -21,6 +21,9 @@ async function refreshRoom() {
     if (rm.data.closed && rm.data.host_id !== me.id) { clearInterval(timer); sessionStorage.setItem('duelMsg', '방장이 방을 닫았습니다.'); location.href = location.pathname; return; }
     const room = rm.data; curRoom = room; const _sc = document.querySelector('.setcard'), prevSet = _sc ? _sc.open : null, _rc = document.querySelector('.repcard'), prevRep = _rc ? _rc.open : false; const present = pl.data.filter(p => p.status !== 'kicked' && p.status !== 'left'), players = present.filter(p => p.status !== 'spectator'), specs = present.filter(p => p.status === 'spectator'), isSpec = specs.some(p => p.profile_id === me.id), sl = so.data, subs = su.data;
     const isHost = room.host_id === me.id, nSongs = room.config.song_count || 2, amIn = players.some(p => p.profile_id === me.id), cap = capOf(room), isQueue = room.mode === 'queue', isFree = room.mode === 'free' || isQueue, queue = (qu && !qu.error && qu.data) || [], preds = (pd && !pd.error && pd.data) || [];
+    if (amIn) window._wasIn = true;
+    // 디스코드 등 다른 앱에 다녀온 뒤 자리에서 빠졌다면(대기실, 잠금 없음) 자동으로 다시 입장
+    if (window._wasIn && window._back && !amIn && room.status === 'waiting' && !room.locked && !room.closed) { window._back = false; sb.rpc('join_room', { p_room: roomId, p_password: null, p_spectate: pcBlock() }).then(r => { if (!r.error) { $app.dataset.sig = ''; refreshRoom(); } }); }
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
     const roundOver = s => !!s.deadline_at && (new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
@@ -251,7 +254,15 @@ async function refreshRoom() {
       if (rounds.length && !finishable && !preview) h += '<button class="ghost btn-block" id="void">경기 무효 처리 · 대기 화면으로</button>';
     }
     if (ranking) {
-      h += `<div class="result"><div class="mute">${room.status === 'done' ? '최종 순위' : (isFree ? '현재 순위 (방장이 종료하면 확정)' : '결과 (방장이 종료하면 확정)')}</div>${rankHtml(ranking, room.config.win)}</div>`;
+      let shBtn = '';
+      if (window.srShare && ranking.length) {
+        const acc3 = room.config.win === 'accuracy', col3 = r => r === 1 ? '#ffd23f' : r === 2 ? '#c0c8d8' : r === 3 ? '#d79a63' : '#8b91a3';
+        window._shr = { title: T('사설방 결과'), sub: room.name || '', file: 'srcup-room', url: location.origin + location.pathname,
+          lines: rounds.map(s => songName(s.song_no)).concat(ranking.map(x => x.rank + '. ' + x.name + ' ' + (x.miss ? (x.ff ? T('기권') : T('미제출')) : (acc3 ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString())))),
+          blocks: [{ t: 'text', text: rounds.map(s => songName(s.song_no)).join(' / '), size: 30, color: '#eceef2', weight: 800 }, { t: 'players', rows: ranking.map(x => ({ rank: x.miss ? '—' : x.rank, name: x.name, img: (players.find(p => p.profile_id === x.id)?.profiles || {}).avatar_url, score: x.miss ? (x.ff ? T('기권') : T('미제출')) : (acc3 ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString()), color: col3(x.rank), me: x.id === me.id })) }] };
+        shBtn = `<button type="button" class="ghost btn-block" id="shareres" style="margin-top:10px">📸 ${esc(T('결과 이미지 저장·공유'))}</button>`;
+      }
+      h += `<div class="result"><div class="mute">${room.status === 'done' ? '최종 순위' : (isFree ? '현재 순위 (방장이 종료하면 확정)' : '결과 (방장이 종료하면 확정)')}</div>${rankHtml(ranking, room.config.win)}${shBtn}</div>`;
     }
     if (verdict) {
       const acc2 = room.config.win === 'accuracy';
@@ -303,3 +314,5 @@ async function refreshRoom() {
   } catch (e) { netFail(e); }
 }
 function tick() { { const f = document.querySelector('[data-dl]'); document.title = f && roomId ? '⏱ ' + fmtLeft(new Date(f.dataset.dl) - Date.now()) + ' · SRCUP' : T('SRCUP 사설방'); } document.querySelectorAll('[data-dl]').forEach(L => { const ms = new Date(L.dataset.dl) - Date.now(); L.textContent = fmtLeft(ms); const bar = L.closest('.timerbar'); if (bar) bar.classList.toggle('warn', ms > 0 && ms < 60000); }); }
+
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#shareres') && window.srShare && window._shr) srShare.open(window._shr); });

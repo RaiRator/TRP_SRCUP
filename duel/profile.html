@@ -51,7 +51,20 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .frgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .frb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);cursor:pointer;text-align:center}
 .frb b{font-size:11.5px;font-weight:700}.frb small{font-size:10px;color:var(--dim)}.frb.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.frb.lock{opacity:.5}
-</style></head><body>
+</style><script>
+// 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
+(function () {
+  var last = '';
+  window.addEventListener('error', function (e) { last = (e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : ''); if (e.target && e.target.src) last = '파일을 불러오지 못함: ' + e.target.src.split('/').slice(-2).join('/'); }, true);
+  window.addEventListener('unhandledrejection', function (e) { last = String(e.reason && e.reason.message || e.reason); });
+  setTimeout(function () {
+    var a = document.getElementById('app'); if (!a || a.textContent.indexOf('불러오는 중') < 0) return;
+    var miss = []; if (typeof supabase === 'undefined') miss.push('supabase(CDN)'); if (!window.SRI) miss.push('hub/i18n.js'); if (!window.DUEL_CONFIG) miss.push('config.js'); if (!window.SRTITLES) miss.push('js/titles.js'); if (!window.srAv) miss.push('js/avatar.js');
+    a.innerHTML = '<div style="padding:16px;line-height:1.6"><b>불러오기가 오래 걸리고 있어요</b><div style="margin:8px 0;font-size:13px;word-break:break-all;opacity:.85">' + (miss.length ? '없는 파일: ' + miss.join(', ') + '<br>' : '') + (last ? '오류: ' + last.replace(/</g, '&lt;') : '') + '</div><button onclick="location.reload()" style="padding:8px 16px;border-radius:10px;border:1px solid #26335a;background:#121a30;color:#e9edf8;font:inherit">새로고침</button></div>';
+  }, 5000);
+})();
+</script>
+</head><body>
 <header><a class="bk" href="./" aria-label="뒤로">←</a><h1>프로필 및 명예 칭호</h1><div class="rt"><span id="lg"></span><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
 <div class="bar" id="bar" hidden><button id="save" disabled>장착 완료</button></div>
@@ -61,6 +74,7 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 <script src="i18n-duel.js"></script>
 <script src="i18n-profile.js"></script>
 <script src="config.js"></script>
+<script src="js/site.js"></script>
 <script src="js/avatar.js"></script>
 <script src="js/titles.js"></script>
 <script>
@@ -69,7 +83,7 @@ const $app = document.getElementById('app'), $err = document.getElementById('err
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = (k, ...a) => SRI.T(k, ...a);
 const IS_PC = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
-const MAX = 3, { TITLES, SERIES, chip } = window.SRTITLES;
+const MAX = 3, { TITLES, SERIES, chip } = window.SRTITLES || { TITLES: [], SERIES: [], chip: () => '' };
 let me = null, owned = new Set(), saved = [], sel = [], fr = { unlocked: [], equipped: null, peak: 0 };
 const FRN = { bronze: ['브론즈', 0], silver: ['실버', 1350], gold: ['골드', 1500], platinum: ['플래티넘', 1650], diamond: ['다이아', 1800], master: ['마스터', 1950] };
 document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : '';
@@ -124,9 +138,10 @@ const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeo
     if (!session) { $app.innerHTML = `<a href="./">${esc(T('사설방에서 로그인해 주세요.'))}</a>`; return; }
     // 3개를 동시에 요청 (순차 요청보다 훨씬 빠름)
     const [pr, frr, ttr] = await tmo(Promise.all([
-      sb.from('profiles').select('id,display_name,status,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
+      sb.from('profiles').select('id,display_name,status,role,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
       sb.rpc('my_frames'), sb.rpc('my_titles')]), 15000, '서버');
     if (pr.error) throw pr.error; me = pr.data;
+    if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
     if (!frr.error && frr.data) { fr = frr.data; me.frame_id = fr.equipped; }
     if (ttr.error) throw ttr.error;

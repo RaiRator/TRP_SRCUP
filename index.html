@@ -771,6 +771,8 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
+  .share-row { margin-top: 12px; display: flex; justify-content: center; }
+  .share-row .btn-small { min-height: 40px; padding: 0 18px; }
   .goal-hint {
     font-size: 12px;
     color: var(--text-dim);
@@ -1208,6 +1210,9 @@
         <span class="goal-value" id="goalClearValue">-</span>
       </div>
     </div>
+    <div class="share-row" id="shareRow" style="display:none;">
+      <button class="btn-primary btn-small" id="shareBtn" type="button">📸 결과 이미지 저장·공유</button>
+    </div>
   </div>
 </div>
 
@@ -1227,6 +1232,7 @@
 
 <footer id="footerNote">같은 곡은 선택한 난이도 풀을 다 뽑기 전까지 다시 나오지 않습니다.</footer>
 
+<script src="share.js" charset="utf-8"></script>
 <script>
 (function () {
   'use strict';
@@ -1332,6 +1338,9 @@
       drum_hint_pool_done: '모든 곡을 다 뽑았습니다. 다시 누르면 처음부터 다시 섞습니다.',
       drum_hint_reset: '중복 방지 목록을 초기화했습니다.',
       result_empty: '아직 뽑은 곡이 없습니다.',
+      share_btn: '📸 결과 이미지 저장·공유',
+      share_title: '랜덤 선곡 결과',
+      share_unit: '내 단위',
       pool_count_label: (remain, total) => `곡 ${remain}개 대기 중 (전체 ${total}개)`,
       pool_count_zero: (n) => `곡 ${n}개 대기 중`,
       btn_reset_pool: '중복 방지 초기화',
@@ -1463,6 +1472,9 @@
       drum_hint_pool_done: 'All songs have been drawn. Press again to reshuffle from the start.',
       drum_hint_reset: 'The no-repeat list has been reset.',
       result_empty: 'No song drawn yet.',
+      share_btn: '📸 Save / share result image',
+      share_title: 'Random Song Result',
+      share_unit: 'My rank',
       pool_count_label: (remain, total) => `${remain} song(s) left (${total} total)`,
       pool_count_zero: (n) => `${n} song(s) left`,
       btn_reset_pool: 'Reset no-repeat',
@@ -1594,6 +1606,9 @@
       drum_hint_pool_done: 'すべての曲を引きました。もう一度押すと最初からシャッフルします。',
       drum_hint_reset: '重複防止リストをリセットしました。',
       result_empty: 'まだ曲を引いていません。',
+      share_btn: '📸 結果画像を保存・共有',
+      share_title: 'ランダム選曲の結果',
+      share_unit: '段位',
       pool_count_label: (remain, total) => `残り ${remain}曲（全${total}曲）`,
       pool_count_zero: (n) => `${n}曲 待機中`,
       btn_reset_pool: '重複防止をリセット',
@@ -1796,6 +1811,7 @@
 
     // 결과가 비어있을 때의 안내문 갱신
     if (els.resultEmpty) els.resultEmpty.textContent = t('result_empty');
+    if (els.shareBtn) els.shareBtn.textContent = t('share_btn');
     if (els.drumHint && !rolling) {
       const total = allSongs.length ? poolIndices(currentPoolMode).length : 0;
       if (total > 0 && remainingIdx.length === 0) {
@@ -1897,6 +1913,8 @@
     drumBtnLabel: document.getElementById('drumBtnLabel'),
     drumHint: document.getElementById('drumHint'),
     resultEmpty: document.getElementById('resultEmpty'),
+    shareRow: document.getElementById('shareRow'),
+    shareBtn: document.getElementById('shareBtn'),
     poolCountLabel: document.getElementById('poolCountLabel'),
     resetPoolBtn: document.getElementById('resetPoolBtn'),
     historyPanel: document.getElementById('historyPanel'),
@@ -3122,6 +3140,28 @@
       </div>
     `;
   }
+
+  // ── 결과 이미지 저장·공유 ─────────────────────────────
+  function syncShareRow() { if (els.shareRow) els.shareRow.style.display = document.querySelector('.result-wrap .song-card') ? '' : 'none'; }
+  new MutationObserver(syncShareRow).observe(document.querySelector('.result-wrap'), { childList: true });
+  syncShareRow();
+  els.shareBtn.addEventListener('click', () => {
+    if (!window.srShare || !lastRenderedSong || !document.querySelector('.result-wrap .song-card')) return;
+    const { song, diffInfo } = lastRenderedSong, tt = songTitles(song);
+    const badge = document.querySelector('.result-wrap .song-diff-badge');
+    const blocks = [{ t: 'song', level: diffInfo.level || '?', diff: tDiff(diffInfo.diffKey), diffColor: badge ? getComputedStyle(badge).backgroundColor : '#e0559c', main: tt.main, sub: tt.sub }];
+    const lines = [tt.main + (tt.sub ? ' (' + tt.sub + ')' : '') + ' · ' + tDiff(diffInfo.diffKey) + ' ★' + (diffInfo.level || '?')];
+    if (els.goalGrid.style.display !== 'none') {
+      const col = el => el.classList.contains('rainbow-perfect') ? '#ff9bd2' : el.classList.contains('gold-clear') ? '#ffd23f' : getComputedStyle(el).color;
+      const items = [[els.goalLabelPlay, els.goalPlayValue], [els.goalLabelMiss, els.goalMissValue], [els.goalLabelClear, els.goalClearValue]].map(([l, v]) => ({ label: l.textContent.trim(), value: v.textContent.trim(), color: col(v) }));
+      const u = document.getElementById('unitSelect'), ut = document.querySelector('.unit-type-btn.active');
+      if (u && u.value) blocks.push({ t: 'text', text: t('share_unit') + ': ' + u.options[u.selectedIndex].text + (ut ? ' · ' + ut.textContent.trim() : ''), size: 28, color: '#8b91a3', align: 'center' });
+      blocks.push({ t: 'goals', items });
+      lines.push(items.map(i => i.label + ' ' + i.value).join(' / '));
+    }
+    const d = new Date();
+    srShare.open({ title: t('share_title'), sub: d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'), blocks, lines, url: srShare.SITE, file: 'srcup-random' });
+  });
 
   function renderHistory() {
     if (history.length === 0) {

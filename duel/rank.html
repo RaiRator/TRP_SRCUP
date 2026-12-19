@@ -98,6 +98,8 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 <script src="i18n-duel.js"></script>
 <script src="i18n-rank.js"></script>
 <script src="config.js"></script>
+<script src="js/site.js"></script>
+<script src="../share.js" charset="utf-8"></script>
 <script src="js/photo.js"></script>
 <script src="js/arena.js"></script>
 <script>
@@ -152,6 +154,7 @@ async function boot() {
     const { data: p, error } = await sb.from('profiles').select('id,display_name,status,role,avatar_url').eq('id', session.user.id).single();
     if (error) throw error;
     me = p;
+    if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.innerHTML = '<div class="card">이용 가능한 상태가 아니에요.</div>'; return; }
     try { poolItems = (await rpc('rank_pool_get')).items || []; await needSongs(poolItems.map(i => i.song_no)); } catch (_) {}
     const st = await rpc('rank_me');
@@ -360,7 +363,17 @@ async function drawMatch(v) {
     <div class="mute">${esc(({ 'forfeit': '상대가 나가서', 'opponent missed deadline': '상대가 마감 안에 제출하지 못해서' })[v.reason] || '')}</div>
     <div class="vs" style="margin-top:10px"><div><span class="mute">나</span><div class="sc ${won ? 'win' : ''}">${fmt(v.my_sc)}</div></div><div><span class="mute">상대</span><div class="sc ${!won && !v.draw ? 'win' : ''}">${fmt(v.opp_sc)}</div></div></div>
     ${v.practice ? '<div class="mute" style="margin-top:12px">연습 매치라 기록되지 않았어요.</div>' : ''}<div style="margin-top:12px;font-size:18px;${v.practice ? 'display:none' : ''}"><b>${fmt(v.my_before)} → ${fmt(v.my_after)}</b><br><span class="dlt ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲ +' : '▼ '}${d}</span></div>
+    ${window.srShare && !v.practice && v.my_sc != null && v.opp_sc != null ? `<button class="full" id="shr" style="margin-top:14px;background:linear-gradient(135deg,#6d3bff,#3aa0e3);color:#fff">📸 ${esc(T('결과 이미지 저장·공유'))}</button>` : ''}
     <button class="go full" id="bk" style="margin-top:14px">돌아가기</button></div>`;
+  const shr = document.getElementById('shr'); if (shr) shr.onclick = () => {
+    const sn = songName(v.song_no), df = v.diff === 'ura' ? T('우라') : T('오니'), dd = v.my_after != null ? v.my_after - v.my_before : 0, rt = x => fmt(v.my_before) + ' → ' + fmt(v.my_after) + ' (' + (dd >= 0 ? '+' : '') + dd + ')';
+    const res = v.draw ? T('무승부') : won ? T('승리!') : T('패배'), d0 = new Date();
+    const mine = { name: me.display_name, img: me.avatar_url, score: fmt(v.my_sc), sub: rt(), me: true, color: v.draw ? '#c0c8d8' : won ? '#ffd23f' : '#8b91a3', rank: v.draw ? '=' : won ? 1 : 2 };
+    const opp = { name: v.opp.name, img: avs[v.opp.id], score: fmt(v.opp_sc), color: v.draw ? '#c0c8d8' : won ? '#8b91a3' : '#ffd23f', rank: v.draw ? '=' : won ? 2 : 1 };
+    srShare.open({ title: T('랭크 매치 결과'), sub: d0.getFullYear() + '.' + String(d0.getMonth() + 1).padStart(2, '0') + '.' + String(d0.getDate()).padStart(2, '0'), file: 'srcup-rank', url: location.origin + location.pathname.replace(/[^/]*$/, ''),
+      lines: [sn + ' (' + df + ')', me.display_name + ' ' + fmt(v.my_sc) + ' vs ' + v.opp.name + ' ' + fmt(v.opp_sc) + ' · ' + res, rt()],
+      blocks: [{ t: 'text', text: sn + ' (' + df + ')', size: 34, color: '#eceef2', weight: 800 }, { t: 'players', rows: won || v.draw ? [mine, opp] : [opp, mine] }, { t: 'text', text: res, size: 40, color: v.draw ? '#c0c8d8' : won ? '#ffd23f' : '#8b91a3', weight: 900, align: 'center' }] });
+  };
   document.getElementById('bk').onclick = toHome;
 }
 function toHome() { stopTimers(); mode = 'home'; mid = null; mv = null; lastSig = ''; clr(); loop(); }

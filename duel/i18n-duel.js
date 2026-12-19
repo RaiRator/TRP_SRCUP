@@ -230,6 +230,7 @@ if (window.SRI) SRI.add({
   '디스코드 채널에 방 알림 보내기': ['Post a notice in the Discord channel', 'Discordチャンネルに部屋を通知する'],
   '🏳️ 기권': ['🏳️ Forfeit', '🏳️ 棄権'],
   '기권': ['Forfeit', '棄権'],
+  '사설방 결과': ['Private Room Result', 'プライベートルーム結果'], '결과 이미지 저장·공유': ['Save / share result image', '結果画像を保存・共有'],
   '기권하면 이 곡의 점수를 제출할 수 없고 순위에서 맨 뒤가 돼요. 기권할까요?': ['If you forfeit you cannot submit a score for this song and rank last. Forfeit?', '棄権するとこの曲のスコアは提出できず、順位は最下位になります。棄権しますか?'],
   '기권할 곡이 없어요.': ['Nothing to forfeit.', '棄権する曲がありません。'],
   '직전 경기 결과': ['Last match result', '直前の試合結果'],

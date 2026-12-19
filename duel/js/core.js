@@ -74,6 +74,7 @@ async function boot() {
       if (error) throw error;
       me = data;
     }
+    if (window.srSite && await srSite(sb, me.role, $app)) return;
     { const av0 = meta.avatar_url || meta.picture; if (av0 && /^https:\/\/cdn\.discordapp\.com\//.test(av0)) { const av = av0.split('?')[0] + '?size=256'; if (me.avatar_url !== av) sb.rpc('set_avatar', { p_url: av }).then(() => {}, () => {}); } }
     if (me.status !== 'approved') { await renderBlocked(); return; }
     await loadSongs();

@@ -45,6 +45,7 @@ if (window.SRI) SRI.add({
   '⚠️ 상대가 내 점수·사진을 의심했어요': ['⚠️ Your opponent questioned your score/photo', '⚠️ 相手があなたのスコア・写真を疑っています'],
   '한 번만 다시 입력할 수 있어요. 한 번 더 문제가 되면 운영진이 검토해요.': ['You can re-enter once. If it is questioned again, admins will review.', '再入力は1回だけできます。もう一度問題になると運営が確認します。'],
   '매치가 무효 처리됐어요': ['The match was voided', 'マッチは無効になりました'], '레이팅 변동은 없어요.': ['No rating change.', 'レーティングの変動はありません。'], '돌아가기': ['Back', '戻る'],
+  '랭크 매치 결과': ['Ranked Match Result', 'ランクマッチ結果'], '결과 이미지 저장·공유': ['Save / share result image', '結果画像を保存・共有'], '우라': ['Ura', '裏'], '오니': ['Oni', '鬼'],
   '무승부': ['Draw', '引き分け'], '승리!': ['Victory!', '勝利!'], '패배': ['Defeat', '敗北'],
   '상대가 나가서': ['Opponent left', '相手が退出したため'], '상대가 마감 안에 제출하지 못해서': ['Opponent missed the deadline', '相手が締切までに提出できなかったため'],
   '{0} 승리!': ['{0} wins!', '{0}の勝利!'], '점수는 두 사람이 모두 제출한 뒤에 공개돼요.': ['Scores are revealed once both players have submitted.', 'スコアは両者が提出した後に公開されます。'],
