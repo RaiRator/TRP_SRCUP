@@ -63,6 +63,10 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 .arena .timer{font-size:15px;margin:4px 0 0}.afight{grid-template-columns:1fr 62px 1fr}
 .arena .stt{position:relative;z-index:1;text-align:center;font-size:12px;color:#e0c98a;margin-top:10px;text-shadow:0 1px 3px #000}
 @media(prefers-reduced-motion:reduce){.torch:before,.fav i,.dfc.fin{animation:none!important}}
+.seasoncard{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;border-color:#6b5220;background:linear-gradient(120deg,#2a2112,#1c1a17)}.seasoncard:active{transform:scale(.99)}
+.schips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.schips::-webkit-scrollbar{display:none}.sch{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--dim);font-size:13px;font-weight:700}.sch.on{border-color:#c9a24a;color:#ffd36b;background:rgba(201,162,74,.12)}
+.seasonhead{background:radial-gradient(120% 100% at 0 0,#3a2a12,#1d1710 60%);border-color:#6b5220}.seasonhead .sn{display:block;font-size:24px;margin:2px 0;background:linear-gradient(180deg,#ffe08a,#e8a21c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.sstat{display:flex;gap:8px;margin-top:10px}.sstat span{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:rgba(0,0,0,.28);font-size:12px;color:var(--dim)}.sstat b{display:block;font-size:20px;color:var(--text)}
+.sfil{position:sticky;top:0;z-index:5;background:var(--bg,#14161c);padding:6px 0 8px;margin-bottom:2px}.sfil input{width:100%;font-family:inherit;font-size:16px;color:var(--text);background:var(--panel-alt);border:1px solid var(--border);border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box}.songgrid .song-card{min-height:0;border-width:1px;border-radius:12px;box-shadow:none;animation:none;margin:0}.lvh{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px;font-weight:800;font-size:15px;color:#ffd36b}.lvh span{font-size:12px;font-weight:600;color:var(--dim)}.songgrid{display:grid;gap:8px;margin:0 0 4px}
 .pool{display:flex;flex-wrap:wrap;gap:6px}.pool span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--panel-alt);border:1px solid var(--border)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
@@ -87,7 +91,7 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 .dlt{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}.dlt.up{background:rgba(46,204,113,.15);color:var(--ok)}.dlt.dn{background:rgba(227,54,74,.15);color:#ff8a82}
 .lrow:active{background:rgba(255,255,255,.03)}
 </style></head><body class="rk"><main>
-<h1><i class="swd">⚔</i> SRCUP <span>랭크</span></h1><div class="row" style="margin-bottom:6px"><a class="pill" href="./" style="flex:none">← 사설방</a></div><div id="err"></div><div id="app">불러오는 중…</div>
+<h1><i class="swd">⚔</i> SRCUP <span>랭크</span></h1><div class="row" id="rowtop" style="margin-bottom:6px"><a class="pill" href="./" style="flex:none">← 사설방</a></div><div id="err"></div><div id="app">불러오는 중…</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../hub/i18n.js"></script>
@@ -105,7 +109,7 @@ const IS_PC = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|i
 const songs = new Map();
 const songName = n => { const s = songs.get(n); return s ? (SRI.lang === 'ko' ? (s.title_ko || s.title) : SRI.lang === 'en' ? (s.title_en || s.title) : s.title) : T('곡 #{0}', n); };
 const ERR = {
-  'rank banned': '랭크 매칭이 제한된 상태예요.', 'already in match': '이미 진행 중인 매치가 있어요.', 'no pool': '이번 주 랭크 곡이 아직 정해지지 않았어요.',
+  'rank banned': '랭크 매칭이 제한된 상태예요.', 'already in match': '이미 진행 중인 매치가 있어요.', 'no pool': '이번 시즌 랭크 곡이 아직 정해지지 않았어요.',
   'not approved': '디스코드 인증이 필요해요.', 'already submitted': '이미 제출했어요. 제출은 한 번만 가능해요.', 'not playing': '지금은 제출할 수 없는 상태예요. (마감됐을 수 있어요)',
   'bad score': '점수는 0~1,100,000 사이 숫자로 입력해 주세요.', 'bad photo': '사진 업로드에 문제가 있어요. 다시 시도해 주세요.', 'already judged': '이미 확인했어요.',
   'cannot resubmit': '다시 입력할 수 없는 상태예요.', 'not confirming': '확인 단계가 아니에요.', 'not accepting': '수락 시간이 지났어요.', 'cannot leave now': '지금은 나갈 수 없어요.'
@@ -152,17 +156,50 @@ async function boot() {
     try { poolItems = (await rpc('rank_pool_get')).items || []; await needSongs(poolItems.map(i => i.song_no)); } catch (_) {}
     const st = await rpc('rank_me');
     const w = new URLSearchParams(location.search).get('watch');
-    if (st.active) { mid = st.active; mode = 'match'; } else if (st.queued) mode = 'queue'; else if (w) { wid = w; mode = 'watch'; }
+    if (st.active) { mid = st.active; mode = 'match'; } else if (st.queued) mode = 'queue'; else if (w) { wid = w; mode = 'watch'; } else if (new URLSearchParams(location.search).get('songs')) mode = 'songs';
     loop();
   } catch (e) { fail(e); $app.innerHTML = ''; }
 }
 
 async function loop() {
-  stopTimers();
+  stopTimers(); { const rt = document.getElementById('rowtop'); if (rt) rt.style.display = mode === 'songs' ? 'none' : ''; }
   if (mode === 'home') return renderHome();
   if (mode === 'queue') return renderQueue();
   if (mode === 'match') return renderMatch();
   if (mode === 'watch') return renderWatch();
+  if (mode === 'songs') return renderSongs(songSeason);
+}
+
+// ───── 시즌 랭크 곡 목록 ─────
+let songSeason = null;
+async function renderSongs(sid) {
+  stopTimers(); lastSig = '';
+  const [info, pool] = await Promise.all([rpc('rank_season_info'), rpc('rank_pool_get', sid ? { p_season: sid } : {})]);
+  await needSongs(pool.items.map(i => i.song_no));
+  songSeason = pool.season.current ? null : pool.season.id;
+  const sel = pool.season, all = [info.current, ...info.past].filter(Boolean);
+  const lv = i => { const s = songs.get(i.song_no); return (s && s[i.diff === 'ura' ? 'ura' : 'oni']) || 0; };
+  const items = [...pool.items].sort((a, b) => lv(b) - lv(a) || String(songName(a.song_no)).localeCompare(String(songName(b.song_no))));
+  const nO = items.filter(i => i.diff !== 'ura').length, nU = items.length - nO;
+  const top = sel.current ? [] : await rpc('rank_season_top', { p_season: sel.id }).catch(() => []);
+  const dt = x => esc(new Date(x).toLocaleDateString(SRI.loc));
+  $app.innerHTML = `<div class="top"><button class="ghost" id="sbk">← ${T('랭크')}</button></div>
+  ${all.length > 1 ? `<div class="schips">${all.map(x => `<button class="sch ${x.id === sel.id ? 'on' : ''}" data-s="${x.id}"><span data-nt>${esc(x.name)}</span>${x.ended_at ? '' : ' · ' + T('진행 중')}</button>`).join('')}</div>` : ''}
+  <div class="card seasonhead"><div class="mute">${sel.current ? T('이번 시즌 랭크 곡') : T('지난 시즌')}</div><b class="sn" data-nt>${esc(sel.name)}</b><div class="mute">${dt(sel.starts_at)} ~ ${sel.ended_at ? dt(sel.ended_at) : T('진행 중')}</div><div class="sstat"><span><b>${items.length}</b> ${T('곡')}</span><span>表 <b>${nO}</b></span><span>裏 <b>${nU}</b></span></div></div>
+  ${items.length > 1 ? `<div class="schips sfil"><button class="sch on" data-f="all">${T('전체')}</button>${[...new Set(items.map(lv))].map(l => `<button class="sch" data-f="${l}">★${l || '?'}</button>`).join('')}</div>` : ''}
+  <div id="sglist">${items.length ? '' : `<div class="card mute">${T('이 시즌에는 곡이 없어요.')}</div>`}</div>
+  ${top.length ? `<h2>${T('시즌 최종 순위')}</h2><div class="card"><table>${top.map((x, i) => `<tr><td style="width:34px" class="mute">${i + 1}</td><td data-nt>${esc(x.name)}</td><td class="mute">${tierOf(x.rating)[1]}</td><td style="text-align:right"><b>${fmt(x.rating)}</b></td></tr>`).join('')}</table></div>` : ''}`;
+  let fd = 'all';
+  const drawList = () => {
+    const list = items.filter(i => fd === 'all' || String(lv(i)) === fd);
+    const by = new Map(); list.forEach(i => { const l = lv(i); if (!by.has(l)) by.set(l, []); by.get(l).push(i); });
+    const box = document.getElementById('sglist'); if (!box || !items.length) return;
+    box.innerHTML = list.length ? [...by.entries()].map(([l, a]) => `<div class="lvh">★${l || '?'}<span>${T('{0}곡', a.length)}</span></div><div class="songgrid">${a.map(i => songCard(i.song_no, i.diff, '', true)).join('')}</div>`).join('') : `<div class="card mute">${T('조건에 맞는 곡이 없어요.')}</div>`;
+  };
+  drawList();
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fd = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); drawList(); });
+  document.getElementById('sbk').onclick = () => { mode = 'home'; songSeason = null; loop(); };
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => renderSongs(+b.dataset.s));
 }
 
 // ───── 홈(마이페이지) ─────
@@ -181,11 +218,12 @@ async function renderHome() {
   ${IS_PC ? '<div class="warn">PC에서는 랭크 매치를 진행할 수 없어요. (공정한 성과 촬영을 위해 모바일만 지원)</div>' : ''}
   <button class="go full" id="find" ${banned || IS_PC ? 'disabled' : ''} style="font-size:18px;min-height:56px">⚔ 랭크 매치 찾기</button>
   ${me.role === 'admin' ? '<button class="ghost full" id="prac" style="margin-top:8px">🤖 연습 매치 (더미 상대 · 기록 안 됨)</button>' : ''}
-  <details class="rules"><summary>규칙 보기</summary><div class="mute" style="line-height:1.7">· 이번 주 랭크 곡 중 1곡이 무작위로 정해져요. 단판, 제한 시간 10분 (그 안에 자유롭게 플레이·재도전)<br>· 점수와 결과 사진은 <b>한 번만</b> 제출할 수 있고, 둘 다 낼 때까지 상대에게 보이지 않아요.<br>· 마감까지 제출하지 못하면 패배, 나가기도 패배예요.</div></details>
+  <details class="rules"><summary>규칙 보기</summary><div class="mute" style="line-height:1.7">· 이번 시즌 랭크 곡 중 1곡이 무작위로 정해져요. 단판, 제한 시간 10분 (그 안에 자유롭게 플레이·재도전)<br>· 점수와 결과 사진은 <b>한 번만</b> 제출할 수 있고, 둘 다 낼 때까지 상대에게 보이지 않아요.<br>· 마감까지 제출하지 못하면 패배, 나가기도 패배예요.</div></details>
   <h2 id="live">🔴 진행 중인 매치</h2><div class="card">${live.filter(l => !l.mine).length ? live.filter(l => !l.mine).map(l => `<div class="lrow" data-w="${l.id}"><div><b data-nt>${esc(l.n1)}</b> <span class="mute">${fmt(l.r1)}</span> vs <b data-nt>${esc(l.n2)}</b> <span class="mute">${fmt(l.r2)}</span><div class="mute"><span data-nt>${esc(songName(l.song_no))}</span> · <span>${l.status === 'playing' ? '플레이 중' : l.status === 'confirming' ? '결과 확인 중' : l.status === 'disputed' ? '운영진 검토 중' : '방금 종료'}</span></div></div><span class="pill">👀</span></div>`).join('') : '<div class="mute">지금 진행 중인 매치가 없어요.</div>'}</div>
-  <h2>이번 주 랭크 곡 (${esc(pool.week)} ~)</h2><div class="card">${pool.items.length ? `<div class="pool">${pool.items.map(i => `<span data-nt>${i.diff === 'ura' ? '裏' : '表'} ${esc(songName(i.song_no))}</span>`).join('')}</div>` : '<div class="mute">아직 정해지지 않았어요.</div>'}</div>
+  <h2>${T('이번 시즌 랭크 곡')}</h2><div class="card seasoncard" id="songsgo" role="button" tabindex="0"><div><b data-nt>${esc(pool.season.name)}</b><div class="mute">${esc(new Date(pool.season.starts_at).toLocaleDateString(SRI.loc))} ~ · ${T('{0}곡', pool.items.length)}</div></div><span class="pill">${T('곡 목록 보기')} ›</span></div>
   <h2>최근 경기</h2><div class="card">${hist.length ? `<table>${hist.map(h => `<tr><td class="res ${h.result}">${h.result === 'win' ? '승' : h.result === 'loss' ? '패' : '무'}</td><td data-nt>${esc(h.opp)}<div class="mute" data-nt>${esc(songName(h.song_no))}</div></td><td style="text-align:right">${fmt(h.my_sc)}<div class="mute">vs ${fmt(h.opp_sc)}</div></td><td style="text-align:right" class="mute">${h.after != null ? (h.after - h.before >= 0 ? '+' : '') + (h.after - h.before) : ''}</td></tr>`).join('')}</table>` : '<div class="mute">아직 경기가 없어요.</div>'}</div>
-  <h2>순위 (배치 완료자 상위 50)</h2><div class="card">${top.length ? `<table>${top.map((x, i) => `<tr><td style="width:34px" class="mute">${i + 1}</td><td data-nt>${esc(x.name)}</td><td class="mute">${tierOf(x.rating)[1]}</td><td style="text-align:right"><b>${fmt(x.rating)}</b></td></tr>`).join('')}</table>` : '<div class="mute">아직 순위가 없어요.</div>'}</div>`;
+  <h2>${T('순위 (배치 완료자 상위 50)')} · <span data-nt>${esc(pool.season.name)}</span></h2><div class="card">${top.length ? `<table>${top.map((x, i) => `<tr><td style="width:34px" class="mute">${i + 1}</td><td data-nt>${esc(x.name)}</td><td class="mute">${tierOf(x.rating)[1]}</td><td style="text-align:right"><b>${fmt(x.rating)}</b></td></tr>`).join('')}</table>` : '<div class="mute">아직 순위가 없어요.</div>'}</div>`;
+  const sg = document.getElementById('songsgo'); if (sg) sg.onclick = () => { mode = 'songs'; loop(); };
   document.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { wid = x.dataset.w; mode = 'watch'; loop(); });
   if (location.hash === '#live') { const e = document.getElementById('live'); if (e) e.scrollIntoView(); }
   const nr = document.getElementById('nread'); if (nr) nr.onclick = async () => { await rpc('notice_read').catch(fail); renderHome(); };
