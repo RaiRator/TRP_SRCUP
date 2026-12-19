@@ -2,7 +2,7 @@
 function startChat() {
   const box = document.getElementById('chat'), fab = document.getElementById('chatfab'), sheet = document.getElementById('chatsheet'), log = document.getElementById('chatlog'), badge = document.getElementById('chatbadge');
   let lastId = 0, seen = 0, count = 0;
-  box.hidden = false;
+  box.hidden = false; fab.hidden = false;
   const draw = rows => {
     const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
     log.innerHTML = rows.map(m => `<div class="msg${m.profile_id === me.id ? ' mine' : ''}"><small>${esc(m.profiles?.display_name || '?')}</small>${esc(m.body)}</div>`).join('') || '<div class="mute">첫 메시지를 남겨 보세요.</div>';

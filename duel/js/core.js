@@ -77,11 +77,13 @@ async function boot() {
     { const av0 = meta.avatar_url || meta.picture; if (av0 && /^https:\/\/cdn\.discordapp\.com\//.test(av0)) { const av = av0.split('?')[0] + '?size=256'; if (me.avatar_url !== av) sb.rpc('set_avatar', { p_url: av }).then(() => {}, () => {}); } }
     if (me.status !== 'approved') { await renderBlocked(); return; }
     await loadSongs();
+    document.body.classList.add('sub');
     roomId ? renderRoom() : renderLobby();
   } catch (e) { fail(e); }
 }
 
 function renderLogin(msg) {
+  document.body.classList.remove('sub');
   $app.innerHTML = '<div class="card loginc"><a class="joinlink" href="' + esc((window.SRCUP && SRCUP.links && SRCUP.links.discord) || '#') + '" target="_blank" rel="noopener">SRCUP 디스코드에 참여하세요!</a><button id="go" class="btn-block">디스코드로 로그인</button><p class="mute" style="font-size:12px;margin-top:10px">만 14세 이상 이용 가능합니다.</p>' + srLinks() + '<p class="mute">' + esc(msg || '') + '</p></div>';
   document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds guilds.members.read', redirectTo: location.origin + location.pathname } });
 }

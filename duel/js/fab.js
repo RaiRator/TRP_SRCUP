@@ -58,7 +58,7 @@ function fabUpdate(d) {
   const isGo = d.isHost && d.allReady && d.canGo;
   rf.classList.toggle('on', !d.isHost && !!d.iReady); rf.classList.toggle('go', isGo);
   const bd = document.getElementById('readybadge'); bd.hidden = !d.showReady || isGo; bd.textContent = d.readyN + '/' + d.readyTot;
-  rf.firstChild.nodeValue = isGo ? 'GO!' : d.isHost ? '▶' : '✅';
+  rf.firstChild.nodeValue = isGo ? 'GO!' : d.isHost ? T('▶ 시작') : T('✅ 준비');
   sf.onclick = () => { fabMode = 'song'; sheet.hidden = false; document.getElementById('chatsheet').hidden = true; fabRender(); };
   rf.onclick = async () => {
     if (isGo && !(d.forceAt && d.forceAt > Date.now())) { rf.disabled = true; try { await fabRpc('start_play', { p_room: d.room }); } catch (e) {} rf.disabled = false; return; }

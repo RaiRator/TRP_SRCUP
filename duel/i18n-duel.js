@@ -252,7 +252,7 @@ if (window.SRI) SRI.add({
   '곧 시작합니다': ['Starting soon', 'まもなく開始します'],
   '준비하지 않은 사람은 관전으로 전환돼요.': ['Players who are not ready will become spectators.', '準備していない人は観戦に切り替わります。'],
   '시작 취소': ['Cancel start', '開始をキャンセル'],
-  '시작': ['Start', '開始'],
+  '시작': ['Start', '開始'], '▶ 시작': ['▶ Start', '▶ 開始'], '방 코드를 복사했어요.': ['Room code copied.', 'ルームコードをコピーしました。'], '방 코드 복사': ['Copy room code', 'ルームコードをコピー'],
   '현재 인원으로 시작': ['Start with current players', '現在の人数で開始'],
   '레디 하지 않은 플레이어가 있습니다!': ['Some players are not ready!', '準備していないプレイヤーがいます！'],
   '이대로 진행하시겠습니까?': ['Start anyway?', 'このまま進めますか？'],

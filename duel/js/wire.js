@@ -44,6 +44,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-pred]').forEach(b => b.onclick = () => rpc('predict', { p_room: roomId, p_ord: Number(b.dataset.ord), p_pick: b.dataset.pred }));
   document.querySelectorAll('[data-qdel]').forEach(b => b.onclick = () => rpc('queue_remove', { p_room: roomId, p_id: Number(b.dataset.qdel) }));
   const iv = q('#invite'); if (iv) iv.onclick = async () => { const url = location.origin + location.pathname + '?room=' + roomId; try { if (navigator.share) { await navigator.share({ title: 'SRCUP', url }); return; } await navigator.clipboard.writeText(url); toast(T('초대 링크를 복사했어요.'), 'good'); } catch (e) { try { prompt(url, url); } catch (x) {} } };
+  const cc = q('#codecopy'); if (cc) cc.onclick = async () => { const code = cc.dataset.code || ''; try { await navigator.clipboard.writeText(code); } catch (e) { try { const t = document.createElement('textarea'); t.value = code; t.style.cssText = 'position:fixed;left:-999px;opacity:0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } catch (x) {} } toast(T('방 코드를 복사했어요.'), 'good'); };
   const f = q('#fin'); if (f) f.onclick = () => rpc('finish_room', { p_room: roomId, p_void: false });
   const v = q('#void'); if (v) v.onclick = () => rpc('reset_room', { p_room: roomId });
   document.querySelectorAll('input[type=file]').forEach(i => { i.onclick = () => { pickHold = Date.now() + 180000; }; i.onchange = () => { pickHold = 0;
