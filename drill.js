@@ -22,7 +22,7 @@
       need_unit: '목표 모드를 쓰려면 위에서 "내 단위"를 먼저 골라주세요.',
       running: '도전 중', time_over: '시간 종료! 지금 결과를 제출하세요', late: '제출 가능 시간이 지났어요. 이번 도전은 기록되지 않아요.',
       left: '제출 마감까지', song: '곡', goal: '목표', goal_clear: '완주(클리어)', goal_normal: function (m, b) { return '가 ' + m + '개 이내 · 불가 ' + b + '개 이내'; },
-      cnt_miss: '내 결과: 가', cnt_bad: '불가', cleared: '완주했어요', photo: '결과 화면 사진', photo_pick: '사진 고르기',
+      cnt_miss: '내 결과: 가', cnt_bad: '불가', cleared: '완주했어요', photo_take: '📷 결과 화면 사진 찍기', photo_ok: '✅ 사진 선택됨 (다시 찍으려면 누르세요)',
       submit: '기록 제출', giveup: '포기하고 닫기', close: '닫기',
       norec: '이번 도전은 기록되지 않아요', not_approved: '승인된 SR컵 멤버만 기록할 수 있어요',
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
@@ -40,7 +40,7 @@
       need_unit: 'Choose "My rank" above first to use goal mode.',
       running: 'In progress', time_over: 'Time is up! Submit your result now', late: 'The submission window has passed. This run will not be recorded.',
       left: 'Submission closes in', song: 'Song', goal: 'Goal', goal_clear: 'Clear the song', goal_normal: function (m, b) { return 'Within ' + m + ' Good · ' + b + ' Bad'; },
-      cnt_miss: 'My result: Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo: 'Result screen photo', photo_pick: 'Choose photo',
+      cnt_miss: 'My result: Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo_take: '📷 Take a photo of the result screen', photo_ok: '✅ Photo selected (tap to retake)',
       submit: 'Submit', giveup: 'Give up and close', close: 'Close',
       norec: 'This run will not be recorded', not_approved: 'Only approved SR Cup members can record',
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
@@ -58,7 +58,7 @@
       need_unit: '目標モードを使うには、先に「自分の段位」を選んでください。',
       running: '挑戦中', time_over: '時間終了！結果を提出してください', late: '提出可能時間が過ぎました。今回は記録されません。',
       left: '提出締切まで', song: '曲', goal: '目標', goal_clear: 'クリア', goal_normal: function (m, b) { return '可 ' + m + ' 個以内 · 不可 ' + b + ' 個以内'; },
-      cnt_miss: '自分の結果: 可', cnt_bad: '不可', cleared: 'クリアした', photo: '結果画面の写真', photo_pick: '写真を選ぶ',
+      cnt_miss: '自分の結果: 可', cnt_bad: '不可', cleared: 'クリアした', photo_take: '📷 結果画面の写真を撮る', photo_ok: '✅ 写真を選択済み（撮り直すにはタップ）',
       submit: '提出', giveup: '諦めて閉じる', close: '閉じる',
       norec: '今回は記録されません', not_approved: '承認済みのSR杯メンバーのみ記録できます',
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
@@ -103,8 +103,12 @@
     '.dr-form{display:flex;flex-direction:column;gap:8px}',
     '.dr-inrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}',
     '.dr-inrow input[type=number]{width:84px;background:var(--panel-alt);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;font-size:14px;font-family:inherit}',
-    '.dr-photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}',
-    '.dr-photo img{max-height:90px;border-radius:6px;border:1px solid var(--border)}',
+    '.dr-photo{display:flex;flex-direction:column;gap:8px;font-size:13px}',
+    '.dr-photo img{max-height:140px;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--border);align-self:center}',
+    '.dr-file{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:2px dashed var(--blue);border-radius:12px;color:var(--blue);font-weight:700;cursor:pointer;text-align:center;padding:10px;transition:background .2s,transform .12s}',
+    '.dr-file:active{transform:scale(.98)}',
+    '.dr-file.has{border-style:solid;background:#12293d;color:#cfe8fb}',
+    '.dr-file input{display:none}',
     '.dr-btns{display:flex;gap:8px;flex-wrap:wrap}',
     '.dr-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--panel-alt);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}',
     '.dr-btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}',
@@ -202,7 +206,7 @@
       html += '<div class="dr-form">';
       if (g.kind === 'clear') html += '<label class="dr-inrow"><input type="checkbox" id="drClr"> ' + esc(T('cleared')) + '</label>';
       else html += '<div class="dr-inrow">' + esc(T('cnt_miss')) + ' <input type="number" id="drMiss" min="0" max="3000" inputmode="numeric" value="0"> ' + esc(T('cnt_bad')) + ' <input type="number" id="drBad" min="0" max="3000" inputmode="numeric" value="0"></div>';
-      html += '<div class="dr-photo"><span>' + esc(T('photo')) + '</span><input type="file" id="drFile" accept="image/*"><img id="drPrev" alt="" hidden></div>' +
+      html += '<div class="dr-photo"><label class="dr-file" id="drFB"><span id="drFN">' + esc(T('photo_take')) + '</span><input type="file" id="drFile" accept="image/*" capture="environment"></label><img id="drPrev" alt="" hidden></div>' +
         '<div class="dr-msg" id="drErr"></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn pri" id="drSubmit">' + esc(T('submit')) + '</button><button type="button" class="dr-btn" id="drGive">' + esc(T('giveup')) + '</button></div></div>';
     } else {
@@ -212,7 +216,10 @@
     var give = $('drGive'); if (give) give.onclick = function () { abandon(); };
     var sub = $('drSubmit'); if (sub) sub.onclick = submit;
     var f = $('drFile'); if (f) f.onchange = function () {
-      var pv = $('drPrev'); if (f.files && f.files[0]) { pv.src = URL.createObjectURL(f.files[0]); pv.hidden = false; } else pv.hidden = true;
+      var pv = $('drPrev'), has = !!(f.files && f.files[0]);
+      if (has) { pv.src = URL.createObjectURL(f.files[0]); pv.hidden = false; } else pv.hidden = true;
+      $('drFB').classList.toggle('has', has);
+      $('drFN').textContent = has ? T('photo_ok') : T('photo_take');
     };
     if (p !== 'late') startTick();
     tick();
