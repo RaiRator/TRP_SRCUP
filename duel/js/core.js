@@ -42,6 +42,13 @@ async function loadSongs() {
 const SRI_LANG = () => (window.SRI && SRI.lang) || 'ko';
 const songName = n => { const s = songs.get(n); return s ? (SRI_LANG() === 'ko' ? (s.title_ko || s.title) : SRI_LANG() === 'en' ? (s.title_en || s.title) : s.title) : T('곡 #{0}', n); };
 
+// 결과 이미지(share.js)용 곡 카드 블록
+function songBlk(no, diff) {
+  const s = songs.get(no), nm = songName(no);
+  if (!s) return { t: 'text', text: nm, size: 34, color: '#eceef2', weight: 800 };
+  const ura = diff === 'ura', jp = s.title || nm;
+  return { t: 'song', level: s[ura ? 'ura' : 'oni'] ?? '?', diff: T(ura ? '우라' : '오니'), diffColor: ura ? '#7b4fd6' : '#e0559c', main: jp, sub: nm !== jp ? nm : '' };
+}
 async function boot() {
   try {
     try { const m = sessionStorage.getItem('duelMsg'); if (m) { sessionStorage.removeItem('duelMsg'); fail({ message: m }); } } catch (_) {}

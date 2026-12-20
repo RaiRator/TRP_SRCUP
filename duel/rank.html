@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 .fav{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;border:3px solid #c9a24a;background:linear-gradient(145deg,#2d4f8a,#1a2a4a)}
 .fgt.R .fav{background:linear-gradient(145deg,#8a2d3d,#4a1a24)}
 .fav img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;z-index:1}.fav .fin{position:relative}
-.fav i{z-index:2;position:absolute;top:-20px;font-style:normal;font-size:22px;animation:crown .6s cubic-bezier(.2,1.6,.4,1) both}
+.fav .deco{position:absolute;width:122%;height:122%;left:-11%;top:-11%;z-index:3;pointer-events:none;max-width:none}.fav.hasdeco{border-color:transparent!important}.fav i{z-index:4;position:absolute;top:-20px;font-style:normal;font-size:22px;animation:crown .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes crown{from{transform:translateY(-14px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 .frt{font-size:12px;color:#c9b27a}
 .fsc{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -131,7 +131,8 @@ const urlCache = {};
 async function photoUrl(p) { if (!p) return null; if (urlCache[p]) return urlCache[p]; const r = await sb.storage.from('results').createSignedUrl(p, 3600); return (urlCache[p] = r.data?.signedUrl || null); }
 const songBox = (no, diff) => songCard(no, diff, '', true);
 const avs = {};
-async function needAv(ids) { const miss = [...new Set(ids.filter(x => x && !(x in avs)))]; if (!miss.length) return; miss.forEach(x => avs[x] = null); try { const { data } = await sb.from('profiles').select('id,avatar_url').in('id', miss); (data || []).forEach(r => avs[r.id] = r.avatar_url || null); } catch (_) {} }
+const pfs = {};
+async function needAv(ids) { const miss = [...new Set(ids.filter(x => x && !(x in avs)))]; if (!miss.length) return; miss.forEach(x => avs[x] = null); try { const { data } = await sb.from('profiles').select('id,avatar_url,avatar_deco,show_deco,frame_id').in('id', miss); (data || []).forEach(r => { avs[r.id] = r.avatar_url || null; pfs[r.id] = r; }); } catch (_) {} }
 
 const SRI_LANG = () => SRI.lang, SRI_KO = SRI.lang === 'ko';
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
@@ -151,7 +152,7 @@ async function boot() {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { $app.innerHTML = '<div class="card">먼저 <a href="./" style="color:var(--blue)">사설방</a>에서 로그인해 주세요.</div>'; return; }
-    const { data: p, error } = await sb.from('profiles').select('id,display_name,status,role,avatar_url').eq('id', session.user.id).single();
+    const { data: p, error } = await sb.from('profiles').select('id,display_name,status,role,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single();
     if (error) throw error;
     me = p;
     if (window.srSite && await srSite(sb, me.role, $app)) return;
@@ -269,8 +270,8 @@ function renderWatch() {
       else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxw = new Promise(r => fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2, practice: v.practice, a1: avs[v.p1], a2: avs[v.p2], song: v.song_no ? songName(v.song_no) + ' (' + (v.diff === 'ura' ? T('우라') : T('오니')) + ')' : '' }, r));
       if (fxw) { fxBusy = true; try { await fxw; } finally { fxBusy = false; } }
             $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div>` + arenaHdr(
-        { n: v.n1, av: avs[v.p1], r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
-        { n: v.n2, av: avs[v.p2], r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
+        { n: v.n1, av: avs[v.p1], p: pfs[v.p1], r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
+        { n: v.n2, av: avs[v.p2], p: pfs[v.p2], r: v.r2, sc: rv ? fmt(v.sc2) : (v.sub2 ? '✅' : '⏳'), win: w2, lose: w1, delta: v.status === 'done' ? v.d2 : null },
         { song: songBox(v.song_no, v.diff), mid: v.status === 'playing' ? '<div class="timer" id="tm">--</div>' : '', foot: `<div class="stt">${st}${v.status === 'done' ? ' · ' + (v.draw ? '무승부' : T('{0} 승리!', esc(w1 ? v.n1 : v.n2))) : ''}</div>` }) +
         `<div class="mute">점수는 두 사람이 모두 제출한 뒤에 공개돼요.</div>`;
       document.getElementById('wb').onclick = () => { stopTimers(); mode = 'home'; wid = null; history.replaceState(null, '', location.pathname); loop(); };
@@ -314,7 +315,7 @@ async function renderMatch() {
 const oppLine = v => `<div class="mute">상대 <b data-nt style="color:var(--text)">${esc(v.opp.name)}</b> · ${fmt(v.opp.rating)}</div>`;
 async function drawMatch(v) {
   const dn = v.status === 'done', mw = dn && !v.draw && v.winner === me.id, ow = dn && !v.draw && v.winner !== me.id;
-  const hdr = arenaHdr({ n: me.display_name, av: me.avatar_url, r: v.my_before ?? v.me_rating, win: mw, lose: ow, delta: dn && v.my_after != null && !v.practice ? v.my_after - v.my_before : null }, { n: v.opp.name, av: avs[v.opp.id], r: v.opp.rating, win: ow, lose: mw }, { song: v.song_no ? songBox(v.song_no, v.diff) : '', foot: v.status === 'playing' ? `<div class="tmr"><span>${esc(T('남은 시간'))}</span><div class="timer" id="tm">--</div></div>` : '' });
+  const hdr = arenaHdr({ n: me.display_name, av: me.avatar_url, p: me, r: v.my_before ?? v.me_rating, win: mw, lose: ow, delta: dn && v.my_after != null && !v.practice ? v.my_after - v.my_before : null }, { n: v.opp.name, av: avs[v.opp.id], p: pfs[v.opp.id], r: v.opp.rating, win: ow, lose: mw }, { song: v.song_no ? songBox(v.song_no, v.diff) : '', foot: v.status === 'playing' ? `<div class="tmr"><span>${esc(T('남은 시간'))}</span><div class="timer" id="tm">--</div></div>` : '' });
   const pbn = v.practice ? '<div class="warn" style="text-align:center">🤖 연습 매치예요. 결과·레이팅·전적에 반영되지 않아요.</div>' : '';
   if (v.status === 'accepting') {
     $app.innerHTML = `<div class="card" style="text-align:center"><b style="font-size:20px">상대를 찾았어요!</b><div style="margin:8px 0" data-nt>${esc(v.opp.name)} · ${fmt(v.opp.rating)}</div><div class="timer" id="tm">--</div>
@@ -372,7 +373,7 @@ async function drawMatch(v) {
     const opp = { name: v.opp.name, img: avs[v.opp.id], score: fmt(v.opp_sc), color: v.draw ? '#c0c8d8' : won ? '#8b91a3' : '#ffd23f', rank: v.draw ? '=' : won ? 2 : 1 };
     srShare.open({ title: T('랭크 매치 결과'), sub: d0.getFullYear() + '.' + String(d0.getMonth() + 1).padStart(2, '0') + '.' + String(d0.getDate()).padStart(2, '0'), file: 'srcup-rank', url: location.origin + location.pathname.replace(/[^/]*$/, ''),
       lines: [sn + ' (' + df + ')', me.display_name + ' ' + fmt(v.my_sc) + ' vs ' + v.opp.name + ' ' + fmt(v.opp_sc) + ' · ' + res, rt()],
-      blocks: [{ t: 'text', text: sn + ' (' + df + ')', size: 34, color: '#eceef2', weight: 800 }, { t: 'players', rows: won || v.draw ? [mine, opp] : [opp, mine] }, { t: 'text', text: res, size: 40, color: v.draw ? '#c0c8d8' : won ? '#ffd23f' : '#8b91a3', weight: 900, align: 'center' }] });
+      blocks: [songBlk(v.song_no, v.diff), { t: 'players', rows: won || v.draw ? [mine, opp] : [opp, mine] }, { t: 'text', text: res, size: 40, color: v.draw ? '#c0c8d8' : won ? '#ffd23f' : '#8b91a3', weight: 900, align: 'center' }] });
   };
   document.getElementById('bk').onclick = toHome;
 }

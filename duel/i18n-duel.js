@@ -230,6 +230,7 @@ if (window.SRI) SRI.add({
   '디스코드 채널에 방 알림 보내기': ['Post a notice in the Discord channel', 'Discordチャンネルに部屋を通知する'],
   '🏳️ 기권': ['🏳️ Forfeit', '🏳️ 棄権'],
   '기권': ['Forfeit', '棄権'],
+  '플레이할 수 없거나 미수록·삭제된 곡이면 방장이 바로 다시 뽑을 수 있어요.': ['If a song cannot be played or is missing/removed, the host can reroll it right away.', 'プレイできない・未収録・削除された曲は、ホストがすぐに引き直せます。'], '곡 리롤': ['Reroll song', '曲を引き直す'], '곡에 문제가 있으면 방장에게 리롤을 요청하세요.': ['If there is a problem with the song, ask the host to reroll.', '曲に問題があれば、ホストにリロールを依頼してください。'],
   '사설방 결과': ['Private Room Result', 'プライベートルーム結果'], '결과 이미지 저장·공유': ['Save / share result image', '結果画像を保存・共有'],
   '기권하면 이 곡의 점수를 제출할 수 없고 순위에서 맨 뒤가 돼요. 기권할까요?': ['If you forfeit you cannot submit a score for this song and rank last. Forfeit?', '棄権するとこの曲のスコアは提出できず、順位は最下位になります。棄権しますか?'],
   '기권할 곡이 없어요.': ['Nothing to forfeit.', '棄権する曲がありません。'],

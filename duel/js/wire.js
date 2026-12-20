@@ -33,7 +33,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-specgo]').forEach(b => b.addEventListener('click', () => rpc('set_spectate', { p_room: roomId, p_on: true })));
   const redraw = () => { $app.dataset.sig = ''; refreshRoom(); };
   const bb = q('#byebye'); if (bb) bb.onclick = () => q('#leave').click();
-  const rr = q('#rr'); if (rr) rr.onclick = () => rpc('vote_reroll', { p_room: roomId, p_on: rr.dataset.on === '1' });
+  const rr = q('#rr'); if (rr) rr.onclick = () => rpc('host_reroll', { p_room: roomId });
   const spb = q('#spec'); if (spb) spb.onclick = () => { rpc('set_spectate', { p_room: roomId, p_on: true }); };
   const usp = q('#unspec'); if (usp) usp.onclick = () => rpc('set_spectate', { p_room: roomId, p_on: false });
   const rdy = q('#ready'); if (rdy) rdy.onclick = () => rpc('set_ready', { p_room: roomId, p_ready: rdy.dataset.on === '1' });
