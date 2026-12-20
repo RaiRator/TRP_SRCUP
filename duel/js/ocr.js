@@ -43,4 +43,28 @@
       const n = document.createElement('div'); n.textContent = t('틀릴 수 있어요. 사진과 꼭 비교해 보세요.'); box.appendChild(n);
     } catch (e) { box.remove(); }
   });
+
+  // 결과 화면에서 읽은 숫자 집합 (가/불가 자동 확인용). 휴대폰 안에서만 처리된다.
+  async function tokens(file) {
+    const T = await lib(), imgs = await prep(file), set = new Set();
+    const worker = await T.createWorker('eng');
+    try {
+      for (const [i, psm] of [[0, '11'], [1, '11'], [2, '11'], [0, '6']]) {
+        await worker.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: psm });
+        const { data } = await worker.recognize(imgs[i]);
+        (data.words || []).forEach(w => { const t = (w.text || '').replace(/\D/g, ''); if (t && t.length <= 7) set.add(+t); });
+      }
+    } finally { try { await worker.terminate(); } catch (_) {} }
+    return set;
+  }
+  // 良(=노트 수-가-불가)·가·불가 세 숫자가 모두 사진에서 읽히면 통과. 못 읽으면 운영진 확인으로 넘어간다.
+  window.SROcr = {
+    check: async function (file, notes, ok, ng) {
+      try {
+        const good = notes - ok - ng; if (!(notes > 0) || good < 0) return false;
+        const set = await tokens(file);
+        return set.has(good) && set.has(ok) && set.has(ng);
+      } catch (_) { return false; }
+    }
+  };
 })();

@@ -28,7 +28,7 @@
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
       err_num: '가·불가 개수를 숫자로 적어주세요', err_up: '사진 업로드에 실패했어요. 다시 시도해주세요', err_sub: '제출에 실패했어요',
       err_time: '제출 가능 시간이 지났어요', err_done: '이미 제출했어요',
-      sending: '올리는 중…', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 적으면 정확도가 정확히 반영돼요 · 비우면 80%로 계산', br_fc: '풀콤보', br_pf: '전량', sent: '✅ 기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
+      sending: '올리는 중…', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 적으면 정확도가 정확히 반영돼요 · 비우면 80%로 계산', br_fc: '풀콤보', br_pf: '전량', sent: '✅ 기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', ocr_run: '📷 사진에서 가/불가를 자동으로 확인하는 중… (처음에는 조금 걸려요)', ocr_pass: '✅ 사진과 입력값이 일치해요. 기록에 반영됐어요!', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
       ask_abandon: '진행 중인 도전이 있어요. 포기하고 새 곡을 뽑을까요?',
       mine_title: '내 도전 기록', mine_total: function (n) { return '확인된 기록 ' + n + '곡'; }, mine_empty: '아직 기록이 없어요.',
       oni: '오니', ura: '우라', tries: function (n) { return n + '회'; }
@@ -46,7 +46,7 @@
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
       err_num: 'Enter the counts as numbers', err_up: 'Photo upload failed. Please try again', err_sub: 'Submission failed',
       err_time: 'The submission window has passed', err_done: 'Already submitted',
-      sending: 'Uploading…', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) fill in for exact accuracy · blank counts as 80%', br_fc: 'Full combo', br_pf: 'All perfect', sent: '✅ Result submitted', pend: 'It counts once the staff verify your photo.', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
+      sending: 'Uploading…', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) fill in for exact accuracy · blank counts as 80%', br_fc: 'Full combo', br_pf: 'All perfect', sent: '✅ Result submitted', pend: 'It counts once the staff verify your photo.', ocr_run: '📷 Checking the numbers in your photo… (may take a moment)', ocr_pass: '✅ Photo matches your numbers. Recorded!', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
       ask_abandon: 'A run is in progress. Give up and draw a new song?',
       mine_title: 'My records', mine_total: function (n) { return 'Verified records: ' + n + ' songs'; }, mine_empty: 'No records yet.',
       oni: 'Oni', ura: 'Ura', tries: function (n) { return n + ' run(s)'; }
@@ -64,7 +64,7 @@
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
       err_num: '数字で入力してください', err_up: '写真のアップロードに失敗しました', err_sub: '提出に失敗しました',
       err_time: '提出可能時間が過ぎました', err_done: '提出済みです',
-      sending: 'アップロード中…', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) 入力すると正確な精度で反映 · 空欄は80%で計算', br_fc: 'フルコンボ', br_pf: '全良', sent: '✅ 結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
+      sending: 'アップロード中…', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) 入力すると正確な精度で反映 · 空欄は80%で計算', br_fc: 'フルコンボ', br_pf: '全良', sent: '✅ 結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', ocr_run: '📷 写真の数字を自動確認中…（初回は少し時間がかかります）', ocr_pass: '✅ 写真と入力値が一致しました。記録に反映されました！', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
       ask_abandon: '挑戦中です。諦めて新しい曲を引きますか？',
       mine_title: 'マイ記録', mine_total: function (n) { return '確認済みの記録 ' + n + '曲'; }, mine_empty: 'まだ記録がありません。',
       oni: '鬼', ura: '裏', tries: function (n) { return n + '回'; }
@@ -196,7 +196,7 @@
       }
       var badges = (r.perfect ? '🌈 ' + T('br_pf') + ' ' : '') + (r.fc ? '✨ ' + T('br_fc') : '');
       panelEl.innerHTML = '<div class="dr-song">' + esc(titleOf(g)) + '</div><div class="dr-res"><div class="dr-xp" style="font-size:22px">' + esc(T('sent')) + '</div>' +
-        (badges ? '<div class="dr-msg warn">' + esc(badges) + '</div>' : '') + '<div class="dr-msg">' + esc(T('pend')) + '</div></div>' +
+        (badges ? '<div class="dr-msg warn">' + esc(badges) + '</div>' : '') + '<div class="dr-msg">' + esc(cur.ocr === 'run' ? T('ocr_run') : cur.ocr === 'pass' ? T('ocr_pass') : T('pend')) + '</div></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn" id="drClose">' + esc(T('close')) + '</button></div>';
       $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
       stopTick(); return;
@@ -300,6 +300,21 @@
     }).catch(function () { return file; });
   }
 
+  // 사진 속 良·가·불가가 입력값과 맞으면 운영진 확인 없이 반영한다 (통과 못 하면 운영진이 확인).
+  function autoCheck(rec, file, miss, bad, result) {
+    if (!result || !result.success || miss == null || bad == null || !window.SROcr) return;
+    sb.from('song_grades').select('notes').eq('song_no', rec.songNo).eq('diff', rec.diff).maybeSingle().then(function (r) {
+      var notes = r && r.data && r.data.notes; if (!notes) return;
+      rec.ocr = 'run'; if (cur === rec) render();
+      return window.SROcr.check(file, notes, miss, bad).then(function (ok) {
+        if (!ok) { rec.ocr = ''; if (cur === rec) render(); return; }
+        return sb.rpc('stat_ocr_pass', { p_kind: 'drill', p_id: rec.id }).then(function (x) {
+          rec.ocr = (x && x.data === 'auto') ? 'pass' : ''; if (cur === rec) render();
+        });
+      });
+    }).catch(function () { rec.ocr = ''; if (cur === rec) render(); });
+  }
+
   function submit() {
     var errEl = $('drErr'), btn = $('drSubmit');
     function fail(msg) { errEl.className = 'dr-msg err'; errEl.textContent = msg; btn.disabled = false; }
@@ -335,6 +350,7 @@
             return null;
           }
           cur.done = true; cur.result = res.data; render(); updateRollBtn();
+          autoCheck(cur, f, miss, bad, res.data);
           return null;
         });
       });
