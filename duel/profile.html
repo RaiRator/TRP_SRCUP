@@ -51,6 +51,15 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .frgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .frb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);cursor:pointer;text-align:center}
 .frb b{font-size:11.5px;font-weight:700}.frb small{font-size:10px;color:var(--dim)}.frb.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.frb.lock{opacity:.5}
+.stc .big{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}.stc .big b{font-size:34px;font-weight:900;letter-spacing:-.02em}.stc .big small{color:var(--dim);font-size:12px}
+.gl{display:inline-block;min-width:34px;text-align:center;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:900;color:#0b1020;background:#8d97b5}
+.gl.g-S\+{background:linear-gradient(135deg,#ffe08a,#ff9bd0)}.gl.g-S{background:#ffd34d}.gl.g-A{background:#ff8a65}.gl.g-B{background:#a78bfa}.gl.g-C{background:#60a5fa}.gl.g-D{background:#4ade80}.gl.g-E{background:#9ca3af}.gl.g-F{background:#6b7280;color:#e9edf8}.gl.g-none{background:transparent;border:1px dashed var(--bd);color:var(--dim)}
+.ax{display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);color:var(--tx);font-family:inherit;cursor:pointer}
+.ax .t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.ax .t span{margin-left:auto;font-size:15px}.ax .t em{font-style:normal;font-weight:600;color:var(--dim);font-size:11px}
+.ax .tr{height:6px;border-radius:99px;background:#1a2342;margin-top:8px;overflow:hidden}.ax .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.axl{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}.axl li{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid var(--bd)}.axl li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.axl li span{flex:none;color:var(--dim)}
+.up{color:var(--ok)}.dn{color:var(--red)}.mt{color:var(--dim);font-size:12px;line-height:1.55}
+.stats3{display:flex;gap:8px;margin-top:10px}.stats3 div{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);font-size:11px;color:var(--dim)}.stats3 b{display:block;font-size:17px;color:var(--tx)}
 </style><script>
 // 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
 (function () {
@@ -92,6 +101,38 @@ let tt; const toast = m => { const e = document.getElementById('toast'); e.textC
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
 const dirty = () => sel.length !== saved.length || sel.some((x, i) => x !== saved[i]);
 
+// ───── 스탯 카드 ─────
+let st = null;
+const AXN = { proc: '처리', stam: '체력', tech: '테크' }, fmtN = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+const gl = l => `<span class="gl ${l ? 'g-' + esc(l) : 'g-none'}">${l ? esc(l) : '–'}</span>`;
+function spark(series) {
+  const v = series.map(x => Number(x.total) || 0), mx = Math.max(...v, 1), mn = Math.min(...v), W = 300, H = 60, rng = Math.max(mx - mn, mx * 0.02, 1);
+  const pts = v.map((y, i) => [(i / (v.length - 1)) * W, H - 6 - ((y - mn) / rng) * (H - 12)]);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" aria-label="trend"><polyline fill="none" stroke="#6d7cff" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="4" fill="#a06bff"/></svg>`;
+}
+function statCard() {
+  if (!st) return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2><p class="sub">${esc(T('스탯 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'))}</p></section>`;
+  const n = st.now, d = Number(n.total.score) - Number(st.prev30.total.score), r = st.recent;
+  const ar = d > 0.05 ? `<span class="up">▲ ${fmtN(d)}</span>` : d < -0.05 ? `<span class="dn">▼ ${fmtN(-d)}</span>` : '<span class="mt">–</span>';
+  const ax = k => { const a = n[k]; return `<button type="button" class="ax" data-ax="${k}"><div class="t">${esc(T(AXN[k]))} ${gl(a.label)}<em>${a.n}/50</em><span>${fmtN(a.score)}</span></div><div class="tr"><i style="width:${Math.min(100, a.score / 50)}%"></i></div><div class="axbox" id="axb-${k}"></div></button>`; };
+  return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2>
+    <div class="big"><b>${fmtN(n.total.score)}</b>${gl(n.total.label)}<small>${esc(T('체급'))} · ${esc(T('30일 전 대비'))} ${ar}</small></div>
+    ${n.songs < 5 ? `<p class="mt">${esc(T('승인된 기록이 5곡 이상 쌓이면 등급이 표시돼요.'))} (${n.songs}/5)</p>` : ''}
+    ${ax('proc')}${ax('stam')}${ax('tech')}
+    <div class="stats3"><div><b>${Number(n.acc).toFixed(1)}%</b>${esc(T('정확도력'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div><div><b>${st.pending}</b>${esc(T('승인 대기'))}</div></div>
+    <div style="margin-top:12px" class="mt">${esc(T('최근 폼 (30일 간격, 체급)'))}</div>${spark(st.series)}
+    <div class="mt">${esc(T('최근 90일 기록만으로 계산하면'))} <b>${fmtN(r.total.score)}</b> ${gl(r.total.label)} · ${esc(T('정확도력'))} ${Number(r.acc).toFixed(1)}%</div>
+    <p class="mt" style="margin-top:8px">${esc(T('운영진이 사진을 확인한 도전 기록만 반영돼요. 각 축은 점수 상위 50곡의 합(최대 5,000)이고, 곡 점수는 곡 등급 × 정확도예요.'))}</p></section>`;
+}
+async function openAxis(k) {
+  const box = document.getElementById('axb-' + k); if (!box) return;
+  if (box.dataset.open === '1') { box.dataset.open = ''; box.innerHTML = ''; return; }
+  box.dataset.open = '1'; box.innerHTML = `<div class="mt" style="margin-top:8px">…</div>`;
+  try {
+    const l = await rpc('stat_top', { p_axis: k, p_limit: 50 });
+    box.innerHTML = l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span><span>${Number(x.score).toFixed(1)}</span></li>`).join('')}</ul>` : `<div class="mt" style="margin-top:8px">${esc(T('아직 반영된 기록이 없어요.'))}</div>`;
+  } catch (e) { box.innerHTML = `<div class="mt">${esc(e.message || e)}</div>`; }
+}
 function draw() {
   const eq = sel.map(id => window.SRTITLES.byId(id)).filter(Boolean);
   $app.className = '';
@@ -101,6 +142,7 @@ function draw() {
     ${me.avatar_deco ? `<label class="decot"><input type="checkbox" id="decot" ${me.show_deco !== false ? 'checked' : ''}> ${esc(T('디스코드 아바타 장식 표시'))}</label>` : ''}
     <div class="eqh">${esc(T('장착된 명예 칭호'))}<span>${sel.length} / ${MAX}</span></div>
     <div class="eq" id="eq">${eq.length ? eq.map(t => chip(t, T, 'on', 'button', 'data-un="' + t.id + '"')).join('') : `<span class="none">${esc(T('아래에서 칭호를 골라 보세요.'))}</span>`}</div></section>
+  ${statCard()}
   <section class="card"><h2>${esc(T('아바타 테두리'))}</h2><p class="sub">${esc(T('랭크 티어를 달성하면 열려요. 선택한 테두리가 로비·대기실·랭크에서 보여요.'))}</p>
     <div class="frgrid">${['none', ...Object.keys(FRN)].map(k => { const un = k === 'none' || fr.unlocked.includes(k), on = (fr.equipped || 'none') === k;
       return `<button type="button" class="frb${on ? ' on' : ''}${un ? '' : ' lock'}" data-fr="${k}"><span class="avd" style="width:48px;height:48px;font-size:20px">${srAvImg(Object.assign({}, me, { avatar_url: me.avatar_url }))}${k === 'none' ? '' : srDeco({ frame_id: k })}</span><b>${k === 'none' ? esc(T('없음')) : esc(T(FRN[k][0]))}</b>${un ? '' : `<small>🔒 ${FRN[k][1]}+</small>`}</button>`; }).join('')}</div></section>
@@ -111,6 +153,7 @@ function draw() {
         const has = owned.has(t.id), on = sel.includes(t.id);
         return chip(t, T, (has ? '' : 'lock ') + (on ? 'on' : ''), 'button', 'data-t="' + t.id + '" aria-pressed="' + on + '" title="' + esc(T(t.desc)) + '"'); }).join('')}</div></div>`; }).join('')}</section>`;
   document.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { const k = b.dataset.fr; if (k !== 'none' && !fr.unlocked.includes(k)) { toast(T('🔒 랭크 티어를 달성하면 열려요.') + ' (' + FRN[k][1] + '+)'); return; } try { await rpc('set_frame', { p_id: k === 'none' ? null : k }); fr.equipped = k === 'none' ? null : k; me.frame_id = fr.equipped; draw(); toast(T('저장했어요.')); } catch (e) { $err.textContent = String(e.message || e); } });
+  document.querySelectorAll('[data-ax]').forEach(b => b.onclick = e => { if (e.target.closest('.axl')) return; openAxis(b.dataset.ax); });
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => toggle(b.dataset.t));
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => toggle(b.dataset.un));
   const dt = document.getElementById('decot'); if (dt) dt.onchange = async () => { try { await rpc('set_show_deco', { p_on: dt.checked }); me.show_deco = dt.checked; draw(); toast(T('저장했어요.')); } catch (e) { dt.checked = !dt.checked; $err.textContent = String(e.message || e); } };
@@ -140,6 +183,7 @@ const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeo
     const [pr, frr, ttr] = await tmo(Promise.all([
       sb.from('profiles').select('id,display_name,status,role,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
       sb.rpc('my_frames'), sb.rpc('my_titles')]), 15000, '서버');
+    sb.rpc('player_stats').then(x => { st = x.error ? null : x.data; if (me && !document.getElementById('bar').hidden) draw(); }).catch(() => {});
     if (pr.error) throw pr.error; me = pr.data;
     if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
