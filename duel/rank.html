@@ -266,7 +266,7 @@ function renderWatch() {
       let fxw = null;
       if (v.status === 'playing' && (!prev && nowMs - new Date(v.started_at).getTime() < 15000)) fxw = new Promise(r => fxDraw(wid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo, r));
       else if (rv && !(prev && prev.rv) && v.status !== 'done') fxw = new Promise(r => fxReveal(wid + 'c', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: cmp(v.sc1, v.sc2), final: false }, r));
-      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxw = new Promise(r => fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2 }, r));
+      else if (v.status === 'done' && (!prev || prev.st !== 'done') && rv && !pvSeen(wid)) fxw = new Promise(r => fxReveal(wid + 'f', { n1: v.n1, n2: v.n2, sc1: v.sc1, sc2: v.sc2, w: v.draw ? 0 : w1 ? 1 : 2, final: true, d1: v.d1, d2: v.d2, practice: v.practice, a1: avs[v.p1], a2: avs[v.p2], song: v.song_no ? songName(v.song_no) + ' (' + (v.diff === 'ura' ? T('우라') : T('오니')) + ')' : '' }, r));
       if (fxw) { fxBusy = true; try { await fxw; } finally { fxBusy = false; } }
             $app.innerHTML = `<div class="row" style="margin-bottom:8px"><button class="ghost" id="wb" style="flex:none">← 목록으로</button></div>` + arenaHdr(
         { n: v.n1, av: avs[v.p1], r: v.r1, sc: rv ? fmt(v.sc1) : (v.sub1 ? '✅' : '⏳'), win: w1, lose: w2, delta: v.status === 'done' ? v.d1 : null },
@@ -291,7 +291,7 @@ async function renderMatch() {
       const nowMs = Date.now() + skew;
       if (v.status === 'playing' && (prev === 'accepting' || (prev === undefined && nowMs - new Date(v.started_at).getTime() < 15000))) fxp = new Promise(r => fxDraw(mid, poolItems, { song_no: v.song_no, diff: v.diff }, songInfo, r));
       else if (v.status === 'confirming' && prev !== 'confirming' && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'c', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: cmp(v.my_sc, v.opp_sc), me: 1, final: false }, r));
-      else if (v.status === 'done' && prev !== 'done' && !pvSeen(mid) && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null && !v.practice ? v.my_after - v.my_before : null }, r));
+      else if (v.status === 'done' && prev !== 'done' && !pvSeen(mid) && v.opp_sc != null && v.my_sc != null) fxp = new Promise(r => fxReveal(mid + 'f', { n1: me.display_name, n2: v.opp.name, sc1: v.my_sc, sc2: v.opp_sc, w: v.draw ? 0 : v.winner === me.id ? 1 : 2, me: 1, final: true, d1: v.my_after != null && !v.practice ? v.my_after - v.my_before : null, practice: v.practice, a1: me.avatar_url, a2: avs[v.opp.id], song: v.song_no ? songName(v.song_no) + ' (' + (v.diff === 'ura' ? T('우라') : T('오니')) + ')' : '' }, r));
       const sig = [v.status, v.accepted_me, v.accepted_opp, v.my_submitted, v.opp_submitted, v.my_judged_opp, v.opp_judged_me, v.my_resubmits, v.winner, v.draw].join('|');
       if (fxp && sig !== lastSig) { fxBusy = true; try { await fxp; } finally { fxBusy = false; } }
       if (sig !== lastSig) {

@@ -4,7 +4,7 @@
 //          {t:'players',rows:[{rank,name,sub,score,color,img,me}]} {t:'text',text,size,color,align} {t:'gap',h}
 (function () {
   'use strict';
-  const SITE = 'https://rairator.github.io/TRP_SRCUP/';
+  const SITE = 'https://rairator.github.io/TRP_SRCUP/hub/';   // 모든 공유 링크는 허브로 (허브에서 랜덤 선곡·사설방으로 이동)
   const TAGS = ['#SRCUP', '#SR컵', '#태고의달인'];
   const FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
   const W = 1080, PAD = 64;
@@ -90,7 +90,7 @@
           const yy = y + i * 112; c.fillStyle = r.me ? 'rgba(109,59,255,.22)' : '#1c1f28'; rr(c, PAD, yy, IW, 100, 24); c.fill(); c.strokeStyle = r.me ? '#8b6bff' : '#2e3340'; c.lineWidth = 2; c.stroke();
           c.fillStyle = r.color || '#8b91a3'; c.font = '900 44px ' + FONT; c.textAlign = 'center'; c.fillText(String(r.rank), PAD + 52, yy + 66); c.textAlign = 'left';
           const im = imgs.get(r), ax = PAD + 104, ay = yy + 14;
-          c.save(); rr(c, ax, ay, 72, 72, 18); c.clip(); if (im) c.drawImage(im, ax, ay, 72, 72); else { c.fillStyle = '#2e3340'; c.fillRect(ax, ay, 72, 72); c.fillStyle = '#8b91a3'; c.font = '800 36px ' + FONT; c.textAlign = 'center'; c.fillText((r.name || '?').slice(0, 1), ax + 36, ay + 50); c.textAlign = 'left'; } c.restore();
+          c.save(); rr(c, ax, ay, 72, 72, 18); c.clip(); if (im) c.drawImage(im, ax, ay, 72, 72); else { c.fillStyle = '#2e3340'; c.fillRect(ax, ay, 72, 72); c.fillStyle = '#8b91a3'; c.font = '800 36px ' + FONT; c.textAlign = 'center'; c.fillText(Array.from(r.name || '?')[0], ax + 36, ay + 50); c.textAlign = 'left'; } c.restore();
           c.fillStyle = '#eceef2'; c.font = '800 34px ' + FONT; let nm = r.name || ''; while (c.measureText(nm).width > 380 && nm.length > 2) nm = nm.slice(0, -1); if (nm !== r.name) nm += '…'; c.fillText(nm, ax + 92, yy + (r.sub ? 46 : 62));
           if (r.sub) { c.fillStyle = '#8b91a3'; c.font = '600 24px ' + FONT; let sb = r.sub; while (c.measureText(sb).width > 380 && sb.length > 2) sb = sb.slice(0, -1); c.fillText(sb, ax + 92, yy + 82); }
           if (r.score != null) { c.textAlign = 'right'; c.fillStyle = r.scoreColor || '#eceef2'; c.font = '900 40px ' + FONT; c.fillText(String(r.score), W - PAD - 28, yy + 64); c.textAlign = 'left'; }
@@ -111,7 +111,7 @@
   function textOf(o) { return [o.title + (o.sub ? ' · ' + o.sub : '')].concat(o.lines || []).filter(Boolean).join('\n') + '\n\n' + TAGS.join(' ') + '\n' + (o.url || SITE); }
 
   async function open(o) {
-    css(); o = Object.assign({ url: SITE, file: 'srcup-result' }, o || {});
+    css(); o = Object.assign({ file: 'srcup-result' }, o || {}, { url: SITE });
     const ov = document.createElement('div'); ov.className = 'srsh';
     ov.innerHTML = '<div class="bx"><div class="ld">' + T('making') + '</div></div>';
     document.body.appendChild(ov);

@@ -62,9 +62,16 @@
     const nm = lead === 1 ? r.n1 : r.n2;
     const head = !lead ? SRI.T('무승부') : r.final ? (r.me ? SRI.T(r.me === lead ? '승리!' : '패배') : SRI.T('{0} 승리!', nm)) : (r.me ? SRI.T(r.me === lead ? '이겼어요!' : '졌어요...') : SRI.T('{0} 우세!', nm));
     const w = document.createElement('div'); w.className = 'rmodal rseqm'; w.id = 'fxl'; layer = w;
-    w.innerHTML = `${stage}<div class="rbox rbox-in rseq" style="--n:2"><div class="rhd ${r.me && lead ? (r.me === lead ? 'w' : 'l') : lead ? 'w' : ''}" data-nt>${esc2(head)}</div>${rowHtml}${r.final ? '' : `<div class="mute" style="text-align:center;margin-top:8px">${esc2(SRI.T('(확인이 끝나면 확정돼요)'))}</div>`}<button class="btn-block rseqok" id="fxok" style="margin-top:12px;width:100%">${esc2(SRI.T('확인'))}</button></div>`;
+    w.innerHTML = `${stage}<div class="rbox rbox-in rseq" style="--n:2"><div class="rhd ${r.me && lead ? (r.me === lead ? 'w' : 'l') : lead ? 'w' : ''}" data-nt>${esc2(head)}</div>${rowHtml}${r.final ? '' : `<div class="mute" style="text-align:center;margin-top:8px">${esc2(SRI.T('(확인이 끝나면 확정돼요)'))}</div>`}${r.final && !r.practice && window.srShare ? `<button class="btn-block ghost" id="fxshare" type="button" style="margin-top:12px;width:100%">📸 ${esc2(SRI.T('결과 이미지 저장·공유'))}</button>` : ''}<button class="btn-block rseqok" id="fxok" style="margin-top:10px;width:100%">${esc2(SRI.T('확인'))}</button></div>`;
     document.body.appendChild(w); document.body.classList.add('fxon');
     w.querySelector('#fxok').onclick = () => { close(); done && done(); };
+    const fxs = w.querySelector('#fxshare'); if (fxs) fxs.onclick = () => {
+      const d0 = new Date(), won = r.me && lead && r.me === lead, res = !lead ? SRI.T('무승부') : r.me ? SRI.T(won ? '승리!' : '패배') : head, ord = [rows[0], rows[1]];
+      const row = (x, i) => ({ rank: !lead ? '=' : i + 1, name: x[1], img: x[0] === 1 ? r.a1 : r.a2, score: num(x[2]), sub: x[3] != null ? (x[3] >= 0 ? '+' : '') + x[3] : '', color: !lead ? '#c0c8d8' : i === 0 ? '#ffd23f' : '#8b91a3', me: r.me === x[0] });
+      srShare.open({ title: SRI.T('랭크 매치 결과'), sub: d0.getFullYear() + '.' + String(d0.getMonth() + 1).padStart(2, '0') + '.' + String(d0.getDate()).padStart(2, '0'), file: 'srcup-rank', url: location.origin + location.pathname.replace(/[^/]*$/, ''),
+        lines: (r.song ? [r.song] : []).concat([ord[0][1] + ' ' + num(ord[0][2]) + ' vs ' + ord[1][1] + ' ' + num(ord[1][2]) + ' · ' + res]),
+        blocks: (r.song ? [{ t: 'text', text: r.song, size: 34, color: '#eceef2', weight: 800 }] : []).concat([{ t: 'players', rows: ord.map(row) }, { t: 'text', text: res, size: 40, color: !lead ? '#c0c8d8' : won ? '#ffd23f' : '#8b91a3', weight: 900, align: 'center' }]) });
+    };
   };
 
   window.fxClose = close;

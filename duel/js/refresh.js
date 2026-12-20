@@ -101,13 +101,13 @@ async function refreshRoom() {
       const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })));
       const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
       h += `<div class="card result">${box}</div>`;
-      if (liveOrd === lr.ord) setPend(room.id + ':' + lr.ord, box);
+      if (liveOrd === lr.ord) setPend(room.id + ':' + lr.ord, box, window.srShare ? buildShr(rk, room.config.win, [songName(lr.song_no)], room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url) : null);
     }
     const lz = room.status === 'waiting' && !rounds.length ? room.last_result : null;
     if (lz && lz.players && lz.subs) {
       const rk = rankOf(lz.win, lz.players, lz.songs.map(x => x.ord), lz.subs.map(x => ({ ord: x.ord, pid: x.pid, score: x.score, ok: x.ok, ng: x.ng, ff: x.ff })));
       const box = `<div class="mute">${esc(T('직전 경기 결과'))} · ${esc(lz.songs.map(x => songName(x.no)).join(' / '))}</div>${rankHtml(rk, lz.win)}`;
-      if (sawPlaying && !(lz.songs.length === 1 && (resSeen[room.id + ':' + lz.songs[0].ord] || (pendRes && pendRes.k === room.id + ':' + lz.songs[0].ord)))) setPend(lz.arch, box);
+      if (sawPlaying && !(lz.songs.length === 1 && (resSeen[room.id + ':' + lz.songs[0].ord] || (pendRes && pendRes.k === room.id + ':' + lz.songs[0].ord)))) setPend(lz.arch, box, window.srShare ? buildShr(rk, lz.win, lz.songs.map(x => songName(x.no)), room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url) : null);
       h += gameDetail({ id: lz.arch, at: lz.at, win: lz.win, players: lz.players, songs: lz.songs, subs: lz.subs }, 0, lzPh).replace(esc(T('최종 결과')), esc(T('직전 경기 결과')));
     }
     h += '<!--PICKTOP-->';
@@ -256,10 +256,7 @@ async function refreshRoom() {
     if (ranking) {
       let shBtn = '';
       if (window.srShare && ranking.length) {
-        const acc3 = room.config.win === 'accuracy', col3 = r => r === 1 ? '#ffd23f' : r === 2 ? '#c0c8d8' : r === 3 ? '#d79a63' : '#8b91a3';
-        window._shr = { title: T('사설방 결과'), sub: room.name || '', file: 'srcup-room', url: location.origin + location.pathname,
-          lines: rounds.map(s => songName(s.song_no)).concat(ranking.map(x => x.rank + '. ' + x.name + ' ' + (x.miss ? (x.ff ? T('기권') : T('미제출')) : (acc3 ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString())))),
-          blocks: [{ t: 'text', text: rounds.map(s => songName(s.song_no)).join(' / '), size: 30, color: '#eceef2', weight: 800 }, { t: 'players', rows: ranking.map(x => ({ rank: x.miss ? '—' : x.rank, name: x.name, img: (players.find(p => p.profile_id === x.id)?.profiles || {}).avatar_url, score: x.miss ? (x.ff ? T('기권') : T('미제출')) : (acc3 ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString()), color: col3(x.rank), me: x.id === me.id })) }] };
+        window._shr = buildShr(ranking, room.config.win, rounds.map(s => songName(s.song_no)), room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url);
         shBtn = `<button type="button" class="ghost btn-block" id="shareres" style="margin-top:10px">📸 ${esc(T('결과 이미지 저장·공유'))}</button>`;
       }
       h += `<div class="result"><div class="mute">${room.status === 'done' ? '최종 순위' : (isFree ? '현재 순위 (방장이 종료하면 확정)' : '결과 (방장이 종료하면 확정)')}</div>${rankHtml(ranking, room.config.win)}${shBtn}</div>`;
@@ -315,4 +312,12 @@ async function refreshRoom() {
 }
 function tick() { { const f = document.querySelector('[data-dl]'); document.title = f && roomId ? '⏱ ' + fmtLeft(new Date(f.dataset.dl) - Date.now()) + ' · SRCUP' : T('SRCUP 사설방'); } document.querySelectorAll('[data-dl]').forEach(L => { const ms = new Date(L.dataset.dl) - Date.now(); L.textContent = fmtLeft(ms); const bar = L.closest('.timerbar'); if (bar) bar.classList.toggle('warn', ms > 0 && ms < 60000); }); }
 
+function buildShr(rk, win, songTxt, roomName, imgOf) {
+  const acc = win === 'accuracy', col = r => r === 1 ? '#ffd23f' : r === 2 ? '#c0c8d8' : r === 3 ? '#d79a63' : '#8b91a3';
+  const val = x => x.miss ? (x.ff ? T('기권') : T('미제출')) : (acc ? T('가 환산 {0}', x.tot) : Number(x.tot).toLocaleString());
+  return { title: T('사설방 결과'), sub: roomName || '', file: 'srcup-room', url: location.origin + location.pathname,
+    lines: songTxt.concat(rk.map(x => x.rank + '. ' + x.name + ' ' + val(x))),
+    blocks: [{ t: 'text', text: songTxt.join(' / '), size: 30, color: '#eceef2', weight: 800 }, { t: 'players', rows: rk.map(x => ({ rank: x.miss ? '—' : x.rank, name: x.name, img: imgOf ? imgOf(x.id) : null, score: val(x), color: col(x.rank), me: x.id === me.id })) }] };
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rmshare') && window.srShare && pendRes && pendRes.shr) { srShare.open(pendRes.shr); return; } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#shareres') && window.srShare && window._shr) srShare.open(window._shr); });

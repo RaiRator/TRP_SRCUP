@@ -21,11 +21,11 @@ async function photoUrl(path) {
   return r.data.signedUrl;
 }
 let pendRes = null;
-function setPend(k, box) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, t0: pendRes && pendRes.room === roomId && Date.now() - pendRes.t0 < 8000 ? pendRes.t0 : Date.now(), room: roomId }; }
+function setPend(k, box, shr) { if (resSeen[k]) return; if (!pendRes || pendRes.k !== k) pendRes = { k, box, shr, t0: pendRes && pendRes.room === roomId && Date.now() - pendRes.t0 < 8000 ? pendRes.t0 : Date.now(), room: roomId }; }
 function pendHtml() {
   if (!pendRes || resSeen[pendRes.k] || pendRes.room !== roomId) return '';
   const nrows = (pendRes.box.match(/class="rankrow/g) || []).length, stage = `<div class="rstage"><div class="rfx"><div class="rgrid"></div><div class="rlines"></div><div class="rpanel"><div class="rpanel-in"><div class="rzwrap"><img class="rbgin" src="img/logo-bg.webp" alt=""><img class="rfaceimg" src="img/mascot-face.webp" alt=""></div><div class="rburst"></div></div></div></div><div class="rtitle"><div class="rkick"><i></i>RESULT<i></i></div><div class="rmain">${[...T('결과발표')].map((c, i) => `<span class="ch" style="animation-delay:${(1.5 + i * 0.075).toFixed(3)}s">${esc(c)}</span>`).join('')}</div><div class="rbar"></div></div><div class="rfx"><div class="rneon t"></div><div class="rneon b"></div><i class="rspark" style="left:14%;top:24%"></i><i class="rspark" style="left:82%;top:30%;animation-delay:.05s"></i><i class="rspark" style="left:70%;top:62%;animation-delay:.1s"></i><i class="rspark" style="left:22%;top:58%;animation-delay:.03s;width:14px;height:14px"></i></div><div class="rflash"></div></div>`;
-  return `<div class="rmodal rseqm" id="rmodal">${stage}<div class="rbox rbox-in rseq" style="--n:${nrows}"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${pendRes.box}<button id="rmok" data-k="${esc(pendRes.k)}" class="btn-block rseqok" style="margin-top:12px">${esc(T('확인'))}</button></div></div>`;
+  return `<div class="rmodal rseqm" id="rmodal">${stage}<div class="rbox rbox-in rseq" style="--n:${nrows}"><div class="rhead"><img class="rface" src="img/mascot-cheer.webp" alt=""><b>${esc(T('경기 종료'))}</b></div>${pendRes.box}${pendRes.shr && window.srShare ? `<button id="rmshare" type="button" class="btn-block ghost" style="margin-top:12px">📸 ${esc(T('결과 이미지 저장·공유'))}</button>` : ''}<button id="rmok" data-k="${esc(pendRes.k)}" class="btn-block rseqok" style="margin-top:10px">${esc(T('확인'))}</button></div></div>`;
 }
 let liveOrd = null, advOrd = null, resSeen = {}, sawPlaying = false;
 let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
