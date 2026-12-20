@@ -1195,10 +1195,11 @@
         <button type="button" class="unit-type-btn" data-unit-type="금">금합격</button>
       </div>
     </div>
+    <div id="drillBar"></div>
     <div class="goal-hint" id="goalHint">곡을 먼저 뽑으면 그 곡 난이도에 맞는 목표를 뽑을 수 있습니다.</div>
     <div class="goal-grid" id="goalGrid" style="display:none;">
       <div class="goal-item">
-        <span class="goal-label" id="goalLabelPlay">플레이 수</span>
+        <span class="goal-label" id="goalLabelPlay">제한 시간</span>
         <span class="goal-value" id="goalPlayValue">-</span>
       </div>
       <div class="goal-item">
@@ -1210,6 +1211,7 @@
         <span class="goal-value" id="goalClearValue">-</span>
       </div>
     </div>
+    <div id="drillPanel"></div>
     <div class="share-row" id="shareRow" style="display:none;">
       <button class="btn-primary btn-small" id="shareBtn" type="button">📸 결과 이미지 저장·공유</button>
     </div>
@@ -1233,6 +1235,9 @@
 <footer id="footerNote">같은 곡은 선택한 난이도 풀을 다 뽑기 전까지 다시 나오지 않습니다.</footer>
 
 <script src="share.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="duel/config.js"></script>
+<script src="drill.js" charset="utf-8"></script>
 <script>
 (function () {
   'use strict';
@@ -1363,13 +1368,13 @@
       goal_hint_clear: (label) => `${label}. 완주(클리어) 자체가 목표입니다. 다시 누르면 새로운 목표가 나옵니다.`,
       goal_hint_normal: (label) => `${label}. 다시 누르면 새로운 목표가 나옵니다.`,
       goal_hint_personal_or_empty: '이 곡은 서열등급이 "개인차" 이거나 등록되지 않아 목표 뽑기를 지원하지 않습니다.',
-      goal_play_count: (n) => `${n}플레이 이내`,
+      goal_play_count: (n) => `${n}분 제한`,
       goal_miss_within_tier: (n, tier) => `가 ${n}개 이내 (${tier})`,
       goal_miss_dash: '-',
       goal_clear_value_tier: (n, tier) => `불가 ${n}개 이내 (${tier})`,
       goal_clear_fullcombo: '풀콤보',
       goal_clear_label_clear: '클리어',
-      goal_label_play: '플레이 수',
+      goal_label_play: '제한 시간',
       goal_label_miss: '가 이내',
       goal_label_clear: '불가 개수',
       tier_easy: '쉬움',
@@ -1497,13 +1502,13 @@
       goal_hint_clear: (label) => `${label}. Just finishing (clearing) the song is the goal. Press again for a new goal.`,
       goal_hint_normal: (label) => `${label}. Press again for a new goal.`,
       goal_hint_personal_or_empty: 'This song\'s rank is "Varies" or not registered, so goal draws are not supported for it.',
-      goal_play_count: (n) => `Within ${n} play(s)`,
+      goal_play_count: (n) => `${n} min limit`,
       goal_miss_within_tier: (n, tier) => `Within ${n} OK (${tier})`,
       goal_miss_dash: '-',
       goal_clear_value_tier: (n, tier) => `Within ${n} MISS (${tier})`,
       goal_clear_fullcombo: 'Full Combo',
       goal_clear_label_clear: 'Clear',
-      goal_label_play: 'Plays',
+      goal_label_play: 'Time limit',
       goal_label_miss: 'OK within',
       goal_label_clear: 'Miss allowed',
       tier_easy: 'Easy',
@@ -1631,13 +1636,13 @@
       goal_hint_clear: (label) => `${label}。完走（クリア）自体が目標です。もう一度押すと新しい目標が出ます。`,
       goal_hint_normal: (label) => `${label}。もう一度押すと新しい目標が出ます。`,
       goal_hint_personal_or_empty: 'この曲は等級が「個人差」または未登録のため、目標抽選に対応していません。',
-      goal_play_count: (n) => `${n}プレイ以内`,
+      goal_play_count: (n) => `${n}分制限`,
       goal_miss_within_tier: (n, tier) => `可 ${n}個以内（${tier}）`,
       goal_miss_dash: '-',
       goal_clear_value_tier: (n, tier) => `不可 ${n}個以内（${tier}）`,
       goal_clear_fullcombo: 'フルコンボ',
       goal_clear_label_clear: 'クリア',
-      goal_label_play: 'プレイ数',
+      goal_label_play: '制限時間',
       goal_label_miss: '可以内',
       goal_label_clear: '不可個数',
       tier_easy: '簡単',
@@ -1858,6 +1863,7 @@
     currentLang = lang;
     saveLang(lang);
     applyI18n();
+    document.dispatchEvent(new CustomEvent('sr:lang', { detail: lang }));
   }
 
   const els = {
@@ -2464,16 +2470,20 @@
     const [unitType, unitName] = selectedUnitKey.split(':');
     const { songLevel, songGrade } = lastDrawnGoalContext;
 
+    // 진행 중인 도전이 있으면 목표를 다시 뽑을 수 없다 (쉬운 목표가 나올 때까지 다시 뽑기 방지)
+    if (window.SRDrill && SRDrill.running()) return;
+
     const situation = classifySongAgainstUnit(unitType, unitName, songLevel, songGrade);
-    const playCount = pickPlayCount();
-    const playTier = difficultyTierForPlayCount(playCount);
+    const timerMin = (window.SRDrill && SRDrill.timer()) || 12;
+    const playTier = timerMin <= 6 ? 'hard' : 'mid';
+    let goalInfo = null; // 도전 기록으로 넘길 목표 정보
 
     els.goalGrid.style.display = 'grid';
     [els.goalPlayValue, els.goalMissValue, els.goalClearValue].forEach((el) => {
       el.classList.remove('tier-easy', 'tier-mid', 'tier-hard', 'rainbow-perfect', 'gold-clear');
     });
 
-    els.goalPlayValue.textContent = t('goal_play_count', playCount);
+    els.goalPlayValue.textContent = t('goal_play_count', timerMin);
     els.goalPlayValue.classList.add(`tier-${playTier}`);
     markGoalItemStyle(els.goalPlayValue, `item-tier-${playTier}`);
 
@@ -2483,6 +2493,7 @@
       markGoalItemStyle(els.goalMissValue, null);
       markGoalItemStyle(els.goalClearValue, null);
       els.goalHint.textContent = t('goal_hint_clear', situationLabel('clear'));
+      goalInfo = { kind: 'clear', miss: null, bad: null, tier: null };
     } else {
       const range = computeGoalRange(unitType, unitName, situation);
       if (!range) {
@@ -2504,6 +2515,7 @@
         els.goalClearValue.classList.add('rainbow-perfect');
         markGoalItemStyle(els.goalMissValue, 'item-rainbow');
         markGoalItemStyle(els.goalClearValue, 'item-rainbow');
+        goalInfo = { kind: 'normal', miss: 0, bad: 0, tier: 'hard' };
       } else {
         const missTier = difficultyTierForValue(missCount, missMin, missMax);
         els.goalMissValue.classList.add(`tier-${missTier}`);
@@ -2525,9 +2537,23 @@
         }
       }
       els.goalHint.textContent = t('goal_hint_normal', situationLabel(situation));
+      if (!goalInfo) {
+        // 가·불가 두 칸의 난이도 칸(어려움/적정/쉬움)을 평균내서 한 단계로 만든다
+        const rank = { hard: 0, mid: 1, easy: 2 };
+        const mT = difficultyTierForValue(missCount, missMin, missMax);
+        const cT = clearCount === 0 ? 'hard' : difficultyTierForValue(clearCount, Math.floor(range.clearMin), Math.floor(range.clearMax));
+        const avg = (rank[mT] + rank[cT]) / 2;
+        goalInfo = { kind: 'normal', miss: missCount, bad: clearCount, tier: avg <= 0.5 ? 'hard' : (avg >= 1.5 ? 'easy' : 'mid') };
+      }
     }
 
     playGachaEffect();
+    if (goalInfo && window.SRDrill) {
+      SRDrill.onGoal(Object.assign({}, goalInfo, {
+        songNo: lastDrawnGoalContext.songNo, title: lastDrawnGoalContext.title, diff: lastDrawnGoalContext.diff,
+        songLevel: songLevel, songGrade: songGrade, unit: unitName, timer: timerMin,
+      }));
+    }
   }
 
   // 가챠 뽑기 느낌의 이펙트를 element.animate()(Web Animations API)로 직접 실행한다.
@@ -2731,7 +2757,8 @@
 
     const titleEn = (row[11] || '').toString().trim();
     const platforms = platformsFromRaw(row[12]);
-    return { titleJp, titleKr, titleEn, platforms, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank };
+    const songNo = parseInt((row[1] || '').toString().trim(), 10) || 0;
+    return { songNo, titleJp, titleKr, titleEn, platforms, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank };
   }
 
   async function fetchSongsFromSheet(sheetId, gid) {
@@ -3495,6 +3522,8 @@
     if (rolling) return;
     const total = poolIndices(currentPoolMode).length;
     if (total === 0) return;
+    // 도전(타이머)이 진행 중이면 포기할지 먼저 확인
+    if (window.SRDrill && !SRDrill.confirmAbandon()) return;
 
     if (remainingIdx.length === 0) {
       remainingIdx = poolIndices(currentPoolMode).slice();
@@ -3530,7 +3559,10 @@
           lastDrawnGoalContext = null;
           goalDisableReason = 'personal_or_empty';
         } else {
-          lastDrawnGoalContext = { songLevel: Number.isFinite(n) ? n : 0, songGrade: grade };
+          lastDrawnGoalContext = {
+            songLevel: Number.isFinite(n) ? n : 0, songGrade: grade,
+            songNo: song.songNo, diff: diffInfo.diffKey, title: song.titleKr || song.titleJp,
+          };
         }
       }
 
@@ -3565,6 +3597,12 @@
         els.goalHint.textContent = goalDisableReason === 'personal_or_empty'
           ? t('goal_hint_personal_or_empty')
           : t('goal_hint_hard_unsupported');
+      }
+
+      // 목표 모드: 곡이 뽑히면 목표 뽑기 + 타이머 시작을 자동으로 실행
+      if (window.SRDrill && SRDrill.mode()) {
+        if (lastDrawnGoalContext && selectedUnitKey) rollGoal();
+        else if (!selectedUnitKey) els.goalHint.textContent = SRDrill.needUnitText();
       }
 
       renderPoolCount();
@@ -3660,6 +3698,17 @@
     renderExcludeBrowseList();
   });
   els.excludePoolSearchInput.addEventListener('input', renderExcludeBrowseList);
+
+  // drill.js 가 쓰는 연결 지점
+  window.SR = {
+    lang: () => currentLang,
+    songTitle: (no) => { const s = allSongs.find((x) => x.songNo === no); return s ? (s.titleKr || s.titleJp) : ''; },
+    refreshGoalBtn: () => {
+      // 도전이 진행 중일 때는 목표 뽑기 버튼을 잠근다
+      const running = window.SRDrill && SRDrill.running();
+      els.goalRollBtn.disabled = !!running || !(lastDrawnGoalContext && selectedUnitKey);
+    },
+  };
 
   // ── 초기화 ───────────────────────────────────────────────
   (function init() {
