@@ -17,7 +17,7 @@
   var D = {
     ko: {
       mode: '목표 모드', mode_sub: '곡을 뽑으면 목표가 자동으로 나오고 타이머가 바로 시작돼요',
-      timer: '제한 시간', m6: '6분 (보상 ×1.3)', m12: '12분',
+      timer: '제한 시간', m6: '6분', m12: '12분 (기본)',
       login: '로그인하면 결과가 기록돼요', login_link: 'SR컵 사설방에서 로그인', logged: '로그인됨 · 기록 가능', mine: '내 기록',
       need_unit: '목표 모드를 쓰려면 위에서 "내 단위"를 먼저 골라주세요.',
       running: '도전 중', time_over: '시간 종료! 지금 결과를 제출하세요', late: '제출 가능 시간이 지났어요. 이번 도전은 기록되지 않아요.',
@@ -28,14 +28,14 @@
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
       err_num: '가·불가 개수를 숫자로 적어주세요', err_up: '사진 업로드에 실패했어요. 다시 시도해주세요', err_sub: '제출에 실패했어요',
       err_time: '제출 가능 시간이 지났어요', err_done: '이미 제출했어요',
-      sending: '올리는 중…', xp_got: '경험치', best_new: '이 곡 최고 기록 갱신!', best_keep: function (n) { return '이 곡 최고 기록은 ' + n + ' 그대로예요 (더 높은 기록만 반영돼요)'; },
+      sending: '올리는 중…', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 풀콤보·전량 가중치용', br_fc: '풀콤보', br_pf: '전량', sent: '✅ 기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
       ask_abandon: '진행 중인 도전이 있어요. 포기하고 새 곡을 뽑을까요?',
-      mine_title: '내 도전 기록', mine_total: function (t, n) { return '곡별 최고 경험치 합계 ' + t + ' · ' + n + '곡'; }, mine_empty: '아직 기록이 없어요.',
+      mine_title: '내 도전 기록', mine_total: function (n) { return '확인된 기록 ' + n + '곡'; }, mine_empty: '아직 기록이 없어요.',
       oni: '오니', ura: '우라', tries: function (n) { return n + '회'; }
     },
     en: {
       mode: 'Goal mode', mode_sub: 'Picking a song draws a goal and starts the timer automatically',
-      timer: 'Time limit', m6: '6 min (reward ×1.3)', m12: '12 min',
+      timer: 'Time limit', m6: '6 min', m12: '12 min (default)',
       login: 'Log in to record your results', login_link: 'Log in at the SR Cup room', logged: 'Logged in · recording on', mine: 'My records',
       need_unit: 'Choose "My rank" above first to use goal mode.',
       running: 'In progress', time_over: 'Time is up! Submit your result now', late: 'The submission window has passed. This run will not be recorded.',
@@ -46,14 +46,14 @@
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
       err_num: 'Enter the counts as numbers', err_up: 'Photo upload failed. Please try again', err_sub: 'Submission failed',
       err_time: 'The submission window has passed', err_done: 'Already submitted',
-      sending: 'Uploading…', xp_got: 'XP', best_new: 'New best for this song!', best_keep: function (n) { return 'Your best for this song stays at ' + n + ' (only higher results count)'; },
+      sending: 'Uploading…', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) for full-combo / all-perfect bonus', br_fc: 'Full combo', br_pf: 'All perfect', sent: '✅ Result submitted', pend: 'It counts once the staff verify your photo.', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
       ask_abandon: 'A run is in progress. Give up and draw a new song?',
-      mine_title: 'My records', mine_total: function (t, n) { return 'Total of best XP per song: ' + t + ' · ' + n + ' songs'; }, mine_empty: 'No records yet.',
+      mine_title: 'My records', mine_total: function (n) { return 'Verified records: ' + n + ' songs'; }, mine_empty: 'No records yet.',
       oni: 'Oni', ura: 'Ura', tries: function (n) { return n + ' run(s)'; }
     },
     ja: {
       mode: '目標モード', mode_sub: '曲を引くと目標が自動で出て、タイマーがすぐ始まります',
-      timer: '制限時間', m6: '6分 (報酬×1.3)', m12: '12分',
+      timer: '制限時間', m6: '6分', m12: '12分 (基本)',
       login: 'ログインすると結果が記録されます', login_link: 'SR杯ルームでログイン', logged: 'ログイン中 · 記録できます', mine: 'マイ記録',
       need_unit: '目標モードを使うには、先に「自分の段位」を選んでください。',
       running: '挑戦中', time_over: '時間終了！結果を提出してください', late: '提出可能時間が過ぎました。今回は記録されません。',
@@ -64,9 +64,9 @@
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
       err_num: '数字で入力してください', err_up: '写真のアップロードに失敗しました', err_sub: '提出に失敗しました',
       err_time: '提出可能時間が過ぎました', err_done: '提出済みです',
-      sending: 'アップロード中…', xp_got: '経験値', best_new: 'この曲の最高記録を更新！', best_keep: function (n) { return 'この曲の最高記録は ' + n + ' のままです（高い記録のみ反映）'; },
+      sending: 'アップロード中…', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) フルコンボ・全良ボーナス用', br_fc: 'フルコンボ', br_pf: '全良', sent: '✅ 結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
       ask_abandon: '挑戦中です。諦めて新しい曲を引きますか？',
-      mine_title: 'マイ記録', mine_total: function (t, n) { return '曲ごとの最高経験値の合計 ' + t + ' · ' + n + '曲'; }, mine_empty: 'まだ記録がありません。',
+      mine_title: 'マイ記録', mine_total: function (n) { return '確認済みの記録 ' + n + '曲'; }, mine_empty: 'まだ記録がありません。',
       oni: '鬼', ura: '裏', tries: function (n) { return n + '回'; }
     }
   };
@@ -188,8 +188,15 @@
     var g = cur;
     if (p === 'done' && g.result) {
       var r = g.result;
-      panelEl.innerHTML = '<div class="dr-song">' + esc(titleOf(g)) + '</div><div class="dr-res"><div class="dr-xp">+' + r.xp + ' ' + esc(T('xp_got')) + '</div>' +
-        '<div class="dr-msg ' + (r.improved ? 'warn' : '') + '">' + esc(r.improved ? T('best_new') : T('best_keep', r.best)) + '</div></div>' +
+      if (r.success === false) {
+        panelEl.innerHTML = '<div class="dr-song">' + esc(titleOf(g)) + '</div><div class="dr-res"><div class="dr-xp" style="color:var(--red);font-size:20px">' + esc(T('fail')) + '</div><div class="dr-msg">' + esc(T('fail_sub')) + '</div></div>' +
+          '<div class="dr-btns"><button type="button" class="dr-btn" id="drClose">' + esc(T('close')) + '</button></div>';
+        $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
+        stopTick(); return;
+      }
+      var badges = (r.perfect > 1 ? '🌈 ' + T('br_pf') + ' ' : '') + (r.fc > 1 ? '✨ ' + T('br_fc') : '');
+      panelEl.innerHTML = '<div class="dr-song">' + esc(titleOf(g)) + '</div><div class="dr-res"><div class="dr-xp" style="font-size:22px">' + esc(T('sent')) + '</div>' +
+        (badges ? '<div class="dr-msg warn">' + esc(badges) + '</div>' : '') + '<div class="dr-msg">' + esc(T('pend')) + '</div></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn" id="drClose">' + esc(T('close')) + '</button></div>';
       $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
       stopTick(); return;
@@ -205,7 +212,8 @@
     if (canForm) {
       html += '<div class="dr-form">';
       if (g.kind === 'clear') html += '<label class="dr-inrow"><input type="checkbox" id="drClr"> ' + esc(T('cleared')) + '</label>';
-      else html += '<div class="dr-inrow">' + esc(T('cnt_miss')) + ' <input type="number" id="drMiss" min="0" max="3000" inputmode="numeric" value="0"> ' + esc(T('cnt_bad')) + ' <input type="number" id="drBad" min="0" max="3000" inputmode="numeric" value="0"></div>';
+      html += '<div class="dr-inrow">' + esc(T('cnt_miss')) + ' <input type="number" id="drMiss" min="0" max="3000" inputmode="numeric" ' + (g.kind === 'clear' ? 'placeholder="-"' : 'value="0"') + '> ' + esc(T('cnt_bad')) + ' <input type="number" id="drBad" min="0" max="3000" inputmode="numeric" ' + (g.kind === 'clear' ? 'placeholder="-"' : 'value="0"') + '></div>' +
+        (g.kind === 'clear' ? '<div class="dr-sub">' + esc(T('opt')) + '</div>' : '');
       html += '<div class="dr-photo"><label class="dr-file" id="drFB"><span id="drFN">' + esc(T('photo_take')) + '</span><input type="file" id="drFile" accept="image/*" capture="environment"></label><img id="drPrev" alt="" hidden></div>' +
         '<div class="dr-msg" id="drErr"></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn pri" id="drSubmit">' + esc(T('submit')) + '</button><button type="button" class="dr-btn" id="drGive">' + esc(T('giveup')) + '</button></div></div>';
@@ -298,10 +306,16 @@
     if (!cur || !cur.id || cur.done) return;
     var f = $('drFile').files && $('drFile').files[0];
     if (!f) return fail(T('err_photo'));
-    var miss = 0, bad = 0, cleared = null;
-    if (cur.kind === 'clear') cleared = !!$('drClr').checked;
-    else {
-      var mv = $('drMiss').value, bv = $('drBad').value;
+    var miss = null, bad = null, cleared = null;
+    var mv = $('drMiss').value.trim(), bv = $('drBad').value.trim();
+    if (cur.kind === 'clear') {
+      cleared = !!$('drClr').checked;
+      // 완주 목표는 가·불가를 비워 둘 수 있다 (적으면 풀콤보·전량 가중치가 붙는다). 둘 다 적거나 둘 다 비워야 한다.
+      if (mv !== '' || bv !== '') {
+        if (!/^\d+$/.test(mv) || !/^\d+$/.test(bv)) return fail(T('err_num'));
+        miss = parseInt(mv, 10); bad = parseInt(bv, 10);
+      }
+    } else {
       if (!/^\d+$/.test(mv) || !/^\d+$/.test(bv)) return fail(T('err_num'));
       miss = parseInt(mv, 10); bad = parseInt(bv, 10);
     }
@@ -367,9 +381,13 @@
     modal.hidden = false; $('drMT').textContent = T('mine_title'); $('drMC').textContent = T('close'); $('drML').innerHTML = ''; $('drMS').textContent = '…';
     sb.rpc('drill_mine', { p_limit: 200 }).then(function (res) {
       var d = res.data; if (!d) { $('drMS').textContent = ''; return; }
-      $('drMS').textContent = d.list.length ? T('mine_total', d.total, d.songs) : T('mine_empty');
-      $('drML').innerHTML = d.list.map(function (x) {
-        return '<div class="dr-li"><div>' + esc(x.title || ('#' + x.song_no)) + '<br><small>' + esc(T(x.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(x.level) + ' · ' + x.timer + 'm · ' + esc(T('tries', x.tries)) + '</small></div><b>' + x.xp + '</b></div>';
+      $('drMS').textContent = d.list.length ? T('mine_total', d.songs) : T('mine_empty');
+      var pend = (d.pending || []).map(function (x) {
+        return '<div class="dr-li"><div>' + esc(x.title || ('#' + x.song_no)) + '<br><small>' + esc(T(x.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(x.level) + ' · ' + x.timer + 'm · ' + esc(T('pend_t')) + '</small></div></div>';
+      }).join('');
+      if (!d.list.length && (d.pending || []).length) $('drMS').textContent = T('pend_t') + ' ' + d.pending.length;
+      $('drML').innerHTML = pend + d.list.map(function (x) {
+        return '<div class="dr-li"><div>' + esc(x.title || ('#' + x.song_no)) + '<br><small>' + esc(T(x.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(x.level) + ' · ' + x.timer + 'm · ' + esc(T('tries', x.tries)) + '</small></div><b>' + esc(T('cnt_miss').replace(/^.*: /, '')) + ' ' + (x.miss == null ? '-' : x.miss) + ' · ' + esc(T('cnt_bad')) + ' ' + (x.bad == null ? '-' : x.bad) + '</b></div>';
       }).join('');
     }, function () { $('drMS').textContent = ''; });
   };
