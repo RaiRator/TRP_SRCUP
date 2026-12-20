@@ -10,7 +10,7 @@ const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
 function songCard(no, diff, meta, sm) {
   const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? (SRI_LANG() === 'en' && s.title_en ? s.title_en : s.title) : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : '';
-  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div></div></div>`;
+  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div><a class="wk" href="https://taiko.wiki/song/${encodeURIComponent((s && s.wiki_id) || no)}" target="_blank" rel="noopener" title="태고위키" onclick="event.stopPropagation()">wiki↗</a></div></div>`;
 }
 
 const GR = { 8: ['하','중하','중','중상','상','최상','등급없음'], 9: ['하','중하','중','중상','상','최상','등급없음'], 10: ['하','중하','중','중상','상','최상','최상+','졸업','졸업+','개인차','등급없음'] };
@@ -26,7 +26,7 @@ function filterUI(f) {
   <div class="sl">레벨</div><div class="fchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => chip('lv', n, f.levels.includes(n), '★' + n)).join('')}</div>
   <div class="fgrs">${gr}</div>
   <div class="sl" style="margin-top:10px">카테고리</div><div class="fchips">${CATS.map(([k]) => chip('cat', k, f.cats.includes(k))).join('')}</div>
-  <div class="sl" style="margin-top:10px">수록 환경 <span class="mute">(고른 환경에 수록된 곡만)</span></div><div class="fchips">${[['NAC', '아케이드'], ['DF', '동더풀 (PC·콘솔)'], ['NS2', '스위치2']].map(o => chip('plat', o[0], f.plat.includes(o[0]), o[1])).join('')}</div>
+  <div class="sl" style="margin-top:10px">수록 환경 <span class="mute">(고른 환경 모두에 수록된 곡만 · 겹치는 곡)</span></div><div class="fchips">${[['NAC', '아케이드'], ['DF', '동더풀 (Steam)'], ['NS2', '스위치2']].map(o => chip('plat', o[0], f.plat.includes(o[0]), o[1])).join('')}</div>
   <div class="fcount mute" id="fcount">…</div>
   ${dirty ? '<button type="button" class="ghost" id="freset" style="margin-top:6px">조건 초기화</button>' : ''}`;
 }
