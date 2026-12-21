@@ -59,7 +59,18 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .ax .tr{height:6px;border-radius:99px;background:#1a2342;margin-top:8px;overflow:hidden}.ax .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .axl{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}.axl li{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid var(--bd)}.axl li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.axl li span{flex:none;color:var(--dim)}
 .up{color:var(--ok)}.dn{color:var(--red)}.mt{color:var(--dim);font-size:12px;line-height:1.55}
-.stats3{display:flex;gap:8px;margin-top:10px}.stats3 div{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);font-size:11px;color:var(--dim)}.stats3 b{display:block;font-size:17px;color:var(--tx)}
+/* 내 스탯: 다이아몬드 레이더 */
+.rdh{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px}.rem{display:grid;place-items:center;filter:drop-shadow(0 0 10px rgba(56,189,248,.35))}
+.rdt{display:flex;align-items:baseline;gap:8px}.rdl{font-size:15px;font-weight:800;color:#c9d3f2}.rds{font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1;background:linear-gradient(180deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(56,189,248,.25)}
+.rdd{text-align:center;font-size:12.5px;color:var(--dim);margin-bottom:2px}.rdd .up,.rdd .dn{font-weight:800}
+.rdw{position:relative;max-width:340px;margin:0 auto}.rdw svg{display:block;overflow:visible}
+.rdav{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}.rdav img.avs,.rdav .avs{box-shadow:0 0 0 2px rgba(125,211,252,.55),0 0 18px -2px rgba(168,85,247,.55)}
+.rdax{cursor:pointer;outline:none}.rdax:hover text:first-of-type,.rdax:focus text:first-of-type{fill:#7dd3fc}
+.axh{margin:10px 0 0;font-size:12.5px;font-weight:800;color:#c9d3f2}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stats3 div{text-align:center;padding:10px 4px;border-radius:12px;background:rgba(18,26,48,.7);border:1px solid var(--bd);font-size:11px;color:var(--dim)}.stats3 b{display:block;font-size:22px;font-weight:900;margin-bottom:2px}
+.stats3 .s-acc{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.08)}.stats3 .s-acc b{color:#38bdf8}
+.stats3 .s-cnt{border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.08)}.stats3 .s-cnt b{color:#a78bfa}
+.stats3 .s-pen{border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.08)}.stats3 .s-pen b{color:#fb923c}
 </style><script>
 // 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
 (function () {
@@ -105,22 +116,55 @@ const dirty = () => sel.length !== saved.length || sel.some((x, i) => x !== save
 let st = null;
 const AXN = { proc: '처리', stam: '체력', tech: '테크' }, fmtN = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 const gl = l => `<span class="gl ${l ? 'g-' + esc(l) : 'g-none'}">${l ? esc(l) : '–'}</span>`;
+const GCOL = { 'S+': ['#ffe08a', '#ff9bd0'], S: ['#ffd34d', '#ffb020'], A: ['#ff8a65', '#ff5d73'], B: ['#a78bfa', '#7c6cf0'], C: ['#60a5fa', '#38bdf8'] };
+// 체급 엠블럼 (등급 색 방패 + 등급 글자)
+function emblem(label) {
+  const c = GCOL[label] || ['#5b6a94', '#3b4770'];
+  return `<svg viewBox="0 0 48 52" width="44" height="48" aria-hidden="true"><defs><linearGradient id="emg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="M24 2 L44 10 V26 C44 38 35 46 24 50 C13 46 4 38 4 26 V10 Z" fill="#0f1730" stroke="url(#emg)" stroke-width="3"/><path d="M24 9 L38 15 V26 C38 34 32 40 24 43 C16 40 10 34 10 26 V15 Z" fill="url(#emg)" fill-opacity=".22"/><text x="24" y="31" text-anchor="middle" font-size="${String(label || '–').length > 1 ? 13 : 16}" font-weight="900" fill="url(#emg)">${esc(label || '–')}</text></svg>`;
+}
+// 최근 폼: 시안→퍼플 선 + 은은한 면적
 function spark(series) {
-  const v = series.map(x => Number(x.total) || 0), mx = Math.max(...v, 1), mn = Math.min(...v), W = 300, H = 60, rng = Math.max(mx - mn, mx * 0.02, 1);
-  const pts = v.map((y, i) => [(i / (v.length - 1)) * W, H - 6 - ((y - mn) / rng) * (H - 12)]);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" aria-label="trend"><polyline fill="none" stroke="#6d7cff" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="4" fill="#a06bff"/></svg>`;
+  const v = (series || []).map(x => Number(x.total) || 0); if (!v.length) return '';
+  const mx = Math.max(...v, 1), mn = Math.min(...v), W = 300, H = 60, rng = Math.max(mx - mn, mx * 0.02, 1);
+  const pts = v.map((y, i) => [v.length > 1 ? (i / (v.length - 1)) * W : W, H - 8 - ((y - mn) / rng) * (H - 16)]);
+  const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), last = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" aria-label="trend"><defs><linearGradient id="spl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient><linearGradient id="spa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".30"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#spa)"/><polyline fill="none" stroke="url(#spl)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${line}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#a855f7"/></svg>`;
+}
+// 4각형(다이아몬드) 레이더: 상 처리 / 우 체력 / 하 테크 / 좌 정확도력. 중앙은 아바타(HTML)가 덮음
+function radar(n) {
+  const CX = 170, CY = 170, R = 88, cl = x => Math.max(0, Math.min(1, Number(x) || 0));
+  const p = { proc: cl(n.proc.score / 5000), stam: cl(n.stam.score / 5000), tech: cl(n.tech.score / 5000), acc: cl(Number(n.acc) / 100) };
+  const rad = q => q <= 0 ? 14 : Math.max(R * q, 38);      // 0이면 아바타 안쪽에 최소 크기, 그 외엔 아바타 밖으로
+  const V = { proc: [CX, CY - rad(p.proc)], stam: [CX + rad(p.stam), CY], tech: [CX, CY + rad(p.tech)], acc: [CX - rad(p.acc), CY] };
+  const poly = [V.proc, V.stam, V.tech, V.acc].map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ');
+  const grid = [.25, .5, .75, 1].map(lv => { const g = R * lv; return `<polygon points="${CX},${CY - g} ${CX + g},${CY} ${CX},${CY + g} ${CX - g},${CY}" fill="none" stroke="#2c3a66" stroke-opacity="${lv === 1 ? .9 : .55}" stroke-width="1"/>`; }).join('');
+  const lab = (k, name, val, x, y, anchor, extra) => `<g ${['proc', 'stam', 'tech'].includes(k) ? `data-ax="${k}" class="rdax" role="button" tabindex="0"` : ''}><rect x="${anchor === 'middle' ? x - 46 : anchor === 'end' ? x - 80 : x - 4}" y="${y - 20}" width="${anchor === 'middle' ? 92 : 84}" height="46" fill="transparent"/><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="#9aa6c8">${esc(name)}</text><text x="${x}" y="${y + 20}" text-anchor="${anchor}" font-size="18" font-weight="900" fill="#f1f5ff">${val}${extra || ''}</text></g>`;
+  const gr = k => n[k].label ? `<tspan font-size="11" font-weight="800" fill="#8d97b5" dx="4">${esc(n[k].label)}</tspan>` : '';
+  const dots = Object.values(V).map(a => `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="6" fill="#a855f7" fill-opacity=".35" filter="url(#rdg)"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#6d7cff" stroke-width="1.5"/>`).join('');
+  return `<div class="rdw"><svg viewBox="0 0 340 340" width="100%" role="img" aria-label="stat radar"><defs>
+    <linearGradient id="rdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+    <filter id="rdg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    ${grid}<line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" stroke="#2c3a66" stroke-opacity=".7"/><line x1="${CX - R}" y1="${CY}" x2="${CX + R}" y2="${CY}" stroke="#2c3a66" stroke-opacity=".7"/>
+    <polygon points="${poly}" fill="url(#rdf)" fill-opacity=".30" stroke="url(#rdf)" stroke-width="2.4" stroke-linejoin="round"/>${dots}
+    ${lab('proc', T('처리'), fmtN(n.proc.score), CX, 48, 'middle', gr('proc'))}
+    ${lab('stam', T('체력'), fmtN(n.stam.score), CX + R + 14, CY - 6, 'start', gr('stam'))}
+    ${lab('tech', T('테크'), fmtN(n.tech.score), CX, 284, 'middle', gr('tech'))}
+    ${lab('acc', T('정확도력'), Number(n.acc).toFixed(1) + '%', CX - R - 14, CY - 6, 'end', '')}
+  </svg>${srAv(me, 60, 'rdav')}</div>`;
 }
 function statCard() {
   if (!st) return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2><p class="sub">${esc(T('스탯 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'))}</p></section>`;
-  const n = st.now, d = Number(n.total.score) - Number(st.prev30.total.score), r = st.recent;
-  const ar = d > 0.05 ? `<span class="up">▲ ${fmtN(d)}</span>` : d < -0.05 ? `<span class="dn">▼ ${fmtN(-d)}</span>` : '<span class="mt">–</span>';
-  const ax = k => { const a = n[k]; return `<button type="button" class="ax" data-ax="${k}"><div class="t">${esc(T(AXN[k]))} ${gl(a.label)}<em>${a.n}/50</em><span>${fmtN(a.score)}</span></div><div class="tr"><i style="width:${Math.min(100, a.score / 50)}%"></i></div><div class="axbox" id="axb-${k}"></div></button>`; };
+  const n = st.now, ts = Number(n.total.score), d = ts - Number(st.prev30.total.score), r = st.recent;
+  const ar = d > 0.05 ? `<span class="up">+${fmtN(d)}</span>` : d < -0.05 ? `<span class="dn">-${fmtN(-d)}</span>` : '<span class="mt">±0</span>';
+  const shown = (n.songs < 5 && ts <= 0) ? '-' : fmtN(ts);
   return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2>
-    <div class="big"><b>${fmtN(n.total.score)}</b>${gl(n.total.label)}<small>${esc(T('체급'))} · ${esc(T('30일 전 대비'))} ${ar}</small></div>
-    ${n.songs < 5 ? `<p class="mt">${esc(T('승인된 기록이 5곡 이상 쌓이면 등급이 표시돼요.'))} (${n.songs}/5)</p>` : ''}
-    ${ax('proc')}${ax('stam')}${ax('tech')}
-    <div class="stats3"><div><b>${Number(n.acc).toFixed(1)}%</b>${esc(T('정확도력'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div><div><b>${st.pending}</b>${esc(T('승인 대기'))}</div></div>
-    <div style="margin-top:12px" class="mt">${esc(T('최근 폼 (30일 간격, 체급)'))}</div>${spark(st.series)}
+    <div class="rdh"><span class="rem">${emblem(n.total.label)}</span><div class="rdt"><span class="rdl">${esc(T('체급'))}</span><b class="rds">${shown}</b></div></div>
+    <div class="rdd">${ar} · ${esc(T('30일 전 대비'))}</div>
+    ${radar(n)}
+    ${n.songs < 5 ? `<p class="mt" style="text-align:center">${esc(T('승인된 기록이 5곡 이상 쌓이면 등급이 표시돼요.'))} (${n.songs}/5)</p>` : ''}
+    <div id="axb-proc"></div><div id="axb-stam"></div><div id="axb-tech"></div>
+    <div class="stats3"><div class="s-acc"><b>${Number(n.acc).toFixed(1)}%</b>${esc(T('정확도력'))}</div><div class="s-cnt"><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div><div class="s-pen"><b>${st.pending}</b>${esc(T('승인 대기'))}</div></div>
+    <div style="margin-top:14px" class="mt">${esc(T('최근 폼 (30일 간격, 체급)'))}</div>${spark(st.series)}
     <div class="mt">${esc(T('최근 90일 기록만으로 계산하면'))} <b>${fmtN(r.total.score)}</b> ${gl(r.total.label)} · ${esc(T('정확도력'))} ${Number(r.acc).toFixed(1)}%</div>
     <p class="mt" style="margin-top:8px">${esc(T('운영진이 사진을 확인한 도전 기록만 반영돼요. 각 축은 점수 상위 50곡의 합(최대 5,000)이고, 곡 점수는 곡 등급 × 정확도예요.'))}</p></section>`;
 }
@@ -130,7 +174,7 @@ async function openAxis(k) {
   box.dataset.open = '1'; box.innerHTML = `<div class="mt" style="margin-top:8px">…</div>`;
   try {
     const l = await rpc('stat_top', { p_axis: k, p_limit: 50 });
-    box.innerHTML = l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span><span>${Number(x.score).toFixed(1)}</span></li>`).join('')}</ul>` : `<div class="mt" style="margin-top:8px">${esc(T('아직 반영된 기록이 없어요.'))}</div>`;
+    box.innerHTML = `<div class="axh">${esc(T(AXN[k]))} · ${esc(T('상위 곡'))}</div>` + (l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span><span>${Number(x.score).toFixed(1)}</span></li>`).join('')}</ul>` : `<div class="mt" style="margin-top:8px">${esc(T('아직 반영된 기록이 없어요.'))}</div>`);
   } catch (e) { box.innerHTML = `<div class="mt">${esc(e.message || e)}</div>`; }
 }
 function draw() {
@@ -153,7 +197,7 @@ function draw() {
         const has = owned.has(t.id), on = sel.includes(t.id);
         return chip(t, T, (has ? '' : 'lock ') + (on ? 'on' : ''), 'button', 'data-t="' + t.id + '" aria-pressed="' + on + '" title="' + esc(T(t.desc)) + '"'); }).join('')}</div></div>`; }).join('')}</section>`;
   document.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { const k = b.dataset.fr; if (k !== 'none' && !fr.unlocked.includes(k)) { toast(T('🔒 랭크 티어를 달성하면 열려요.') + ' (' + FRN[k][1] + '+)'); return; } try { await rpc('set_frame', { p_id: k === 'none' ? null : k }); fr.equipped = k === 'none' ? null : k; me.frame_id = fr.equipped; draw(); toast(T('저장했어요.')); } catch (e) { $err.textContent = String(e.message || e); } });
-  document.querySelectorAll('[data-ax]').forEach(b => b.onclick = e => { if (e.target.closest('.axl')) return; openAxis(b.dataset.ax); });
+  document.querySelectorAll('[data-ax]').forEach(b => { b.onclick = () => openAxis(b.dataset.ax); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAxis(b.dataset.ax); } }; });
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => toggle(b.dataset.t));
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => toggle(b.dataset.un));
   const dt = document.getElementById('decot'); if (dt) dt.onchange = async () => { try { await rpc('set_show_deco', { p_on: dt.checked }); me.show_deco = dt.checked; draw(); toast(T('저장했어요.')); } catch (e) { dt.checked = !dt.checked; $err.textContent = String(e.message || e); } };
