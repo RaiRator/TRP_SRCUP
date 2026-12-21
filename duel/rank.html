@@ -102,6 +102,7 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 <script src="../share.js" charset="utf-8"></script>
 <script src="js/photo.js"></script>
 <script src="js/ocr.js"></script>
+<script src="js/grades.js"></script>
 <script src="js/arena.js"></script>
 <script>
 const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
@@ -140,7 +141,7 @@ const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
 function songCard(no, diff, meta, sm) {
   const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? (SRI_LANG() === 'en' && s.title_en ? s.title_en : s.title) : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : '';
-  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div><a class="wk" href="https://taiko.wiki/song/${encodeURIComponent((s && s.wiki_id) || no)}" target="_blank" rel="noopener" title="태고위키" onclick="event.stopPropagation()">wiki↗</a></div></div>`;
+  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${SRG.chips(no, diff)}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div><a class="wk" href="https://taiko.wiki/song/${encodeURIComponent((s && s.wiki_id) || no)}" target="_blank" rel="noopener" title="태고위키" onclick="event.stopPropagation()">wiki↗</a></div></div>`;
 }
 const songInfo = songCard;
 const tcol = r => r < 1350 ? '#c9803a' : r < 1500 ? '#c0c8d4' : r < 1650 ? '#f0b429' : r < 1800 ? '#5fd6c4' : r < 1950 ? '#6fb8ff' : '#e06cff';
@@ -158,6 +159,7 @@ async function boot() {
     me = p;
     if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.innerHTML = '<div class="card">이용 가능한 상태가 아니에요.</div>'; return; }
+    SRG.onReady(() => { lastSig = ''; }); SRG.load(sb);
     try { poolItems = (await rpc('rank_pool_get')).items || []; await needSongs(poolItems.map(i => i.song_no)); } catch (_) {}
     const st = await rpc('rank_me');
     const w = new URLSearchParams(location.search).get('watch');
@@ -403,7 +405,11 @@ async function submitScore(fn) {
     const path = `${me.id}/rank_${mid}_${Date.now()}.jpg`;
     const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
     if (up.error) throw up.error;
-    await rpc(fn, { p_match: mid, p_score: n, p_photo: path, p_miss: nm, p_bad: nb }); pendFile = null; try { sessionStorage.removeItem('rkdraft:' + mid); } catch (_) {}
+    await rpc(fn, { p_match: mid, p_score: n, p_photo: path, p_miss: nm, p_bad: nb });
+    if (window.SROcr && mv && !mv.practice && mv.song_no) { const m0 = mid, sn = mv.song_no, df = mv.diff; (async () => { // 사진 속 가/불가가 입력값과 맞으면 운영진 확인 없이 스탯에 반영
+      try { const gr = (await sb.from('song_grades').select('notes').eq('song_no', sn).eq('diff', df).maybeSingle()).data; if (gr && await SROcr.check(file, gr.notes, nm, nb)) await sb.rpc('stat_ocr_pass', { p_kind: 'rank', p_id: m0 }); } catch (_) {}
+    })(); }
+    pendFile = null; try { sessionStorage.removeItem('rkdraft:' + mid); } catch (_) {}
   });
 }
 let pvUrl = null;
