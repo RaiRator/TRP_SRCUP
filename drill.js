@@ -26,7 +26,7 @@
       submit: '기록 제출', giveup: '포기하고 닫기', close: '닫기',
       norec: '이번 도전은 기록되지 않아요', not_approved: '승인된 SR컵 멤버만 기록할 수 있어요',
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
-      err_num: '가·불가 개수를 숫자로 적어주세요', err_up: '사진 업로드에 실패했어요. 다시 시도해주세요', err_sub: '제출에 실패했어요',
+      err_num: '가·불가 개수를 숫자로 적어주세요', err_up: '사진 업로드에 실패했어요. 다시 시도해주세요', err_early: '시작한 지 1분도 안 됐어요. 곡을 치고 나서 제출해 주세요.', err_dup: '이미 낸 적 있는 사진이에요. 방금 플레이한 결과 화면을 새로 촬영해 주세요.', err_many: '도전을 너무 많이 시작했어요. 잠시 뒤 다시 해 주세요.', err_sub: '제출에 실패했어요',
       err_time: '제출 가능 시간이 지났어요', err_done: '이미 제출했어요',
       sending: '올리는 중…', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 적으면 정확도가 정확히 반영돼요 · 비우면 80%로 계산', br_fc: '풀콤보', br_pf: '전량', sent: '✅ 기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', ocr_run: '📷 사진에서 가/불가를 자동으로 확인하는 중… (처음에는 조금 걸려요)', ocr_pass: '✅ 사진과 입력값이 일치해요. 기록에 반영됐어요!', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
       ask_abandon: '진행 중인 도전이 있어요. 포기하고 새 곡을 뽑을까요?',
@@ -44,7 +44,7 @@
       submit: 'Submit', giveup: 'Give up and close', close: 'Close',
       norec: 'This run will not be recorded', not_approved: 'Only approved SR Cup members can record',
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
-      err_num: 'Enter the counts as numbers', err_up: 'Photo upload failed. Please try again', err_sub: 'Submission failed',
+      err_num: 'Enter the counts as numbers', err_up: 'Photo upload failed. Please try again', err_early: 'Less than a minute has passed. Submit after playing the song.', err_dup: 'You already used this photo. Take a new one of the result screen you just played.', err_many: 'Too many attempts started. Try again later.', err_sub: 'Submission failed',
       err_time: 'The submission window has passed', err_done: 'Already submitted',
       sending: 'Uploading…', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) fill in for exact accuracy · blank counts as 80%', br_fc: 'Full combo', br_pf: 'All perfect', sent: '✅ Result submitted', pend: 'It counts once the staff verify your photo.', ocr_run: '📷 Checking the numbers in your photo… (may take a moment)', ocr_pass: '✅ Photo matches your numbers. Recorded!', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
       ask_abandon: 'A run is in progress. Give up and draw a new song?',
@@ -62,7 +62,7 @@
       submit: '提出', giveup: '諦めて閉じる', close: '閉じる',
       norec: '今回は記録されません', not_approved: '承認済みのSR杯メンバーのみ記録できます',
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
-      err_num: '数字で入力してください', err_up: '写真のアップロードに失敗しました', err_sub: '提出に失敗しました',
+      err_num: '数字で入力してください', err_up: '写真のアップロードに失敗しました', err_early: '開始から1分未満です。プレイしてから提出してください。', err_dup: 'すでに使った写真です。今プレイした結果画面を撮り直してください。', err_many: '開始回数が多すぎます。しばらくしてからお試しください。', err_sub: '提出に失敗しました',
       err_time: '提出可能時間が過ぎました', err_done: '提出済みです',
       sending: 'アップロード中…', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) 入力すると正確な精度で反映 · 空欄は80%で計算', br_fc: 'フルコンボ', br_pf: '全良', sent: '✅ 結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', ocr_run: '📷 写真の数字を自動確認中…（初回は少し時間がかかります）', ocr_pass: '✅ 写真と入力値が一致しました。記録に反映されました！', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
       ask_abandon: '挑戦中です。諦めて新しい曲を引きますか？',
@@ -315,6 +315,13 @@
     }).catch(function () { rec.ocr = ''; if (cur === rec) render(); });
   }
 
+  function sha256(blob) {
+    if (!window.crypto || !crypto.subtle || !blob.arrayBuffer) return Promise.resolve(null);
+    return blob.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); }).then(function (d) {
+      return Array.prototype.map.call(new Uint8Array(d), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }).catch(function () { return null; });
+  }
+
   function submit() {
     var errEl = $('drErr'), btn = $('drSubmit');
     function fail(msg) { errEl.className = 'dr-msg err'; errEl.textContent = msg; btn.disabled = false; }
@@ -341,12 +348,16 @@
     }).then(function (blob) {
       if (!blob) return null;
       var path = user.id + '/drill/' + cur.id + '-' + Date.now() + '.jpg';
+      return sha256(blob).then(function (hash) { return uploadAndSubmit(blob, path, hash); });
+    }).catch(function () { fail(T('err_sub')); });
+
+    function uploadAndSubmit(blob, path, hash) {
       return sb.storage.from('results').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }).then(function (r) {
         if (r.error) { fail(T('err_up')); return null; }
-        return sb.rpc('drill_submit', { p_id: cur.id, p_miss: miss, p_bad: bad, p_cleared: cleared, p_photo: path }).then(function (res) {
+        return sb.rpc('drill_submit', { p_id: cur.id, p_miss: miss, p_bad: bad, p_cleared: cleared, p_photo: path, p_hash: hash }).then(function (res) {
           if (res.error) {
             var m = String(res.error.message || '');
-            fail(/time over/.test(m) ? T('err_time') : /already/.test(m) ? T('err_done') : T('err_sub'));
+            fail(/time over/.test(m) ? T('err_time') : /too early/.test(m) ? T('err_early') : /duplicate/.test(m) ? T('err_dup') : /already/.test(m) ? T('err_done') : T('err_sub'));
             return null;
           }
           cur.done = true; cur.result = res.data; render(); updateRollBtn();
@@ -354,7 +365,7 @@
           return null;
         });
       });
-    }).catch(function () { fail(T('err_sub')); });
+    }
   }
 
   /* ── 목표가 뽑혔을 때 (index.html 에서 호출) ─────────── */
@@ -403,7 +414,7 @@
       }).join('');
       if (!d.list.length && (d.pending || []).length) $('drMS').textContent = T('pend_t') + ' ' + d.pending.length;
       $('drML').innerHTML = pend + d.list.map(function (x) {
-        return '<div class="dr-li"><div>' + esc(x.title || ('#' + x.song_no)) + '<br><small>' + esc(T(x.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(x.level) + ' · ' + x.timer + 'm · ' + esc(T('tries', x.tries)) + '</small></div><b>' + esc(T('cnt_miss').replace(/^.*: /, '')) + ' ' + (x.miss == null ? '-' : x.miss) + ' · ' + esc(T('cnt_bad')) + ' ' + (x.bad == null ? '-' : x.bad) + '</b></div>';
+        return '<div class="dr-li"><div>' + esc(x.title || ('#' + x.song_no)) + '<br><small>' + esc(T(x.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(x.level) + ' · ' + x.timer + 'm · ' + esc(T('tries', x.tries)) + '</small></div><b>' + esc(T('cnt_miss').replace(/^.*: /, '')) + ' ' + (x.miss == null ? '-' : x.miss) + ' · ' + esc(T('cnt_bad')) + ' ' + (x.bad == null ? '-' : x.bad) + (x.acc != null ? ' · ' + x.acc + '%' : '') + '</b></div>';
       }).join('');
     }, function () { $('drMS').textContent = ''; });
   };
