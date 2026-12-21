@@ -37,6 +37,7 @@ async function loadSongs() {
     data.forEach(s => songs.set(s.song_no, s));
     if (data.length < 1000) break;
   }
+  if (window.SRG) { SRG.onReady(() => { try { $app.dataset.sig = ''; if (typeof refreshRoom === 'function' && roomId) refreshRoom(); } catch (_) {} }); SRG.load(sb); }
 }
 // 곡명: 한국어=한국어 비공식명(없으면 원제), 영어=영어명(없으면 원제), 일본어=원제
 const SRI_LANG = () => (window.SRI && SRI.lang) || 'ko';
