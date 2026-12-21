@@ -22,7 +22,7 @@
       need_unit: '목표 모드를 쓰려면 위에서 "내 단위"를 먼저 골라주세요.',
       running: '도전 중', time_over: '시간 종료! 지금 결과를 제출하세요', late: '제출 가능 시간이 지났어요. 이번 도전은 기록되지 않아요.',
       left: '제출 마감까지', song: '곡', goal: '목표', goal_clear: '완주(클리어)', goal_normal: function (m, b) { return '가 ' + m + '개 이내 · 불가 ' + b + '개 이내'; },
-      cnt_miss: '내 결과: 가', cnt_bad: '불가', cleared: '완주했어요', photo_take: '📷 결과 화면 사진 찍기', photo_ok: '✅ 사진 선택됨 (다시 찍으려면 누르세요)',
+      cnt_score: '내 결과: 점수', err_score: '점수를 0~1,100,000 사이 숫자로 적어주세요', cnt_miss: '가', cnt_bad: '불가', cleared: '완주했어요', photo_take: '📷 결과 화면 사진 찍기', photo_ok: '✅ 사진 선택됨 (다시 찍으려면 누르세요)',
       submit: '기록 제출', giveup: '포기하고 닫기', close: '닫기',
       norec: '이번 도전은 기록되지 않아요', not_approved: '승인된 SR컵 멤버만 기록할 수 있어요',
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
@@ -40,7 +40,7 @@
       need_unit: 'Choose "My rank" above first to use goal mode.',
       running: 'In progress', time_over: 'Time is up! Submit your result now', late: 'The submission window has passed. This run will not be recorded.',
       left: 'Submission closes in', song: 'Song', goal: 'Goal', goal_clear: 'Clear the song', goal_normal: function (m, b) { return 'Within ' + m + ' Good · ' + b + ' Bad'; },
-      cnt_miss: 'My result: Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo_take: '📷 Take a photo of the result screen', photo_ok: '✅ Photo selected (tap to retake)',
+      cnt_score: 'My result: Score', err_score: 'Enter a score between 0 and 1,100,000', cnt_miss: 'Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo_take: '📷 Take a photo of the result screen', photo_ok: '✅ Photo selected (tap to retake)',
       submit: 'Submit', giveup: 'Give up and close', close: 'Close',
       norec: 'This run will not be recorded', not_approved: 'Only approved SR Cup members can record',
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
@@ -58,7 +58,7 @@
       need_unit: '目標モードを使うには、先に「自分の段位」を選んでください。',
       running: '挑戦中', time_over: '時間終了！結果を提出してください', late: '提出可能時間が過ぎました。今回は記録されません。',
       left: '提出締切まで', song: '曲', goal: '目標', goal_clear: 'クリア', goal_normal: function (m, b) { return '可 ' + m + ' 個以内 · 不可 ' + b + ' 個以内'; },
-      cnt_miss: '自分の結果: 可', cnt_bad: '不可', cleared: 'クリアした', photo_take: '📷 結果画面の写真を撮る', photo_ok: '✅ 写真を選択済み（撮り直すにはタップ）',
+      cnt_score: '自分の結果: スコア', err_score: 'スコアを0〜1,100,000で入力してください', cnt_miss: '可', cnt_bad: '不可', cleared: 'クリアした', photo_take: '📷 結果画面の写真を撮る', photo_ok: '✅ 写真を選択済み（撮り直すにはタップ）',
       submit: '提出', giveup: '諦めて閉じる', close: '閉じる',
       norec: '今回は記録されません', not_approved: '承認済みのSR杯メンバーのみ記録できます',
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
@@ -201,9 +201,10 @@
       $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
       stopTick(); return;
     }
+    if (window.SRG && sb && !window._srgHook) { window._srgHook = 1; SRG.onReady(function () { try { render(); } catch (e) {} }); SRG.load(sb); }
     var lim = g.timer * 60000, e = elapsed();
     var canForm = !!g.id && p !== 'late';
-    var html = '<div class="dr-top"><div><div class="dr-song">' + esc(titleOf(g)) + ' <small style="color:var(--text-dim)">' + esc(T(g.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(g.level) + '</small></div>' +
+    var html = '<div class="dr-top"><div><div class="dr-song">' + esc(titleOf(g)) + ' <small style="color:var(--text-dim)">' + esc(T(g.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(g.level) + '</small>' + (window.SRG ? SRG.chips(g.songNo, g.diff) : '') + '</div>' +
       '<div class="dr-goal">' + esc(T('goal')) + ': ' + esc(goalLine(g)) + '</div></div>' +
       '<div class="dr-clock" id="drClock">--:--</div></div>' +
       '<div class="dr-bar2"><i id="drFill"></i></div>' +
@@ -212,8 +213,8 @@
     if (canForm) {
       html += '<div class="dr-form">';
       if (g.kind === 'clear') html += '<label class="dr-inrow"><input type="checkbox" id="drClr"> ' + esc(T('cleared')) + '</label>';
-      html += '<div class="dr-inrow">' + esc(T('cnt_miss')) + ' <input type="number" id="drMiss" min="0" max="3000" inputmode="numeric" ' + (g.kind === 'clear' ? 'placeholder="-"' : 'value="0"') + '> ' + esc(T('cnt_bad')) + ' <input type="number" id="drBad" min="0" max="3000" inputmode="numeric" ' + (g.kind === 'clear' ? 'placeholder="-"' : 'value="0"') + '></div>' +
-        (g.kind === 'clear' ? '<div class="dr-sub">' + esc(T('opt')) + '</div>' : '');
+      html += '<div class="dr-inrow">' + esc(T('cnt_score')) + ' <input type="number" id="drScore" min="0" max="1100000" inputmode="numeric" placeholder="1000000"></div>' +
+        '<div class="dr-inrow">' + esc(T('cnt_miss')) + ' <input type="number" id="drMiss" min="0" max="3000" inputmode="numeric" placeholder="0"> ' + esc(T('cnt_bad')) + ' <input type="number" id="drBad" min="0" max="3000" inputmode="numeric" placeholder="0"></div>';
       html += '<div class="dr-photo"><label class="dr-file" id="drFB"><span id="drFN">' + esc(T('photo_take')) + '</span><input type="file" id="drFile" accept="image/*" capture="environment"></label><img id="drPrev" alt="" hidden></div>' +
         '<div class="dr-msg" id="drErr"></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn pri" id="drSubmit">' + esc(T('submit')) + '</button><button type="button" class="dr-btn" id="drGive">' + esc(T('giveup')) + '</button></div></div>';
@@ -328,19 +329,13 @@
     if (!cur || !cur.id || cur.done) return;
     var f = $('drFile').files && $('drFile').files[0];
     if (!f) return fail(T('err_photo'));
-    var miss = null, bad = null, cleared = null;
-    var mv = $('drMiss').value.trim(), bv = $('drBad').value.trim();
-    if (cur.kind === 'clear') {
-      cleared = !!$('drClr').checked;
-      // 완주 목표는 가·불가를 비워 둘 수 있다 (적으면 풀콤보·전량 가중치가 붙는다). 둘 다 적거나 둘 다 비워야 한다.
-      if (mv !== '' || bv !== '') {
-        if (!/^\d+$/.test(mv) || !/^\d+$/.test(bv)) return fail(T('err_num'));
-        miss = parseInt(mv, 10); bad = parseInt(bv, 10);
-      }
-    } else {
-      if (!/^\d+$/.test(mv) || !/^\d+$/.test(bv)) return fail(T('err_num'));
-      miss = parseInt(mv, 10); bad = parseInt(bv, 10);
-    }
+    var miss = null, bad = null, cleared = null, score = null;
+    var mv = $('drMiss').value.trim(), bv = $('drBad').value.trim(), sv = $('drScore').value.trim();
+    if (!/^\d+$/.test(sv) || parseInt(sv, 10) > 1100000) return fail(T('err_score'));
+    score = parseInt(sv, 10);
+    if (cur.kind === 'clear') cleared = !!$('drClr').checked;
+    if (!/^\d+$/.test(mv) || !/^\d+$/.test(bv)) return fail(T('err_num'));
+    miss = parseInt(mv, 10); bad = parseInt(bv, 10);
     btn.disabled = true; errEl.className = 'dr-msg'; errEl.textContent = T('sending');
     photoTime(f).then(function (pt) {
       if (pt && pt < cur.t0 - 60000) { fail(T('err_stale')); return null; }
@@ -354,7 +349,7 @@
     function uploadAndSubmit(blob, path, hash) {
       return sb.storage.from('results').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }).then(function (r) {
         if (r.error) { fail(T('err_up')); return null; }
-        return sb.rpc('drill_submit', { p_id: cur.id, p_miss: miss, p_bad: bad, p_cleared: cleared, p_photo: path, p_hash: hash }).then(function (res) {
+        return sb.rpc('drill_submit', { p_id: cur.id, p_miss: miss, p_bad: bad, p_cleared: cleared, p_photo: path, p_hash: hash, p_score: score }).then(function (res) {
           if (res.error) {
             var m = String(res.error.message || '');
             fail(/time over/.test(m) ? T('err_time') : /too early/.test(m) ? T('err_early') : /duplicate/.test(m) ? T('err_dup') : /already/.test(m) ? T('err_done') : T('err_sub'));
