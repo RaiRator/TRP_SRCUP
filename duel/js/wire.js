@@ -20,7 +20,7 @@ function wire(room, sl) {
   const go = id => { location.href = location.pathname + '?room=' + id; };
   const ag = q('#again'); if (ag) ag.onclick = () => rpc('continue_room', { p_room: roomId });
   [q('#closeroom'), q('#closeroom2'), q('#closeroom3')].forEach(b => { if (b) b.onclick = async () => { if (!confirm(T('방을 닫으면 모두 로비로 나갑니다. 닫을까요?'))) return; try { const { error } = await sb.rpc('close_room', { p_room: roomId }); if (error) throw error; location.href = location.pathname; } catch (e) { fail(e); } }; });
-  { const cv = q('#s-capv'); if (cv) { const mv = d => { const n = Number(cv.textContent) + d, pc = (window._players || []).length; if (n < 2 || n > 16) return; if (n < pc) return toast('현재 인원(' + pc + '명)보다 적게 설정할 수 없어요.'); cv.textContent = n; }; q('#s-capm').onclick = () => mv(-1); q('#s-capp').onclick = () => mv(1); } }
+  { const cv = q('#s-capv'); if (cv) { const mv = d => { const n = Number(cv.textContent) + d, pc = (window._players || []).length; if (n < 2 || n > 16) return; if (n < pc) return toast(T('현재 인원({0}명)보다 적게 설정할 수 없어요.', pc)); cv.textContent = n; }; q('#s-capm').onclick = () => mv(-1); q('#s-capp').onclick = () => mv(1); } }
   document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => {
     const seat = Number(b.dataset.slot), mp = (window._players || []).find(x => x.profile_id === me.id);
     if (!mp || mp.status === 'spectator') return;
@@ -56,7 +56,7 @@ function wire(room, sl) {
     const ord = btn.dataset.sub, g = id => document.getElementById(id + '-' + ord);
     try {
       const file = g('ph').files[0];
-      const num = (id, max, label, need) => { const raw = String(g(id).value).trim(); if (raw === '') { if (need) throw new Error(label + ' 칸이 비어 있어요. 모든 칸을 입력해야 제출할 수 있어요. (없으면 0)'); return null; } if (!/^\d+$/.test(raw)) throw new Error(label + ': 0 이상의 정수만 입력할 수 있어요.'); const x = parseInt(raw, 10); if (x > max) throw new Error(label + ': ' + max.toLocaleString() + ' 이하로 입력해 주세요.'); return x; };
+      const num = (id, max, label, need) => { const raw = String(g(id).value).trim(); if (raw === '') { if (need) throw new Error(T('{0} 칸이 비어 있어요. 모든 칸을 입력해야 제출할 수 있어요. (없으면 0)', T(label))); return null; } if (!/^\d+$/.test(raw)) throw new Error(T('{0}: 0 이상의 정수만 입력할 수 있어요.', T(label))); const x = parseInt(raw, 10); if (x > max) throw new Error(T('{0}: {1} 이하로 입력해 주세요.', T(label), max.toLocaleString())); return x; };
       const acc = room.config.win === 'accuracy';
       const score = acc ? 0 : num('sc', 1100000, '점수', true), gd = null, ok = num('ok', 9999, '가', true), ng = num('ng', 9999, '불가', true);
       if (!file) throw new Error('사진을 선택해 주세요.');
