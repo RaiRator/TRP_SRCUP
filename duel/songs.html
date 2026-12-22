@@ -45,7 +45,7 @@ input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;color:
 .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 .cs{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:7px 9px;min-width:0}
 .cs .lvb{min-width:34px;font-size:13px;padding:4px 3px}.cs .lvb small{display:none}
-.cs .sb .stt{font-size:13px}
+.cs .sb .stt{font-size:13px}.cs .stk{font-size:11px;margin-top:1px}
 .more{display:block;width:100%;min-height:44px;margin:10px 0;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
 .gsw{display:inline-block;padding:2px 9px;border-radius:8px;font-weight:900;font-size:14px;margin-right:2px}
 .gsw.gF{background:#222838;color:#7a8299}.gsw.gE{background:#252c40;color:#8791aa}.gsw.gD{background:#283048;color:#98a2bb}.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSS{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}.gsw.gSp{background:#5a4510;color:#ffe08a}.gsw.gAp{background:#1d4a75;color:#8fd0ff}.gsw.gBp{background:#1d5238;color:#8ee6b0}
@@ -76,7 +76,7 @@ const lang = () => (window.SRI && SRI.lang) || 'ko';
 const RKT = { en: { '하': 'Low', '중하': 'Mid-Low', '중': 'Mid', '중상': 'Mid-High', '상': 'High', '최상': 'Top', '최상+': 'Top+', '졸업': 'Graduate', '졸업+': 'Graduate+', '개인차': 'Varies', '등급없음': 'No rank' }, ja: { '하': '下', '중하': '中下', '중': '中', '중상': '中上', '상': '上', '최상': '最上', '최상+': '最上+', '졸업': '卒業', '졸업+': '卒業+', '개인차': '個人差', '등급없음': '等級なし' } };
 const TR = k => ((RKT[lang()] || {})[k]) || k;
 const nameOf = r => lang() === 'ko' ? (r.ko || r.title) : lang() === 'en' ? (r.en || r.title) : r.title;
-const subOf = r => { const n = nameOf(r); return n !== r.title ? r.title : ''; };
+const subOf = r => { const n = nameOf(r), alt = lang() === 'ja' ? r.ko : r.title; return alt && alt !== n ? alt : ''; };
 let rows = [], me = null;
 const S = { view: 'list', q: '', diff: 'any', lv: new Set(), cat: new Set(), g: { proc: new Set(), stam: new Set(), tech: new Set() }, sort: 'lv', lim: 60, fo: false, rkLv: 10, axis: 'tech', axLv: new Set([10]), open: {} };
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
@@ -94,7 +94,7 @@ function build(songs) {
 const gOf = r => SRG.get(r.no, r.diff);
 function card(r, small) {
   const g = gOf(r), sub = subOf(r);
-  return `<div class="${small ? 'cs' : 'srow'}"><div class="lvb ${r.diff}">★${esc(r.lv)}<small>${r.diff === 'ura' ? '우라' : '오니'}</small></div><div class="sb"><div class="stt">${esc(nameOf(r))}${r.rank && !small ? `<span class="rk">${esc(TR(r.rank))}</span>` : ''}</div>${sub && !small ? `<div class="stk">${esc(sub)}</div>` : ''}${SRG.chips(r.no, r.diff)}${small ? '' : `<div class="smeta">${esc(T(r.cat))}${g && g.notes ? ' · ' + T('노트 {0}', g.notes) : ''}</div>`}</div></div>`;
+  return `<div class="${small ? 'cs' : 'srow'}"><div class="lvb ${r.diff}">★${esc(r.lv)}<small>${r.diff === 'ura' ? '우라' : '오니'}</small></div><div class="sb"><div class="stt">${esc(nameOf(r))}${r.rank && !small ? `<span class="rk">${esc(TR(r.rank))}</span>` : ''}</div>${sub ? `<div class="stk">${esc(sub)}</div>` : ''}${SRG.chips(r.no, r.diff)}${small ? '' : `<div class="smeta">${esc(T(r.cat))}${g && g.notes ? ' · ' + T('노트 {0}', g.notes) : ''}</div>`}</div></div>`;
 }
 function filtered() {
   const q = norm(S.q);
