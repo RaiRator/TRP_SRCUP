@@ -43,7 +43,7 @@ input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;color:
 .cs .sb .stt{font-size:13px}
 .more{display:block;width:100%;min-height:44px;margin:10px 0;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
 .gsw{display:inline-block;padding:2px 9px;border-radius:8px;font-weight:900;font-size:14px;margin-right:2px}
-.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSp{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}
+.gsw.gF{background:#222838;color:#7a8299}.gsw.gE{background:#252c40;color:#8791aa}.gsw.gD{background:#283048;color:#98a2bb}.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSS{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}.gsw.gSp{background:#5a4510;color:#ffe08a}.gsw.gAp{background:#1d4a75;color:#8fd0ff}.gsw.gBp{background:#1d5238;color:#8ee6b0}
 .note{color:var(--dim);font-size:12px;line-height:1.55;margin:10px 2px}
 </style></head><body>
 <header><a class="bk" href="./" aria-label="뒤로">←</a><h1>곡 열람 · 서열표</h1><div class="rt"><span id="lg"></span><span id="sw"></span></div></header>
@@ -63,7 +63,7 @@ document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : '';
 if (window.SRI) { document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(document.getElementById('sw')); }
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
-const GRADES = ['S+', 'S', 'A', 'B', 'C'], AXN = { proc: '처리', stam: '체력', tech: '테크' };
+const GRADES = ['SS', 'S+', 'S', 'A+', 'A', 'B+', 'B', 'C', 'D', 'E', 'F'], AXN = { proc: '처리', stam: '체력', tech: '테크' };
 const RK_ORDER = ['졸업+', '졸업', '최상+', '최상', '상', '중상', '중', '중하', '하', '개인차', '등급없음'];
 const lang = () => (window.SRI && SRI.lang) || 'ko';
 const nameOf = r => lang() === 'ko' ? (r.ko || r.title) : lang() === 'en' ? (r.en || r.title) : r.title;
@@ -71,7 +71,8 @@ const subOf = r => { const n = nameOf(r); return n !== r.title ? r.title : ''; }
 let rows = [], me = null;
 const S = { view: 'list', q: '', diff: 'any', lv: new Set(), cat: new Set(), g: { proc: new Set(), stam: new Set(), tech: new Set() }, sort: 'lv', lim: 60, rkLv: 10, axis: 'tech', axLv: new Set([10]), open: {} };
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
-const gsw = g => `<span class="gsw g${g === 'S+' ? 'Sp' : g}">${g}</span>`;
+const GCLS = { 'SS': 'gSS', 'S+': 'gSp', 'A+': 'gAp', 'B+': 'gBp' };
+const gsw = g => `<span class="gsw ${GCLS[g] || 'g' + g}">${g}</span>`;
 
 function build(songs) {
   rows = [];
@@ -123,7 +124,7 @@ function viewAxis() {
   const by = {}; GRADES.forEach(g => by[g] = []); list.forEach(r => { const g = gOf(r)[S.axis]; if (by[g]) by[g].push(r); });
   return `<div class="panel"><div class="sl" style="margin-top:0">능력치</div><div class="chips">${['proc', 'stam', 'tech'].map(a => chip('axis', a, S.axis === a, AXN[a])).join('')}</div>
     <div class="sl">레벨 (여러 개 선택 가능)</div><div class="chips">${[10, 9, 8, 7, 6, 5].map(n => chip('axlv', n, S.axLv.has(n), '★' + n)).join('')}</div></div>
-  <div class="note">${AXN[S.axis]} 등급은 곡 이미지 분석으로 매긴 값이에요. S+가 가장 높고, 이 등급이 높은 곡일수록 점수 계산(곡 등급 × 정확도)에서 더 크게 반영돼요.</div>` +
+  <div class="note">${AXN[S.axis]} 등급은 곡 이미지 분석으로 매긴 값이에요. SS가 가장 높고, 이 등급이 높은 곡일수록 점수 계산(곡 등급 × 정확도)에서 더 크게 반영돼요.</div>` +
     GRADES.map(g => { const a = sortRows(by[g]).sort((x, y) => y.lv - x.lv || nameOf(x).localeCompare(nameOf(y), 'ko')), id = 'a' + S.axis + g, lim = S.open[id] ? 999 : 30;
       return `<div class="grp">${gsw(g)}<span>${T('{0}곡', a.length)}</span><i></i></div><div class="cg">${a.slice(0, lim).map(r => card(r, true)).join('')}</div>${a.length > lim ? `<button class="more" data-open="${esc(id)}">${a.length - lim}곡 더 보기</button>` : ''}`; }).join('');
 }

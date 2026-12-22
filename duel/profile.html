@@ -116,7 +116,7 @@ const dirty = () => sel.length !== saved.length || sel.some((x, i) => x !== save
 let st = null;
 const AXN = { proc: '처리', stam: '체력', tech: '테크' }, fmtN = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 const gl = l => `<span class="gl ${l ? 'g-' + esc(l) : 'g-none'}">${l ? esc(l) : '–'}</span>`;
-const GCOL = { 'S+': ['#ffe08a', '#ff9bd0'], S: ['#ffd34d', '#ffb020'], A: ['#ff8a65', '#ff5d73'], B: ['#a78bfa', '#7c6cf0'], C: ['#60a5fa', '#38bdf8'] };
+const GCOL = { SS: ['#ffe08a', '#ff9bd0'], 'S+': ['#ffe08a', '#ffc94d'], 'A+': ['#ffa488', '#ff7a8a'], 'B+': ['#b99cff', '#8f7df5'], S: ['#ffd34d', '#ffb020'], A: ['#ff8a65', '#ff5d73'], B: ['#a78bfa', '#7c6cf0'], C: ['#60a5fa', '#38bdf8'], D: ['#6b8fd6', '#5a86c9'], E: ['#7a86a8', '#6a789c'], F: ['#7b8296', '#6b7286'] };
 // 체급 엠블럼 (등급 색 방패 + 등급 글자)
 function emblem(label) {
   const c = GCOL[label] || ['#5b6a94', '#3b4770'];
