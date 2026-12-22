@@ -85,7 +85,7 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 })();
 </script>
 </head><body>
-<header><a class="bk" href="./" aria-label="뒤로">←</a><h1>프로필 및 명예 칭호</h1><div class="rt"><span id="lg"></span><span id="sw"></span></div></header>
+<header><a class="bk" href="./" aria-label="뒤로">←</a><h1>프로필 및 명예 칭호</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
 <div class="bar" id="bar" hidden><button id="save" disabled>장착 완료</button></div>
 <div id="toast" role="status"></div>
@@ -107,7 +107,7 @@ const IS_PC = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|i
 const MAX = 3, { TITLES, SERIES, chip } = window.SRTITLES || { TITLES: [], SERIES: [], chip: () => '' };
 let me = null, owned = new Set(), saved = [], sel = [], fr = { unlocked: [], equipped: null, peak: 0 };
 const FRN = { bronze: ['브론즈', 0], silver: ['실버', 1350], gold: ['골드', 1500], platinum: ['플래티넘', 1650], diamond: ['다이아', 1800], master: ['마스터', 1950] };
-document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : '';
+document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : 'SRCUP'; if (window.SRCUP && SRCUP.sites) document.getElementById('lg').href = SRCUP.sites.hub;
 document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(document.getElementById('sw'));
 let tt; const toast = m => { const e = document.getElementById('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), 2200); };
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };

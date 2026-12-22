@@ -51,7 +51,7 @@ input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;color:
 .gsw.gF{background:#222838;color:#7a8299}.gsw.gE{background:#252c40;color:#8791aa}.gsw.gD{background:#283048;color:#98a2bb}.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSS{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}.gsw.gSp{background:#5a4510;color:#ffe08a}.gsw.gAp{background:#1d4a75;color:#8fd0ff}.gsw.gBp{background:#1d5238;color:#8ee6b0}
 .note{color:var(--dim);font-size:12px;line-height:1.55;margin:10px 2px}
 </style></head><body>
-<header><a class="bk" href="./" aria-label="뒤로">←</a><h1>곡 열람</h1><div class="rt"><span id="lg"></span><span id="sw"></span></div></header>
+<header><a class="bk" href="./" aria-label="뒤로">←</a><h1>곡 열람</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../hub/i18n.js"></script>
@@ -66,7 +66,7 @@ const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPAB
 const $app = document.getElementById('app'), $err = document.getElementById('err');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = (k, ...a) => (window.SRI && SRI.T) ? SRI.T(k, ...a) : String(k).replace(/\{(\d+)\}/g, (_, i) => a[i]);
-document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : '';
+document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : 'SRCUP'; if (window.SRCUP && SRCUP.sites) document.getElementById('lg').href = SRCUP.sites.hub;
 if (window.SRI) { document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(document.getElementById('sw')); }
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
