@@ -138,11 +138,11 @@
 @media (prefers-reduced-motion:reduce){.dfcard{animation:none}}
 .dfcard{animation:none!important;filter:none!important}
 #drawfx:not(.done) .song-title-jp,#drawfx:not(.done) .diff-level{opacity:.95}
-#drawfx:not(.done) .song-card{height:96px;overflow:hidden}
+#drawfx:not(.done) .song-card{height:auto;min-height:128px;overflow:hidden}
 #drawfx:not(.done) .song-body{min-width:0;overflow:hidden}
 #drawfx:not(.done) .song-title-jp,#drawfx:not(.done) .song-title-kr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #drawfx .dfr{min-height:110px}
-#drawfx .song-card,#drawfx.done .song-card{height:96px;overflow:hidden}
+#drawfx .song-card,#drawfx.done .song-card{height:auto;min-height:128px;overflow:hidden}
 #drawfx .song-body,#drawfx.done .song-body{min-width:0;overflow:hidden}
 #drawfx .song-title-jp,#drawfx .song-title-kr,#drawfx.done .song-title-jp,#drawfx.done .song-title-kr{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
 #drawfx{grid-template-columns:minmax(0,1fr)}
@@ -192,3 +192,9 @@ body.fxon #app .song-card,body.fxon #songmini{visibility:hidden}
 .rseqm{background:rgba(0,0,0,.6)}}
 
 .song-body .wk{position:absolute;top:3px;right:6px;z-index:3;font-size:10px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff!important;text-decoration:none;opacity:.75}.song-body .wk:hover{opacity:1}
+
+/* 긴 제목(일본어는 띄어쓰기가 없어서)이 카드 밖으로 잘리지 않고 줄바꿈되게 */
+.song-title-jp{word-break:normal;overflow-wrap:anywhere}
+.song-title-kr{overflow-wrap:anywhere}
+/* 곡이 정해진 뒤에는 제목을 줄바꿈해서 전부 보여 준다 (돌아가는 동안엔 한 줄) */
+#drawfx.done .song-title-jp,#drawfx.done .song-title-kr{white-space:normal;overflow:visible;text-overflow:clip}
