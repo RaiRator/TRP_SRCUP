@@ -1005,6 +1005,10 @@
     #filterLevelToggle .filter-cat-btn { min-height: 40px; min-width: 40px; padding: 0; }
     .social-btn { padding: 7px 12px; font-size: 12px; flex: 1 1 auto; justify-content: center; }
   }
+
+/* 뽑은 곡 카드 위 등급 칩: 밝은 카드 바탕에서도 읽히게 어두운 알약으로 */
+.song-body .gchips{justify-content:center;margin-top:6px}
+.song-body .gchip{background:#232733!important;color:#d7dcec!important;border:0!important;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1346,7 +1350,7 @@
       drum_hint_reset: '중복 방지 목록을 초기화했습니다.',
       result_empty: '아직 뽑은 곡이 없습니다.',
       share_btn: '📸 결과 이미지 저장·공유',
-      share_title: '랜덤 선곡 결과', share_win: '🎉 목표 달성!', share_lose: '목표 미달',
+      share_ax_proc: '처리', share_ax_stam: '체력', share_ax_tech: '테크', share_title: '랜덤 선곡 결과', share_win: '🎉 목표 달성!', share_lose: '목표 미달',
       share_unit: '내 단위',
       pool_count_label: (remain, total) => `곡 ${remain}개 대기 중 (전체 ${total}개)`,
       pool_count_zero: (n) => `곡 ${n}개 대기 중`,
@@ -1480,7 +1484,7 @@
       drum_hint_reset: 'The no-repeat list has been reset.',
       result_empty: 'No song drawn yet.',
       share_btn: '📸 Save / share result image',
-      share_title: 'Random Song Result', share_win: '🎉 Goal achieved!', share_lose: 'Goal missed',
+      share_ax_proc: 'Speed', share_ax_stam: 'Stamina', share_ax_tech: 'Tech', share_title: 'Random Song Result', share_win: '🎉 Goal achieved!', share_lose: 'Goal missed',
       share_unit: 'My rank',
       pool_count_label: (remain, total) => `${remain} song(s) left (${total} total)`,
       pool_count_zero: (n) => `${n} song(s) left`,
@@ -1614,7 +1618,7 @@
       drum_hint_reset: '重複防止リストをリセットしました。',
       result_empty: 'まだ曲を引いていません。',
       share_btn: '📸 結果画像を保存・共有',
-      share_title: 'ランダム選曲の結果', share_win: '🎉 目標達成！', share_lose: '目標未達',
+      share_ax_proc: '処理', share_ax_stam: '体力', share_ax_tech: 'テク', share_title: 'ランダム選曲の結果', share_win: '🎉 目標達成！', share_lose: '目標未達',
       share_unit: '段位',
       pool_count_label: (remain, total) => `残り ${remain}曲（全${total}曲）`,
       pool_count_zero: (n) => `${n}曲 待機中`,
@@ -3148,6 +3152,12 @@
     els.drumBtn.disabled = total === 0;
   }
 
+  // 곡 등급(처리·체력·테크)은 로그인 후 늦게 불러와지므로, 불러온 뒤 지금 카드를 다시 그린다.
+  window.srRefreshCard = function () {
+    const c = document.querySelector('.result-wrap .song-card');
+    if (c && lastRenderedSong) c.outerHTML = renderSongCard(lastRenderedSong.song, lastRenderedSong.diffInfo).replace('song-card pop-in', 'song-card');
+  };
+
   function renderSongCard(song, diffInfo) {
     lastRenderedSong = { song, diffInfo };
     const tt = songTitles(song), hasKr = tt.sub !== '';
@@ -3166,6 +3176,7 @@
         <div class="song-body">
           <div class="song-title-jp${hasKr ? '' : ' solo'}">${escapeHtml(tt.main)}</div>
           ${hasKr ? `<div class="song-title-kr">${escapeHtml(tt.sub)}</div>` : ''}
+          ${window.SRG && song.songNo != null ? SRG.chips(song.songNo, diffInfo.diffKey) : ''}
           <div class="song-cat-dot ${catCls}"></div>
         </div>
       </div>
@@ -3182,6 +3193,7 @@
     const badge = document.querySelector('.result-wrap .song-diff-badge');
     const blocks = [{ t: 'song', level: diffInfo.level || '?', diff: tDiff(diffInfo.diffKey), diffColor: badge ? getComputedStyle(badge).backgroundColor : '#e0559c', main: tt.main, sub: tt.sub }];
     const lines = [tt.main + (tt.sub ? ' (' + tt.sub + ')' : '') + ' · ' + tDiff(diffInfo.diffKey) + ' ★' + (diffInfo.level || '?')];
+    { const gr = window.SRG && SRG.get(song.songNo, diffInfo.diffKey); if (gr) { const gt = SRG.AX.map(a => t('share_ax_' + a[0]) + ' ' + (gr[a[0]] || '–')).join(' · '); blocks.push({ t: 'text', text: gt, size: 30, color: '#cfd6ea', weight: 800, align: 'center' }); lines.push(gt); } }
     if (els.goalGrid.style.display !== 'none') {
       const col = el => el.classList.contains('rainbow-perfect') ? '#ff9bd2' : el.classList.contains('gold-clear') ? '#ffd23f' : getComputedStyle(el).color;
       const items = [[els.goalLabelPlay, els.goalPlayValue], [els.goalLabelMiss, els.goalMissValue], [els.goalLabelClear, els.goalClearValue]].map(([l, v]) => ({ label: l.textContent.trim(), value: v.textContent.trim(), color: col(v) }));

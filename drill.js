@@ -424,7 +424,7 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
 
   /* ── 로그인 상태 ────────────────────────────────────── */
-  function setUser(u) { user = u || null; paintBar(); if (user) resume(); }
+  function setUser(u) { user = u || null; paintBar(); if (user) { resume(); if (window.SRG && sb) { SRG.onReady(function () { try { if (window.srRefreshCard) srRefreshCard(); if (cur) render(); } catch (e) {} }); SRG.load(sb); } } }
   if (sb) {
     sb.auth.getSession().then(function (r) { setUser(r.data && r.data.session ? r.data.session.user : null); }, function () { setUser(null); });
     sb.auth.onAuthStateChange(function (_e, s) { setUser(s ? s.user : null); });
