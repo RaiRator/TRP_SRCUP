@@ -352,7 +352,7 @@
         return sb.rpc('drill_submit', { p_id: cur.id, p_miss: miss, p_bad: bad, p_cleared: cleared, p_photo: path, p_hash: hash, p_score: score }).then(function (res) {
           if (res.error) {
             var m = String(res.error.message || '');
-            fail(/time over/.test(m) ? T('err_time') : /too early/.test(m) ? T('err_early') : /duplicate/.test(m) ? T('err_dup') : /already/.test(m) ? T('err_done') : T('err_sub'));
+            fail(/time over/.test(m) ? T('err_time') : /too early/.test(m) ? T('err_early') : /duplicate/.test(m) ? T('err_dup') : /already/.test(m) ? T('err_done') : T('err_sub') + ' [' + m.slice(0, 80) + ']');
             return null;
           }
           cur.done = true; cur.result = res.data; render(); updateRollBtn();
