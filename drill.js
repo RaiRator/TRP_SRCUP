@@ -302,12 +302,12 @@
   }
 
   // 사진 속 良·가·불가가 입력값과 맞으면 운영진 확인 없이 반영한다 (통과 못 하면 운영진이 확인).
-  function autoCheck(rec, file, miss, bad, result) {
+  function autoCheck(rec, file, miss, bad, result, score) {
     if (!result || !result.success || miss == null || bad == null || !window.SROcr) return;
     sb.from('song_grades').select('notes').eq('song_no', rec.songNo).eq('diff', rec.diff).maybeSingle().then(function (r) {
       var notes = r && r.data && r.data.notes; if (!notes) return;
       rec.ocr = 'run'; if (cur === rec) render();
-      return window.SROcr.check(file, notes, miss, bad).then(function (ok) {
+      return window.SROcr.check(file, notes, miss, bad, score).then(function (ok) {
         if (!ok) { rec.ocr = ''; if (cur === rec) render(); return; }
         return sb.rpc('stat_ocr_pass', { p_kind: 'drill', p_id: rec.id }).then(function (x) {
           rec.ocr = (x && x.data === 'auto') ? 'pass' : ''; if (cur === rec) render();
@@ -344,7 +344,7 @@
       if (!blob) return null;
       var path = user.id + '/drill/' + cur.id + '-' + Date.now() + '.jpg';
       return sha256(blob).then(function (hash) { return uploadAndSubmit(blob, path, hash); });
-    }).catch(function () { fail(T('err_sub')); });
+    }).catch(function (e) { fail(T('err_sub') + ' [' + String((e && e.message) || e).slice(0, 80) + ']'); });
 
     function uploadAndSubmit(blob, path, hash) {
       return sb.storage.from('results').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }).then(function (r) {
@@ -356,7 +356,7 @@
             return null;
           }
           cur.done = true; cur.result = res.data; render(); updateRollBtn();
-          autoCheck(cur, f, miss, bad, res.data);
+          autoCheck(cur, f, miss, bad, res.data, score);
           return null;
         });
       });
