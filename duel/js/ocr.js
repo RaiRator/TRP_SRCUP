@@ -18,7 +18,7 @@
   function engine() {
     return sess || (sess = (async () => {
       if (!window.ort) await loadScript(ORT_BASE + 'ort.min.js');
-      ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
+      ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = true;   // 읽기 작업을 별도 워커에서 돌려 화면이 멈추지 않게 한다
       const o = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
       const [det, rec] = await Promise.all([ort.InferenceSession.create(MODELS + 'det.onnx', o), ort.InferenceSession.create(MODELS + 'rec.onnx', o)]);
       return { det, rec };
