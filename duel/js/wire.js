@@ -29,6 +29,7 @@ function wire(room, sl) {
   });
   document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { cardSel = b.dataset.card; $app.dataset.sig = ''; refreshRoom(); });
   { const cp = q('#cardpop'); if (cp) cp.onclick = ev => { if (ev.target === cp) { cardSel = null; $app.dataset.sig = ''; refreshRoom(); } }; const cc = q('#cardclose'); if (cc) cc.onclick = () => { cardSel = null; $app.dataset.sig = ''; refreshRoom(); }; }
+  document.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { window.open('player.html?id=' + encodeURIComponent(b.dataset.prof), '_blank', 'noopener'); }));
   document.querySelectorAll('[data-closepop]').forEach(b => b.addEventListener('click', () => { cardSel = null; }));
   document.querySelectorAll('[data-specgo]').forEach(b => b.addEventListener('click', () => rpc('set_spectate', { p_room: roomId, p_on: true })));
   const redraw = () => { $app.dataset.sig = ''; refreshRoom(); };
@@ -73,11 +74,13 @@ function wire(room, sl) {
       const { error } = await sb.rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: gd, p_ok: ok, p_ng: ng });
       if (error) throw error;
       if (ok !== null && ng !== null && window.SROcr) (async () => { // 사진 속 良·가·불가가 맞으면 운영진 확인 없이 반영
+        let st = 'review';
         try {
           const rs = (await sb.from('room_songs').select('song_no,difficulty').eq('room_id', roomId).eq('ord', Number(ord)).maybeSingle()).data; if (!rs) return;
           const gr = (await sb.from('song_grades').select('notes').eq('song_no', rs.song_no).eq('diff', rs.difficulty).maybeSingle()).data; if (!gr) return;
-          if (await SROcr.check(file, gr.notes, ok, ng, score)) await sb.rpc('stat_ocr_pass', { p_kind: 'room', p_room: roomId, p_ord: Number(ord) });
-        } catch (_) {}
+          if (await SROcr.check(file, gr.notes, ok, ng, score)) { const pr = await sb.rpc('stat_ocr_pass', { p_kind: 'room', p_room: roomId, p_ord: Number(ord) }); if (!pr.error && pr.data === 'auto') st = 'auto'; else if (pr.error) console.info('SROcr', pr.error.message); }
+        } catch (e) { console.info('SROcr', e && e.message); }
+        toast(T(st === 'auto' ? '📷 사진 자동 확인을 통과했어요. 바로 반영돼요' : '📷 운영진이 확인한 뒤 반영돼요'), 'good');
       })();
       g('ph').value = ''; $app.dataset.sig = ''; refreshRoom();
     } catch (e) { fail(e); btn.disabled = false; }

@@ -40,6 +40,7 @@
 
   async function render(o) {
     const imgs = new Map();
+    await Promise.all((o.blocks || []).filter(b => b.t === 'photo' && b.src).map(async b => { try { imgs.set(b, await loadImg(b.src)); } catch (e) {} }));
     await Promise.all((o.blocks || []).filter(b => b.t === 'players').flatMap(b => b.rows).filter(r => r.img).map(async r => imgs.set(r, await loadImg(r.img))));
     const cv = document.createElement('canvas'), c = cv.getContext('2d');
     cv.width = W; cv.height = 4000;
@@ -51,6 +52,7 @@
       if (b.t === 'players') return b.rows.length * 112 + 8;
       if (b.t === 'text') { c.font = (b.weight || 600) + ' ' + (b.size || 30) + 'px ' + FONT; b._l = wrap(c, b.text, IW); return b._l.length * ((b.size || 30) * 1.45) + 10; }
       if (b.t === 'gap') return b.h || 20;
+      if (b.t === 'photo') { const im = imgs.get(b); if (!im) return 0; const k = Math.min(IW / im.width, 760 / im.height, 1.6); b._pw = im.width * k; b._ph = im.height * k; return b._ph; }
       return 0;
     };
     const HEAD = 196, FOOT = 170;
@@ -95,6 +97,9 @@
           if (r.sub) { c.fillStyle = '#8b91a3'; c.font = '600 24px ' + FONT; let sb = r.sub; while (c.measureText(sb).width > 380 && sb.length > 2) sb = sb.slice(0, -1); c.fillText(sb, ax + 92, yy + 82); }
           if (r.score != null) { c.textAlign = 'right'; c.fillStyle = r.scoreColor || '#eceef2'; c.font = '900 40px ' + FONT; c.fillText(String(r.score), W - PAD - 28, yy + 64); c.textAlign = 'left'; }
         });
+      } else if (b.t === 'photo') {
+        const im = imgs.get(b);
+        if (im) { const x = (W - b._pw) / 2; c.save(); rr(c, x, y, b._pw, b._ph, 20); c.clip(); c.drawImage(im, x, y, b._pw, b._ph); c.restore(); c.strokeStyle = '#2e3340'; c.lineWidth = 2; rr(c, x, y, b._pw, b._ph, 20); c.stroke(); }
       } else if (b.t === 'text') {
         c.fillStyle = b.color || '#8b91a3'; c.font = (b.weight || 600) + ' ' + (b.size || 30) + 'px ' + FONT; c.textAlign = b.align === 'center' ? 'center' : 'left';
         b._l.forEach((l, i) => c.fillText(l, b.align === 'center' ? W / 2 : PAD, y + (b.size || 30) + i * (b.size || 30) * 1.45)); c.textAlign = 'left';

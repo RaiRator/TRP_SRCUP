@@ -8,6 +8,7 @@ if (window.SRI) SRI.add({
   'SRCUP 허브': ['SRCUP Hub', 'SRCUP ハブ'],
   '불러오는 중…': ['Loading…', '読み込み中…'],
   '이용안내·개인정보': ['Terms & Privacy', '利用案内・個人情報'],
+  '👤 프로필 보기': ['👤 View profile', '👤 プロフィールを見る'], '🔍 플레이어 검색': ['🔍 Find players', '🔍 プレイヤー検索'],
   '닫기': ['Close', '閉じる'], '채팅': ['Chat', 'チャット'], '보내기': ['Send', '送信'], '나': ['Me', '自分'],
   '메시지 입력': ['Type a message', 'メッセージを入力'],
   '첫 메시지를 남겨 보세요.': ['Leave the first message.', '最初のメッセージを送ってみましょう。'],

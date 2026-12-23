@@ -1351,6 +1351,7 @@
       result_empty: '아직 뽑은 곡이 없습니다.',
       share_btn: '📸 결과 이미지 저장·공유',
       share_ax_proc: '처리', share_ax_stam: '체력', share_ax_tech: '테크', share_title: '랜덤 선곡 결과', share_win: '🎉 목표 달성!', share_lose: '목표 미달',
+      share_res: '{0} / {1}개 이하 · {2}', share_pass: '성공', share_failed: '실패', share_score: '점수',
       share_unit: '내 단위',
       pool_count_label: (remain, total) => `곡 ${remain}개 대기 중 (전체 ${total}개)`,
       pool_count_zero: (n) => `곡 ${n}개 대기 중`,
@@ -1485,6 +1486,7 @@
       result_empty: 'No song drawn yet.',
       share_btn: '📸 Save / share result image',
       share_ax_proc: 'Speed', share_ax_stam: 'Stamina', share_ax_tech: 'Tech', share_title: 'Random Song Result', share_win: '🎉 Goal achieved!', share_lose: 'Goal missed',
+      share_res: '{0} / max {1} · {2}', share_pass: 'Pass', share_failed: 'Fail', share_score: 'Score',
       share_unit: 'My rank',
       pool_count_label: (remain, total) => `${remain} song(s) left (${total} total)`,
       pool_count_zero: (n) => `${n} song(s) left`,
@@ -1619,6 +1621,7 @@
       result_empty: 'まだ曲を引いていません。',
       share_btn: '📸 結果画像を保存・共有',
       share_ax_proc: '処理', share_ax_stam: '体力', share_ax_tech: 'テク', share_title: 'ランダム選曲の結果', share_win: '🎉 目標達成！', share_lose: '目標未達',
+      share_res: '{0} / {1}以下 · {2}', share_pass: '成功', share_failed: '失敗', share_score: 'スコア',
       share_unit: '段位',
       pool_count_label: (remain, total) => `残り ${remain}曲（全${total}曲）`,
       pool_count_zero: (n) => `${n}曲 待機中`,
@@ -3199,8 +3202,15 @@
       const items = [[els.goalLabelPlay, els.goalPlayValue], [els.goalLabelMiss, els.goalMissValue], [els.goalLabelClear, els.goalClearValue]].map(([l, v]) => ({ label: l.textContent.trim(), value: v.textContent.trim(), color: col(v) }));
       const u = document.getElementById('unitSelect'), ut = document.querySelector('.unit-type-btn.active');
       if (u && u.value) blocks.push({ t: 'text', text: t('share_unit') + ': ' + u.options[u.selectedIndex].text + (ut ? ' · ' + ut.textContent.trim() : ''), size: 28, color: '#8b91a3', align: 'center' });
+      const lo = window.SRDrill && SRDrill.lastOutcome ? SRDrill.lastOutcome(song.songNo, diffInfo.diffKey) : null;
+      if (lo && lo.kind !== 'clear' && lo.goalMiss != null && items.length >= 3) { // 목표 대비 결과 수치: 가 8/6개 이하 · 실패
+        const fmt = (a, b) => t('share_res').replace('{0}', a).replace('{1}', b).replace('{2}', t(a <= b ? 'share_pass' : 'share_failed'));
+        [[1, lo.miss, lo.goalMiss], [2, lo.bad, lo.goalBad]].forEach(([i, a, b]) => { items[i].value = fmt(a, b); items[i].color = a <= b ? '#4ade80' : '#ff6b81'; items[i].border = a <= b ? '#2f8f5b' : '#a5384b'; });
+      }
       blocks.push({ t: 'goals', items });
       const oc = window.SRDrill && SRDrill.outcome ? SRDrill.outcome(song.songNo, diffInfo.diffKey) : null;
+      if (lo && lo.score != null) { const st = t('share_score') + ' ' + Number(lo.score).toLocaleString(); blocks.push({ t: 'text', text: st, size: 36, color: '#eceef2', weight: 800, align: 'center' }); lines.push(st); }
+      if (lo && lo.file) { try { blocks.push({ t: 'photo', src: URL.createObjectURL(lo.file) }); } catch (e) {} }
       if (oc) { blocks.push({ t: 'text', text: t(oc === 'win' ? 'share_win' : 'share_lose'), size: 52, color: oc === 'win' ? '#ffd23f' : '#8b91a3', weight: 900, align: 'center' }); lines.push(t(oc === 'win' ? 'share_win' : 'share_lose')); }
       lines.push(items.map(i => i.label + ' ' + i.value).join(' / '));
     }
