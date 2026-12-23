@@ -181,6 +181,16 @@
     return '#' + g.songNo;
   }
 
+  // 입력 중이거나 사진을 골랐으면(= 지우면 안 되는 상태) true
+  function formDirty() {
+    var f = $('drFile'); if (f && f.files && f.files[0]) return true;
+    var ids = ['drScore', 'drMiss', 'drBad'];
+    for (var i = 0; i < ids.length; i++) { var e = $(ids[i]); if (e && e.value !== '') return true; }
+    return false;
+  }
+  // 등급이 늦게 불러와졌을 때만 쓰는 조용한 갱신: 입력 중이면 패널은 건드리지 않는다
+  function softRefresh() { try { if (window.srRefreshCard) srRefreshCard(); if (cur && !formDirty()) render(); } catch (e) {} }
+
   function render() {
     var p = phase();
     if (!cur || p === null) { panelEl.hidden = true; panelEl.innerHTML = ''; stopTick(); return; }
@@ -208,7 +218,7 @@
       $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
       stopTick(); return;
     }
-    if (window.SRG && sb && !window._srgHook) { window._srgHook = 1; SRG.onReady(function () { try { render(); } catch (e) {} }); SRG.load(sb); }
+    if (window.SRG && sb && !window._srgHook) { window._srgHook = 1; SRG.onReady(softRefresh); SRG.load(sb); }
     var lim = g.timer * 60000, e = elapsed();
     var canForm = !!g.id && p !== 'late';
     var html = '<div class="dr-top"><div><div class="dr-song">' + esc(titleOf(g)) + ' <small style="color:var(--text-dim)">' + esc(T(g.diff === 'ura' ? 'ura' : 'oni')) + ' Lv.' + esc(g.level) + '</small>' + (window.SRG ? SRG.chips(g.songNo, g.diff) : '') + '</div>' +
@@ -228,15 +238,22 @@
     } else {
       html += '<div class="dr-btns"><button type="button" class="dr-btn" id="drGive">' + esc(p === 'late' ? T('close') : T('giveup')) + '</button></div>';
     }
+    var keep = {}; ['drScore', 'drMiss', 'drBad'].forEach(function (k) { var e = $(k); if (e) keep[k] = e.value; });
+    var keepClr = $('drClr') ? $('drClr').checked : false, keepFile = cur && cur.pickedFile;
     panelEl.innerHTML = html;
+    Object.keys(keep).forEach(function (k) { var e = $(k); if (e && keep[k] !== '') e.value = keep[k]; });
+    if ($('drClr') && keepClr) $('drClr').checked = true;
     var give = $('drGive'); if (give) give.onclick = function () { abandon(); };
     var sub = $('drSubmit'); if (sub) sub.onclick = submit;
-    var f = $('drFile'); if (f) f.onchange = function () {
+    var f = $('drFile');
+    if (f && keepFile) { try { var dt = new DataTransfer(); dt.items.add(keepFile); f.files = dt.files; } catch (e) {} } // 다시 그려도 고른 사진 유지
+    var showPrev = function () {
       var pv = $('drPrev'), has = !!(f.files && f.files[0]);
       if (has) { pv.src = URL.createObjectURL(f.files[0]); pv.hidden = false; } else pv.hidden = true;
       $('drFB').classList.toggle('has', has);
       $('drFN').textContent = has ? T('photo_ok') : T('photo_take');
     };
+    if (f) { f.onchange = function () { if (cur) cur.pickedFile = (f.files && f.files[0]) || null; showPrev(); }; if (f.files && f.files[0]) showPrev(); }
     if (p !== 'late') startTick();
     tick();
   }
@@ -424,7 +441,7 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
 
   /* ── 로그인 상태 ────────────────────────────────────── */
-  function setUser(u) { user = u || null; paintBar(); if (user) { resume(); if (window.SRG && sb) { SRG.onReady(function () { try { if (window.srRefreshCard) srRefreshCard(); if (cur) render(); } catch (e) {} }); SRG.load(sb); } } }
+  function setUser(u) { user = u || null; paintBar(); if (user) { resume(); if (window.SRG && sb && !window._srgHook) { window._srgHook = 1; SRG.onReady(softRefresh); SRG.load(sb); } } }
   if (sb) {
     sb.auth.getSession().then(function (r) { setUser(r.data && r.data.session ? r.data.session.user : null); }, function () { setUser(null); });
     sb.auth.onAuthStateChange(function (_e, s) { setUser(s ? s.user : null); });
