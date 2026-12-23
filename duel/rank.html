@@ -409,7 +409,7 @@ async function submitScore(fn) {
     if (up.error) throw up.error;
     await rpc(fn, { p_match: mid, p_score: n, p_photo: path, p_miss: nm, p_bad: nb });
     if (window.SROcr && mv && !mv.practice && mv.song_no) { const m0 = mid, sn = mv.song_no, df = mv.diff; (async () => { // 사진 속 가/불가가 입력값과 맞으면 운영진 확인 없이 스탯에 반영
-      try { const gr = (await sb.from('song_grades').select('notes').eq('song_no', sn).eq('diff', df).maybeSingle()).data; if (gr && await SROcr.check(file, gr.notes, nm, nb)) await sb.rpc('stat_ocr_pass', { p_kind: 'rank', p_id: m0 }); } catch (_) {}
+      try { const gr = (await sb.from('song_grades').select('notes').eq('song_no', sn).eq('diff', df).maybeSingle()).data; if (gr && await SROcr.check(file, gr.notes, nm, nb, n)) await sb.rpc('stat_ocr_pass', { p_kind: 'rank', p_id: m0 }); } catch (_) {}
     })(); }
     pendFile = null; try { sessionStorage.removeItem('rkdraft:' + mid); } catch (_) {}
   });
