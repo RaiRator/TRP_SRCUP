@@ -77,6 +77,10 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .rs:active{background:var(--panel2)}.rs b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.rs span.r{flex:none;font-size:12px;color:var(--dim)}
 .rkh{display:flex;align-items:center;gap:12px}.rkb{font-size:34px}.rkn{font-size:18px;font-weight:900}.rkn small{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-top:2px}
 .rkg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.rkg div{text-align:center;padding:10px 4px;border-radius:12px;background:rgba(18,26,48,.7);border:1px solid var(--bd);font-size:11px;color:var(--dim)}.rkg b{display:block;font-size:19px;font-weight:900;color:var(--tx);margin-bottom:3px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:-2px -2px 6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tb{flex:none;font:inherit;font-size:13px;font-weight:800;padding:8px 13px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--dim);cursor:pointer}.tb.on{background:linear-gradient(90deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+.rs .rn{flex:none;width:26px;text-align:center;font-weight:900;color:var(--dim);font-size:14px}.rs.me2{border-color:var(--ac);background:rgba(109,124,255,.12)}.rs b small{display:block}
+.rs span.r b{flex:none;font-size:15px;color:var(--tx)}.rs span.r{display:flex;align-items:center;gap:6px}
 .pnote{margin:6px 0 14px;font-size:12px;color:var(--dim);text-align:center}
 .eq.ro{border-style:solid;min-height:0}
 </style><script>
@@ -93,7 +97,7 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 })();
 </script>
 </head><body>
-<header><a class="bk" href="javascript:history.length>1?history.back():location.href='./'" aria-label="뒤로">←</a><h1 id="ttl">플레이어 찾기</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
+<header><a class="bk" href="javascript:history.length>1?history.back():location.href='./'" aria-label="뒤로">←</a><h1 id="ttl">랭크 · 플레이어</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -197,11 +201,37 @@ function showPlayer() {
   <p class="pnote">${esc(T('공개되는 정보만 보여요. 제출한 사진과 상세 기록은 공개되지 않아요.'))}</p>`;
   $app.querySelectorAll('.rdax').forEach(g => { g.onclick = () => openAxis(g.dataset.ax); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAxis(g.dataset.ax); } }; });
 }
-let sTok = 0;
+let sTok = 0, myId = null, tab = 'total';
+const TABS = [['total', '체급 종합'], ['proc', '처리'], ['stam', '체력'], ['tech', '테크'], ['rank', '랭크 매치'], ['find', '검색']];
+const rowAv = x => srAv(x, 34);
+function rowHtml(x, i, right, sub) {
+  return `<button class="rs${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="rn">${i + 1}</span>${rowAv(x)}<b>${esc(x.name)}${sub ? `<small>${sub}</small>` : ''}</b><span class="r">${right}</span></button>`;
+}
+function bindRows(root) { root.querySelectorAll('.rs').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); }); }
+async function loadTab(k, box) {
+  box.innerHTML = '<div class="mt" style="margin-top:10px">…</div>';
+  try {
+    if (k === 'rank') {
+      const l = await rpc('rank_top');
+      box.innerHTML = (l.length ? l.map((x, i) => rowHtml(x, i, `${tierOf(x.rating)[2]} <b>${Number(x.rating).toLocaleString(SRI.loc)}</b>`, '')).join('') : `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`)
+        + `<p class="mt" style="margin-top:10px">${esc(T('랭크 매치 배치를 마친 사람만 올라가요. (상위 50)'))}</p>`;
+    } else {
+      const l = await rpc('stat_board_top', { p_axis: k });
+      box.innerHTML = (l.length ? l.map((x, i) => rowHtml(x, i, `${gl(x.label)} <b>${fmtN(x.score)}</b>`, '')).join('') : `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`)
+        + `<p class="mt" style="margin-top:10px">${esc(T('승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신돼요. (상위 50)'))}</p>`;
+    }
+    bindRows(box);
+  } catch (e) { box.innerHTML = `<div class="mt" style="margin-top:10px">${esc(e.message || e)}</div>`; }
+}
 function showSearch(q0) {
-  $ttl.textContent = T('플레이어 찾기'); $app.className = '';
-  $app.innerHTML = `<section class="card"><h2>${esc(T('플레이어 찾기'))}</h2><p class="sub">${esc(T('닉네임으로 검색해서 프로필과 체급 랭크를 볼 수 있어요.'))}</p>
-    <form class="sb" id="sf"><input id="sq" type="search" maxlength="40" autocomplete="off" placeholder="${esc(T('닉네임'))}" value="${esc(q0 || '')}"><button type="submit">${esc(T('검색'))}</button></form><div id="sr"></div></section>`;
+  if (q0) tab = 'find';
+  $ttl.textContent = T('랭크 · 플레이어'); $app.className = '';
+  $app.innerHTML = `<section class="card"><div class="tabs">${TABS.map(([k, n]) => `<button class="tb${k === tab ? ' on' : ''}" data-t="${k}">${esc(T(n))}</button>`).join('')}</div><div id="tbox"></div></section>`;
+  const box = document.getElementById('tbox');
+  $app.querySelectorAll('.tb').forEach(b => b.onclick = () => { tab = b.dataset.t; try { history.replaceState(null, '', 'player.html'); } catch (_) {} showSearch(); });
+  if (tab !== 'find') { loadTab(tab, box); return; }
+  box.innerHTML = `<p class="sub" style="margin-top:12px">${esc(T('닉네임으로 검색해서 프로필과 체급 랭크를 볼 수 있어요.'))}</p>
+    <form class="sb" id="sf"><input id="sq" type="search" maxlength="40" autocomplete="off" placeholder="${esc(T('닉네임'))}" value="${esc(q0 || '')}"><button type="submit">${esc(T('검색'))}</button></form><div id="sr"></div>`;
   const inp = document.getElementById('sq'), out = document.getElementById('sr'); let tm;
   const run = async () => {
     const q = inp.value.trim(), tok = ++sTok;
@@ -210,7 +240,7 @@ function showSearch(q0) {
     try {
       const l = await rpc('player_search', { p_q: q }); if (tok !== sTok) return;
       out.innerHTML = l.length ? l.map(x => `<button class="rs" data-id="${esc(x.id)}">${srAv(x, 36)}<b>${esc(x.name)}</b><span class="r">${x.games >= 5 ? tierOf(x.rating)[2] + ' ' + Number(x.rating).toLocaleString(SRI.loc) : esc(T('배치 중'))}</span></button>`).join('') : `<div class="mt" style="margin-top:10px">${esc(T('검색 결과가 없어요.'))}</div>`;
-      out.querySelectorAll('.rs').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); });
+      bindRows(out);
     } catch (e) { if (tok === sTok) out.innerHTML = `<div class="mt" style="margin-top:10px">${esc(e.message || e)}</div>`; }
   };
   document.getElementById('sf').onsubmit = e => { e.preventDefault(); clearTimeout(tm); run(); };
@@ -222,7 +252,7 @@ function showSearch(q0) {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { $app.innerHTML = `<a href="./">${esc(T('사설방에서 로그인해 주세요.'))}</a>`; return; }
     const { data: pr, error: pe } = await sb.from('profiles').select('id,status,role').eq('id', session.user.id).single();
-    if (pe) throw pe;
+    if (pe) throw pe; myId = pr.id;
     if (window.srSite && await srSite(sb, pr.role, $app)) return;
     if (pr.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
     const sp = new URLSearchParams(location.search), id = sp.get('id');

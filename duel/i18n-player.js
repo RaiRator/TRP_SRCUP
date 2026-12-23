@@ -9,5 +9,9 @@ if (window.SRI) SRI.add({
   '아직 기록이 없어요.': ['No records yet.', 'まだ記録がありません。'], '나': ['Me', '自分'],
   '공개되는 정보만 보여요. 제출한 사진과 상세 기록은 공개되지 않아요.': ['Only public info is shown. Submitted photos and detailed records are private.', '公開情報のみ表示されます。提出した写真や詳細な記録は非公開です。'],
   '불러오지 못했어요. patch79.sql 이 적용됐는지 확인해 주세요.': ['Could not load. Check that patch79.sql is applied.', '読み込めませんでした。patch79.sql が適用されているか確認してください。'],
+  '랭크 · 플레이어': ['Rank & players', 'ランク・プレイヤー'], '체급 종합': ['Overall', '総合'], '처리': ['Handling', '処理'], '체력': ['Stamina', '体力'], '테크': ['Tech', 'テク'], '랭크 매치': ['Rank match', 'ランクマッチ'],
+  '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신돼요. (상위 50)': ['Players with 5+ approved songs. Updated every 10 min. (Top 50)', '承認済み記録が5曲以上の人のみ。10分ごとに更新。(上位50)'],
+  '랭크 매치 배치를 마친 사람만 올라가요. (상위 50)': ['Only players who finished placement. (Top 50)', '配置を終えた人のみ。(上位50)'],
+  '아직 순위가 없어요.': ['No rankings yet.', 'まだ順位がありません。'],
   '👤 프로필 보기': ['👤 View profile', '👤 プロフィールを見る'], '🔍 플레이어 검색': ['🔍 Find players', '🔍 プレイヤー検索']
 });
