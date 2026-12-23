@@ -1,70 +1,152 @@
-// 결과 사진에서 점수 후보를 읽어 칩으로 제안하는 보조 도구 (휴대폰 안에서 실행, 사진은 밖으로 나가지 않음).
-// 자동 입력은 하지 않고, 사용자가 칩을 눌러야 입력됨. 실패해도 제출에는 영향 없음.
+// 결과 화면 사진 읽기 (휴대폰 안에서만 실행, 사진은 밖으로 나가지 않음).
+// PaddleOCR(PP-OCRv3) 탐지·인식 모델을 onnxruntime-web으로 돌리고, 인식 결과는 숫자만 고른다.
+//  - SROcr.check(file, notes, ok, ng, score): 점수·良·可·不可가 사진에서 같은 열로 읽히고 노트 수와 맞으면 true
+//  - SROcr.scores(file): 점수 후보 (결과 칩용)
+// 모델: js/ocr/det.onnx (2.4MB), js/ocr/rec.onnx (10MB). 처음 한 번 내려받으면 브라우저에 저장된다.
 (function () {
-  let loading = null;
-  function lib() {
-    if (window.Tesseract) return Promise.resolve(window.Tesseract);
-    return loading || (loading = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-      s.onload = () => res(window.Tesseract); s.onerror = () => { loading = null; rej(new Error('ocr lib')); }; document.head.appendChild(s);
-    }));
+  const SCRIPT = (document.currentScript && document.currentScript.src) || '';
+  const MODELS = window.SROCR_MODELS || SCRIPT.replace(/[^/]*$/, '') + 'ocr/';
+  const ORT_BASE = window.SROCR_ORT || 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
+  const MAXS = 1280, MAXS2 = 1920;   // 처음엔 1280, 못 읽으면 1920으로 한 번 더
+  // 인식 모델 출력 칸 번호 (0=빈칸). 숫자 0~9에 해당하는 칸만 쓴다.
+  const DIDX = [0, 26, 93, 25, 94, 632, 631, 933, 29, 27, 1109], DCH = '_0123456789';
+  let sess = null;
+
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
   }
-  async function prep(file) {
+  function engine() {
+    return sess || (sess = (async () => {
+      if (!window.ort) await loadScript(ORT_BASE + 'ort.min.js');
+      ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
+      const o = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+      const [det, rec] = await Promise.all([ort.InferenceSession.create(MODELS + 'det.onnx', o), ort.InferenceSession.create(MODELS + 'rec.onnx', o)]);
+      return { det, rec };
+    })().catch(e => { sess = null; throw e; }));
+  }
+
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  async function loadImage(file, MAXS) {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
-    const mk = f => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, w, h); if (f) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const g = f === 'inv' ? 255 - (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) : (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11); p[i] = p[i + 1] = p[i + 2] = g; } x.putImageData(d, 0, 0); } return c; };
-    return [mk('gray'), mk('inv'), mk(null)];
+    const s = Math.min(1, MAXS / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.floor(bmp.width * s)), h = Math.max(1, Math.floor(bmp.height * s));
+    const c = cv(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close(); return c;
   }
-  async function read(file) {
-    const T = await lib(), imgs = await prep(file), votes = new Map();
-    const worker = await T.createWorker('eng');
-    try {
-      for (const [i, psm] of [[0, '11'], [1, '11'], [2, '11'], [0, '6']]) {
-        await worker.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: psm });
-        const { data } = await worker.recognize(imgs[i]);
-        (data.words || []).forEach(w => { const t = (w.text || '').replace(/\D/g, ''); if (/^\d{5,7}$/.test(t) && +t <= 1100000 && +t % 10 === 0) { const hgt = (w.bbox ? w.bbox.y1 - w.bbox.y0 : 0) / 100; votes.set(+t, (votes.get(+t) || 0) + 1 + hgt); } });
+
+  // 글자 영역 찾기 (DB 후처리: 임계값 → 팽창 → 연결 덩어리 → 바깥 여백)
+  async function detect(E, img) {
+    const h = img.height, w = img.width, H = Math.max(32, Math.round(h / 32) * 32), W = Math.max(32, Math.round(w / 32) * 32);
+    const rc = cv(W, H), rx = rc.getContext('2d', { willReadFrequently: true }); rx.imageSmoothingQuality = 'high'; rx.drawImage(img, 0, 0, W, H);
+    const d = rx.getImageData(0, 0, W, H).data, f = new Float32Array(3 * H * W), mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], N = H * W;
+    for (let i = 0; i < N; i++) { // BGR 순서
+      f[i] = (d[i * 4 + 2] / 255 - mean[0]) / std[0]; f[N + i] = (d[i * 4 + 1] / 255 - mean[1]) / std[1]; f[2 * N + i] = (d[i * 4] / 255 - mean[2]) / std[2];
+    }
+    const out = await E.det.run({ [E.det.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, H, W]) });
+    const p = out[E.det.outputNames[0]].data;
+    const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = p[i] > 0.3 ? 1 : 0;
+    const dm = new Uint8Array(N); // 2x2 팽창
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; dm[i] = m[i] | (x > 0 ? m[i - 1] : 0) | (y > 0 ? m[i - W] : 0) | (x > 0 && y > 0 ? m[i - W - 1] : 0); }
+    const seen = new Uint8Array(N), boxes = [], stack = [], sx = w / W, sy = h / H;
+    for (let s = 0; s < N; s++) {
+      if (!dm[s] || seen[s]) continue;
+      let x0 = W, y0 = H, x1 = 0, y1 = 0, sum = 0, cnt = 0; stack.length = 0; stack.push(s); seen[s] = 1;
+      while (stack.length) {
+        const i = stack.pop(), x = i % W, y = (i - x) / W; cnt++; sum += p[i];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx;
+          if (dm[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+        }
       }
-    } finally { try { await worker.terminate(); } catch (_) {} }
-    return [...votes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (bw < 3 || bh < 3 || sum / cnt < 0.5) continue;
+      const u = bw * bh * 1.6 / (2 * (bw + bh));
+      boxes.push([Math.max(0, x0 - u) * sx, Math.max(0, y0 - u) * sy, Math.min(W, x0 + bw + u) * sx, Math.min(H, y0 + bh + u) * sy]);
+    }
+    return boxes;
   }
+
+  // 글자 영역 하나를 숫자로 읽기 (숫자 칸만 비교하는 CTC 디코딩)
+  async function recog(E, img, b) {
+    const x0 = Math.trunc(b[0]), y0 = Math.trunc(b[1]), x1 = Math.trunc(b[2]), y1 = Math.trunc(b[3]);
+    let cw = x1 - x0, ch = y1 - y0; if (cw < 2 || ch < 2) return '';
+    let c = cv(cw, ch); c.getContext('2d').drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+    if (ch > cw * 1.5) { const r = cv(ch, cw), x = r.getContext('2d'); x.translate(0, cw); x.rotate(-Math.PI / 2); x.drawImage(c, 0, 0); c = r; const t = cw; cw = ch; ch = t; }
+    const nw = Math.min(320, Math.max(8, Math.ceil(48 * cw / ch))), rc = cv(nw, 48), rx = rc.getContext('2d', { willReadFrequently: true });
+    rx.imageSmoothingQuality = 'high'; rx.drawImage(c, 0, 0, nw, 48);
+    const d = rx.getImageData(0, 0, nw, 48).data, N = nw * 48, f = new Float32Array(3 * N);
+    for (let i = 0; i < N; i++) { f[i] = (d[i * 4 + 2] / 255 - 0.5) / 0.5; f[N + i] = (d[i * 4 + 1] / 255 - 0.5) / 0.5; f[2 * N + i] = (d[i * 4] / 255 - 0.5) / 0.5; }
+    const out = await E.rec.run({ [E.rec.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, 48, nw]) });
+    const o = out[E.rec.outputNames[0]], T = o.dims[1], V = o.dims[2], data = o.data; let s = '', last = -1;
+    for (let t = 0; t < T; t++) {
+      let bi = 0, bv = -Infinity; for (let k = 0; k < DIDX.length; k++) { const v = data[t * V + DIDX[k]]; if (v > bv) { bv = v; bi = k; } }
+      if (bi !== last && bi !== 0) s += DCH[bi]; last = bi;
+    }
+    return s;
+  }
+
+  const cache = new WeakMap();
+  // 사진 속 숫자 글자 영역 목록: [{ t:'971', b:[x0,y0,x1,y1] }]
+  function read(file, big) {
+    const key = big ? 'b' : 's', m = cache.get(file) || {}; cache.set(file, m);
+    if (m[key]) return m[key];
+    const pr = (async () => {
+      const E = await engine(), img = await loadImage(file, big ? MAXS2 : MAXS), boxes = await detect(E, img), res = [];
+      for (const b of boxes) { const t = await recog(E, img, b); if (t && t.length <= 7) res.push({ t, n: +t, b }); }
+      return res;
+    })();
+    m[key] = pr; pr.catch(() => { delete m[key]; }); return pr;
+  }
+
+  // 良·可·不可 세 숫자가 위→아래로 같은 열(오른쪽 끝이 비슷)에 놓여 있는가
+  function aligned(res, vals) {
+    const cand = vals.map(v => res.filter(r => r.n === v)); if (cand.some(c => !c.length)) return false;
+    for (const a of cand[0]) for (const b of cand[1]) for (const c of cand[2]) {
+      const hh = [a, b, c].map(r => r.b[3] - r.b[1]), h = (hh[0] + hh[1] + hh[2]) / 3, ys = [a, b, c].map(r => (r.b[1] + r.b[3]) / 2);
+      if (!(ys[0] < ys[1] && ys[1] < ys[2])) continue; if (ys[2] - ys[0] > h * 8) continue;
+      const xr = [a, b, c].map(r => r.b[2]); if (Math.max(...xr) - Math.min(...xr) > h * 1.2) continue;
+      return true;
+    }
+    return false;
+  }
+
+  window.SROcr = {
+    read,
+    // 읽은 값과 입력값(점수·가·불가)이 모두 맞고 良+可+不可 = 노트 수이면 true. 못 읽거나 애매하면 false(운영진 확인으로 넘어감).
+    check: async function (file, notes, ok, ng, score) {
+      try {
+        const good = notes - ok - ng; if (!(notes > 0) || good < 0 || ok < 0 || ng < 0) return false;
+        const sS = score > 0 ? String(score) : '';
+        // 점수: 그대로 읽히거나, 첫 자리 한 글자만 빠진 경우까지 인정
+        const scOk = res => !(score > 0) || res.some(r => r.n === score || (r.t.length >= 5 && r.t.length === sS.length - 1 && sS.endsWith(r.t)));
+        for (const big of [false, true]) {
+          const res = await read(file, big);
+          if (scOk(res) && aligned(res, [good, ok, ng])) return true;
+        }
+        return false;
+      } catch (_) { return false; }
+    },
+    scores: async function (file) {
+      const res = await read(file), m = new Map();
+      res.forEach(r => { if (r.t.length >= 5 && r.n <= 1100000 && r.n % 10 === 0) m.set(r.n, Math.max(m.get(r.n) || 0, r.b[3] - r.b[1])); });
+      return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+    }
+  };
+
+  // 점수 칩: 사진을 고르면 읽은 점수 후보를 보여 주고, 눌러야 입력된다. 실패해도 제출에는 영향 없음.
   document.addEventListener('change', async ev => {
     const inp = ev.target; if (!inp || inp.type !== 'file' || !/^ph(-|$)/.test(inp.id || '')) return;
     const sc = document.getElementById(inp.id.replace(/^ph/, 'sc')); if (!sc || !inp.files[0]) return;
     let box = document.getElementById('ocr-' + inp.id); if (box) box.remove();
     box = document.createElement('div'); box.id = 'ocr-' + inp.id; box.className = 'ocrhint'; box.style.cssText = 'margin:6px 0;font-size:13px;color:var(--dim)';
-    box.textContent = (window.SRI ? SRI.T('📷 사진에서 점수를 읽는 중…') : '📷 사진에서 점수를 읽는 중…'); sc.insertAdjacentElement('afterend', box);
+    const t = s => (window.SRI ? SRI.T(s) : s);
+    box.textContent = t('📷 사진에서 점수를 읽는 중…'); sc.insertAdjacentElement('afterend', box);
     const file = inp.files[0];
     try {
-      const c = await read(file); if (inp.files[0] !== file) return;
-      const t = s => (window.SRI ? SRI.T(s) : s);
+      const c = await SROcr.scores(file); if (inp.files[0] !== file) return;
       if (!c.length) { box.textContent = t('점수를 읽지 못했어요. 직접 입력해 주세요.'); return; }
       box.innerHTML = ''; const lb = document.createElement('span'); lb.textContent = t('사진에서 읽은 점수 (눌러서 입력):') + ' '; box.appendChild(lb);
       c.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.style.cssText = 'min-height:34px;font-size:14px;padding:4px 10px;margin:2px 4px 2px 0;border-radius:999px'; b.textContent = n.toLocaleString(); b.onclick = () => { sc.value = n; sc.dispatchEvent(new Event('input', { bubbles: true })); }; box.appendChild(b); });
       const n = document.createElement('div'); n.textContent = t('틀릴 수 있어요. 사진과 꼭 비교해 보세요.'); box.appendChild(n);
     } catch (e) { box.remove(); }
   });
-
-  // 결과 화면에서 읽은 숫자 집합 (가/불가 자동 확인용). 휴대폰 안에서만 처리된다.
-  async function tokens(file) {
-    const T = await lib(), imgs = await prep(file), set = new Set();
-    const worker = await T.createWorker('eng');
-    try {
-      for (const [i, psm] of [[0, '11'], [1, '11'], [2, '11'], [0, '6']]) {
-        await worker.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: psm });
-        const { data } = await worker.recognize(imgs[i]);
-        (data.words || []).forEach(w => { const t = (w.text || '').replace(/\D/g, ''); if (t && t.length <= 7) set.add(+t); });
-      }
-    } finally { try { await worker.terminate(); } catch (_) {} }
-    return set;
-  }
-  // 良(=노트 수-가-불가)·가·불가 세 숫자가 모두 사진에서 읽히면 통과. 못 읽으면 운영진 확인으로 넘어간다.
-  window.SROcr = {
-    check: async function (file, notes, ok, ng) {
-      try {
-        const good = notes - ok - ng; if (!(notes > 0) || good < 0) return false;
-        const set = await tokens(file);
-        return set.has(good) && set.has(ok) && set.has(ng);
-      } catch (_) { return false; }
-    }
-  };
 })();

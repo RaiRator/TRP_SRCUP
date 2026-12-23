@@ -76,7 +76,7 @@ function wire(room, sl) {
         try {
           const rs = (await sb.from('room_songs').select('song_no,difficulty').eq('room_id', roomId).eq('ord', Number(ord)).maybeSingle()).data; if (!rs) return;
           const gr = (await sb.from('song_grades').select('notes').eq('song_no', rs.song_no).eq('diff', rs.difficulty).maybeSingle()).data; if (!gr) return;
-          if (await SROcr.check(file, gr.notes, ok, ng)) await sb.rpc('stat_ocr_pass', { p_kind: 'room', p_room: roomId, p_ord: Number(ord) });
+          if (await SROcr.check(file, gr.notes, ok, ng, score)) await sb.rpc('stat_ocr_pass', { p_kind: 'room', p_room: roomId, p_ord: Number(ord) });
         } catch (_) {}
       })();
       g('ph').value = ''; $app.dataset.sig = ''; refreshRoom();
