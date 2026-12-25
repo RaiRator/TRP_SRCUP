@@ -105,7 +105,7 @@ async function refreshRoom() {
       const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })), skipOrd);
       const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
       h += `<div class="card result">${box}</div>`;
-      if (liveOrd === lr.ord) setPend(room.id + ':' + lr.ord, box, window.srShare ? buildShr(rk, room.config.win, [songName(lr.song_no)], room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url, [songBlk(lr.song_no, lr.difficulty)]) : null);
+      if (liveOrd === lr.ord || sawPlaying) setPend(room.id + ':' + lr.ord, box, window.srShare ? buildShr(rk, room.config.win, [songName(lr.song_no)], room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url, [songBlk(lr.song_no, lr.difficulty)]) : null);
     }
     const lz = room.status === 'waiting' && !rounds.length ? room.last_result : null;
     if (lz && lz.players && lz.subs) {
