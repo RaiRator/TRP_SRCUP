@@ -8,9 +8,9 @@ function matchResult(room, players, subs, myId) {
   const d = acc ? tot[o] - tot[myId] : tot[myId] - tot[o]; return d > 0 ? '승' : d < 0 ? '패' : '무';
 }
 // ---- 순위/슬롯 도우미 (2인 방도, 16인 방도 같은 방식)
-function rankOf(win, players, ords, subs) {
+function rankOf(win, players, ords, subs, skip) {   // skip(pid, ord) = true 이면 그 곡은 그 사람 계산에서 뺀다 (곡 시작 뒤에 들어온 사람)
   const acc = win === 'accuracy';
-  const rows = players.map(p => { let tot = 0, miss = false, ff = false; ords.forEach(o => { const x = subs.find(y => y.ord === o && y.pid === p.id); if (x && x.ff) { miss = true; ff = true; } else if (x) tot += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss = true; }); return { id: p.id, name: p.name, tot, miss, ff }; });
+  const rows = players.map(p => { let tot = 0, miss = false, ff = false; ords.forEach(o => { if (skip && skip(p.id, o)) return; const x = subs.find(y => y.ord === o && y.pid === p.id); if (x && x.ff) { miss = true; ff = true; } else if (x) tot += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss = true; }); return { id: p.id, name: p.name, tot, miss, ff }; });
   rows.sort((a, b) => (a.miss - b.miss) || (acc ? a.tot - b.tot : b.tot - a.tot));
   rows.forEach((x, i) => { x.rank = i > 0 && x.miss === rows[i - 1].miss && x.tot === rows[i - 1].tot ? rows[i - 1].rank : i + 1; });
   return rows;

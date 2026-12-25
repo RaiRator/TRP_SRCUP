@@ -26,7 +26,11 @@ async function refreshRoom() {
     if (window._wasIn && window._back && !amIn && room.status === 'waiting' && !room.locked && !room.closed) { window._back = false; sb.rpc('join_room', { p_room: roomId, p_password: null, p_spectate: pcBlock() }).then(r => { if (!r.error) { $app.dataset.sig = ''; refreshRoom(); } }); }
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
-    const roundOver = s => !!s.deadline_at && (new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+    // 곡이 시작된 뒤에 들어온(관전→참가 포함) 사람은 그 곡의 제출·순위 계산에서 뺀다
+    const joinedAt = {}; ev.data.forEach(e => { if (e.type === 'joined' && e.actor) joinedAt[e.actor] = new Date(e.created_at).getTime(); });
+    const was = (pid, s) => !joinedAt[pid] || !s.revealed_at || joinedAt[pid] <= new Date(s.revealed_at).getTime() + 2000;
+    const skipOrd = (pid, ord) => { const s = sl.find(x => x.ord === ord); return !!s && !was(pid, s); };
+    const roundOver = s => !!s.deadline_at && (new Date(s.deadline_at).getTime() <= now || players.filter(p => was(p.profile_id, s)).every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
     const oldPath = room.mode === 'pick' || (room.mode === 'random' && players.length === 2);
     const open = sl.filter(s => new Date(s.deadline_at).getTime() > now && !subs.some(x => x.ord === s.ord && x.profile_id === me.id));
 
@@ -55,7 +59,7 @@ async function refreshRoom() {
     }
     let ranking = null, finishable = !!verdict;
     if (!oldPath && room.status !== 'void' && rounds.length && (isFree || (rounds.length >= nSongs && rounds.every(roundOver)))) {
-      ranking = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), rounds.map(s => s.ord), subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })));
+      ranking = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), rounds.map(s => s.ord), subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })), skipOrd);
       if (!isFree || roundOver(rounds[rounds.length - 1])) finishable = true;
     }
     if (room.status === 'playing') sawPlaying = true;
@@ -98,7 +102,7 @@ async function refreshRoom() {
     else if (room.status === 'playing' && !verdict) g = open.length && amIn ? [T('게임을 플레이하세요'), T('끝나면 결과 화면을 촬영해 사진과 점수를 제출하세요. 상대와 같은 시간 안에 제출해야 합니다.')] : [T('제출 완료'), T('상대가 제출하면 결과가 나옵니다.')];
     { const ne = sessionStorage.getItem('notifyErr'); if (ne && isHost) h += `<div class="card" style="border-color:#e8554e"><b>디스코드 알림 실패</b><div class="mute" style="word-break:break-all">${esc(ne)}</div><button class="ghost" id="nerr" style="margin-top:8px">닫기</button></div>`; }
     if (isFree && room.status === 'waiting' && rounds.length) {
-      const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })));
+      const lr = rounds[rounds.length - 1], rk = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), [lr.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })), skipOrd);
       const box = `<div class="mute">${esc(T('{0}번째 곡 결과', lr.ord))} · ${esc(songName(lr.song_no))}</div>${rankHtml(rk, room.config.win)}`;
       h += `<div class="card result">${box}</div>`;
       if (liveOrd === lr.ord) setPend(room.id + ':' + lr.ord, box, window.srShare ? buildShr(rk, room.config.win, [songName(lr.song_no)], room.name, id => (players.find(p => p.profile_id === id)?.profiles || {}).avatar_url, [songBlk(lr.song_no, lr.difficulty)]) : null);
@@ -219,7 +223,7 @@ async function refreshRoom() {
       h += '</div>';
     }
     if (room.status === 'playing' && rounds.length) {
-      const curR = rounds[rounds.length - 1], setR = isFree ? [curR] : rounds, dl = new Date(curR.deadline_at).getTime(), everyoneIn = players.length >= 1 && setR.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+      const curR = rounds[rounds.length - 1], setR = isFree ? [curR] : rounds, dl = new Date(curR.deadline_at).getTime(), everyoneIn = players.length >= 1 && setR.every(s => players.filter(p => was(p.profile_id, s)).every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
       if (!everyoneIn && dl > now) h += `<div class="timerbar"><span class="mute">${isFree ? T('{0}번째 곡 남은 시간', curR.ord) : T('남은 시간 ({0}곡 합계)', nSongs)}</span><span class="big" data-dl="${new Date(dl).toISOString()}">&nbsp;</span></div>`;
     }
     if (preview) {
@@ -231,16 +235,16 @@ async function refreshRoom() {
     (room.status === 'done' || room.status === 'void' ? [] : rounds).forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
       h += `<div class="mute" style="margin-top:14px">${isFree ? s.ord + '번째 곡' : s.ord + ' / ' + nSongs + ' 곡째'}</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
-      const allIn = players.length >= 1 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
+      const allIn = players.length >= 1 && players.filter(p => was(p.profile_id, s)).every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
       const fin = room.status === 'done' || room.status === 'void' || left <= 0, accW = room.config.win === 'accuracy';
-      const stOf = p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (!x) return T('미제출'); if (x.forfeit) return T('기권'); return ((!x.photo_path && !x.purged_at) || (accW && (x.ok == null || x.ng == null))) ? T('부분 제출') : T('제출 완료'); };
-      const prog = `<div class="prog">${players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id), st = !x ? 0 : x.forfeit ? 2 : 1; return `<div class="progrow"><span class="pn">${esc(pname(p.profile_id))}</span><span class="pst ${['wait', 'done', 'ff'][st]}">${esc(T(['⏳ 플레이 중', '✅ 제출 완료', '🏳️ 기권'][st]))}</span></div>`; }).join('')}</div>`;
+      const stOf = p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (!x && !was(p.profile_id, s)) return T('— (이 곡은 참여 안 함)'); if (!x) return T('미제출'); if (x.forfeit) return T('기권'); return ((!x.photo_path && !x.purged_at) || (accW && (x.ok == null || x.ng == null))) ? T('부분 제출') : T('제출 완료'); };
+      const prog = `<div class="prog">${players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id), st = !x ? 0 : x.forfeit ? 2 : 1, late = !x && !was(p.profile_id, s); return `<div class="progrow"><span class="pn">${esc(pname(p.profile_id))}</span><span class="pst ${late ? 'ff' : ['wait', 'done', 'ff'][st]}">${esc(T(late ? '💤 이 곡은 불참 (도중 입장)' : ['⏳ 플레이 중', '✅ 제출 완료', '🏳️ 기권'][st]))}</span></div>`; }).join('')}</div>`;
       const pr = preds.filter(v => v.ord === s.ord && v.rts && new Date(v.rts).getTime() === new Date(s.revealed_at).getTime()), pcnt = {}; pr.forEach(v => { pcnt[v.pick] = (pcnt[v.pick] || 0) + 1; });
       const mineP = pr.find(v => v.voter === me.id), voting = isSpec && room.status === 'playing' && !fin && !subs.some(x => x.ord === s.ord);
       let predH = '';
       if ((voting || pr.length) && players.length >= 2) {
         let hit = '';
-        if (mineP && (fin || allIn)) { const rk1 = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: pname(p.profile_id) })), [s.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit }))), win1 = rk1.filter(x => x.rank === 1 && !x.miss).map(x => x.id); if (win1.length) hit = win1.includes(mineP.pick) ? `<div class="predhit ok">🎯 ${esc(T('예측 적중!'))}</div>` : `<div class="predhit">${esc(T('아쉽게 빗나갔어요'))}</div>`; }
+        if (mineP && (fin || allIn)) { const rk1 = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: pname(p.profile_id) })), [s.ord], subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })), skipOrd), win1 = rk1.filter(x => x.rank === 1 && !x.miss).map(x => x.id); if (win1.length) hit = win1.includes(mineP.pick) ? `<div class="predhit ok">🎯 ${esc(T('예측 적중!'))}</div>` : `<div class="predhit">${esc(T('아쉽게 빗나갔어요'))}</div>`; }
         predH = `<div class="predbox"><b>🔮 ${esc(T('1등 예측'))}</b> <span class="mute">${esc(T('{0}표', pr.length))}</span><div class="predrow">${players.map(p => `<button type="button" class="predbtn${mineP && mineP.pick === p.profile_id ? ' on' : ''}" data-pred="${p.profile_id}" data-ord="${s.ord}" ${voting ? '' : 'disabled'}><span>${esc(pname(p.profile_id))}</span><small>${esc(T('{0}표', pcnt[p.profile_id] || 0))}</small></button>`).join('')}</div>${voting && !mineP ? `<div class="mute" style="font-size:12px;margin-top:6px">${esc(T('첫 제출이 나오기 전까지 고를 수 있어요.'))}</div>` : ''}${hit}</div>`;
       }
       h += `<div class="card">` + (fin ? '<div class="mute">' + players.map(p => esc(pname(p.profile_id)) + ' · ' + stOf(p)).join('<br>') + '</div>' : prog + (amIn && !mine ? `<div class="mute" style="margin-top:6px">${esc(T('결과를 제출해 주세요'))}</div>` : '')) + predH;

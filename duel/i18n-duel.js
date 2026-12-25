@@ -68,6 +68,7 @@ if (window.SRI) SRI.add({
   '곡 이름을 검색하거나 서열표로 골라 보세요.': ['Search by name or browse the rank table.', '曲名で検索するか、難易度表から選んでください。'],
   '이 조건에 맞는 곡이 없어요.': ['No songs match.', '条件に合う曲がありません。'], '(수록 환경 필터가 켜져 있어요)': ['(platform filter is on)', '(収録環境フィルター使用中)'],
   '{0}곡 중 40곡만 보여요. 더 검색해 보세요.': ['Showing 40 of {0}. Refine your search.', '{0}曲中40曲のみ表示。絞り込んでください。'],
+  '💤 이 곡은 불참 (도중 입장)': ['💤 Skipped (joined late)', '💤 不参加(途中入室)'], '— (이 곡은 참여 안 함)': ['— (did not play)', '— (不参加)'],
   '방장 위임': ['Make host', 'ホストを譲る'], '내보내기': ['Kick', '退出させる'], '방장 변경': ['Host changed', 'ホスト変更'],
   '방장을 넘길까요?': ['Hand over host to this player?', 'ホストを譲りますか?'],
   '나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?': ['If you leave, the player in the next seat down becomes host. Leave?', '退出すると、次の番号の参加者がホストになります。退出しますか?'],
