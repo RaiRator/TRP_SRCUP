@@ -191,14 +191,27 @@ function cmpCard() {
   }).join('');
   return `<section class="card" style="border-color:var(--ac)"><h2>${esc(T('나와 비교'))} <small>${esc(T('내 체급'))} ${esc(me.now.total.label || '–')} · ${esc(T('평균'))} ${f1(me.now.total.avg)}${esc(T('점'))}</small></h2><div class="b">${rows}</div></section>`;
 }
+function radar(n, m) {
+  const CX = 170, CY = 170, R = 100, cl = x => Math.max(0, Math.min(1, x));
+  const nv = v => cl(((Number(v) || 0) - 60) / 40);              // 평균 60점 = 중심, 100점 = 바깥
+  const pt = (s, r) => { const q = Math.max(r, 0.06) * R; return { proc: [CX, CY - q], stam: [CX + q, CY], tech: [CX, CY + q], acc: [CX - q, CY] }[s]; };
+  const poly = o => ['proc', 'stam', 'tech', 'acc'].map(k => pt(k, nv(k === 'acc' ? o.acc : o[k].avg)).map(x => x.toFixed(1)).join(',')).join(' ');
+  const grid = [.25, .5, .75, 1].map(lv => { const g = R * lv; return `<polygon points="${CX},${CY - g} ${CX + g},${CY} ${CX},${CY + g} ${CX - g},${CY}" fill="none" stroke="#2c3a66" stroke-opacity="${lv === 1 ? .9 : .5}"/>`; }).join('');
+  const dots = ['proc', 'stam', 'tech', 'acc'].map(k => { const [x, y] = pt(k, nv(k === 'acc' ? n.acc : n[k].avg)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff" stroke="#6d7cff" stroke-width="2"/>`; }).join('');
+  const lab = (k, x, y, anc) => {
+    const isA = k === 'acc', name = isA ? T('정확도력') : T(AXN[k]), g = isA ? '' : (n[k].label ? `<tspan font-size="12" font-weight="800" fill="${(GCOL[n[k].label] || ['#8d97b5'])[0]}" dx="5">${esc(n[k].label)}</tspan>` : ''), v = isA ? f1(n.acc) + '%' : f1(n[k].avg);
+    return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="14" font-weight="800" fill="#c9d3f2">${esc(name)}${g}</text><text x="${x}" y="${y + 20}" text-anchor="${anc}" font-size="19" font-weight="900" fill="#fff">${v}</text>`;
+  };
+  const mine = m ? `<polygon points="${poly({ proc: m.proc, stam: m.stam, tech: m.tech, acc: m.acc })}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 4"/>` : '';
+  return `<div class="rdw"><svg viewBox="0 0 340 340" width="100%" role="img" aria-label="stat radar"><defs><linearGradient id="rdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+    ${grid}<line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" stroke="#2c3a66" stroke-opacity=".7"/><line x1="${CX - R}" y1="${CY}" x2="${CX + R}" y2="${CY}" stroke="#2c3a66" stroke-opacity=".7"/>
+    ${mine}<polygon points="${poly(n)}" fill="url(#rdf)" fill-opacity=".32" stroke="url(#rdf)" stroke-width="2.6" stroke-linejoin="round"/>${dots}
+    ${lab('proc', CX, 26, 'middle')}${lab('stam', CX + R + 12, CY - 8, 'start')}${lab('tech', CX, CY + R + 26, 'middle')}${lab('acc', CX - R - 12, CY - 8, 'end')}</svg>${srAv(who, 56, 'rdav')}</div>`;
+}
 function abilityCard() {
   const n = st.now, cmp = !who.mine && me && me.now.songs >= 5;
-  const rows = ['proc', 'stam', 'tech'].map(a => {
-    const x = n[a], c = GCOL[x.label] || ['#5b6a94', '#3b4770'], avg = Number(x.avg) || 0;
-    return `<div class="axr"><span class="n">${esc(T(AXN[a]))}</span><div class="tr"><i style="width:${Math.min(100, avg).toFixed(1)}%;background:linear-gradient(90deg,${c[0]},${c[1]})"></i>${cmp ? `<u style="left:${Math.min(100, Number(me.now[a].avg) || 0).toFixed(1)}%"></u>` : ''}</div><span class="v">${x.n ? glB(x.label) + ' <b>' + f1(avg) + '</b>' : '<span class="mt">–</span>'}</span></div>`;
-  }).join('');
-  return `<section class="card"><h2>${esc(T('능력치'))} <small>${esc(T('상위 50곡 평균'))}${cmp ? ' · ' + esc(T('흰 선 = 내 평균')) : ''}</small></h2><div class="b">${rows}
-    <div class="mt" style="margin-top:6px">${esc(T('축 점수'))}: ${['proc', 'stam', 'tech'].map(a => esc(T(AXN[a])) + ' ' + fmtN(n[a].score)).join(' · ')}</div></div></section>`;
+  return `<section class="card"><h2>${esc(T('능력치'))} <small>${esc(T('상위 50곡 평균'))}${cmp ? ' · ' + esc(T('점선 = 내 능력치')) : ''}</small></h2>${radar(n, cmp ? me.now : null)}
+    <div class="mt" style="text-align:center">${esc(T('축 점수'))}: ${['proc', 'stam', 'tech'].map(a => esc(T(AXN[a])) + ' ' + fmtN(n[a].score)).join(' · ')}</div></section>`;
 }
 function trendCard() {
   const s = st.series || []; if (s.length < 2) return '';

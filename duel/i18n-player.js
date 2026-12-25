@@ -20,6 +20,7 @@ if (window.SRI) SRI.add({
   '{ax} 축 평균이 가장 낮아요 ({v}). 이 축 점수가 높은 곡을 더 치면 가장 빨리 올라요.': ['Your {ax} average is lowest ({v}). Playing more songs with high {ax} scores raises it fastest.', '{ax}の平均が一番低いです({v})。この軸のスコアが高い曲を叩くと最も早く上がります。'],
   '나와 비교': ['vs. me', '自分と比較'], '내 체급': ['My grade', '自分の等級'], '평균': ['avg', '平均'], '내가 앞섬': ['I lead', '自分が上'], '상대가 앞섬': ['They lead', '相手が上'], '비슷함': ['Even', '同程度'],
   '능력치': ['Abilities', '能力値'], '상위 50곡 평균': ['Top-50 avg', '上位50曲平均'], '흰 선 = 내 평균': ['white line = my avg', '白線 = 自分の平均'], '축 점수': ['Axis score', '軸スコア'],
+  '점선 = 내 능력치': ['dashed = mine', '点線 = 自分'], '정확도력': ['Accuracy', '精度力'],
   '체급 점수 추이': ['Score trend', 'スコア推移'], '30일 간격': ['every 30 days', '30日間隔'], '최고 기록': ['Best records', '最高記録'], '곡 점수 = 등급 점수 × 정확도': ['song score = grade pts × accuracy', '曲スコア = 等級点 × 精度'],
   '더 보기': ['More', 'もっと見る'], '접기': ['Less', '閉じる'], '오니': ['Oni', '鬼'], '우라': ['Ura', '裏'],
   '✏️ 프로필·칭호 편집': ['✏️ Edit profile & titles', '✏️ プロフィール・称号を編集'], '내 프로필 보기': ['View my profile', 'マイプロフィールを見る'], '체급 등급·순위·최고 기록은 프로필 화면에서 볼 수 있어요.': ['Grade, rank and best records are on the profile page.', '等級・順位・最高記録はプロフィール画面で見られます。'],
