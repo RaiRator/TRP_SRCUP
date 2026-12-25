@@ -1039,6 +1039,35 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
   .history{padding-bottom:calc(24px + 64px)}
   footer,#footerNote{font-size:13px;padding:0 4px 20px}
 }
+
+/* 목표 모드 카드 (뽑기 버튼 위) */
+.goal-card{width:100%;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--panel-alt,#18223d)}
+.goal-card .dr-bar{background:transparent;border:0;padding:0}
+.goal-intro{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.45;color:var(--text,#eef1fb);background:rgba(109,124,255,.14);border:1px solid rgba(109,124,255,.35);border-radius:10px;padding:8px 10px}
+.goal-intro[hidden],.goal-need[hidden]{display:none!important}.goal-intro span{flex:1}.goal-intro .gi-x{min-height:28px!important;width:28px;padding:0;background:transparent;border:0;color:var(--text-dim,#a3adc9);font-size:14px!important}
+.goal-setup{display:none;flex-direction:column;gap:8px}
+.stage.goal-on .goal-setup{display:flex}
+.goal-need{font-size:14px;font-weight:700;color:#ff8a9b;background:rgba(255,107,129,.12);border:1px solid rgba(255,107,129,.4);border-radius:10px;padding:9px 12px}
+.goal-pulse{animation:gpulse 1.2s ease 2;outline:2px solid #ff6b81;outline-offset:2px}
+@keyframes gpulse{50%{box-shadow:0 0 0 6px rgba(255,107,129,.35)}}
+.stage:not(.goal-on) #goalSection .goal-header,.stage:not(.goal-on) #goalSection #goalHint,.stage:not(.goal-on) #goalSection #goalGrid{display:none!important}
+.stage:not(.goal-on) #goalSection{border-top:0;padding-top:0}
+
+.gc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gc-head b{font-size:16px}
+.gc-seg{display:flex;background:rgba(255,255,255,.06);border-radius:10px;padding:3px}
+.gc-seg button{min-height:36px!important;padding:4px 12px;border:0;background:transparent;color:var(--text-dim,#a3adc9);border-radius:8px;font-size:13px!important;font-weight:700}
+.gc-seg button.on{background:var(--blue,#3da5e6);color:#fff}
+.goal-card .dr-sw{display:none}
+.goal-card .dr-row:first-child{justify-content:flex-start}
+.gc-steps{list-style:none;display:none;margin:0;padding:0;gap:4px;counter-reset:s}
+.stage.goal-on .gc-steps{display:flex}
+.gc-steps li{flex:1;counter-increment:s;text-align:center;font-size:12.5px;line-height:1.3;color:var(--text-dim,#a3adc9);padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.05)}
+.gc-steps li::before{content:counter(s);display:block;font-weight:800;color:#8f9bff}
+.gc-steps li.done{background:rgba(74,222,128,.14);color:#86efac}.gc-steps li.done::before{content:'✓';color:#4ade80}
+.gc-link{align-self:flex-end;font-size:13.5px;color:#8f9bff;text-decoration:none;font-weight:600}
+.stage:not(.goal-on) .gc-link,.stage:not(.goal-on) .dr-auth,.stage:not(.goal-on) #drTimerL{display:none}
+.dr-auth:not(.ok){color:#ffb86b;font-weight:700}
 </style>
 <link rel="stylesheet" href="hub/tokens.css">
 </head>
@@ -3851,7 +3880,9 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     var stage = document.getElementById('stage'), pool = document.getElementById('poolSelect'), fp = document.getElementById('filterPanel'),
         cp = document.getElementById('customPoolPanel'), goal = document.getElementById('goalSection'), soc = document.querySelector('.social-links'), foot = document.getElementById('footerNote');
     if (!stage || !pool || !fp || !goal) return;
-    stage.insertBefore(pool, goal); stage.insertBefore(fp, goal); if (cp) stage.insertBefore(cp, goal);
+    var meta = stage.querySelector('.meta-row');
+    if (meta) { stage.insertBefore(goal, meta); var after = meta.nextSibling; stage.insertBefore(pool, after); stage.insertBefore(fp, after); if (cp) stage.insertBefore(cp, after); }
+    else { stage.insertBefore(pool, goal); stage.insertBefore(fp, goal); if (cp) stage.insertBefore(cp, goal); }
     if (soc && foot) foot.parentNode.insertBefore(soc, foot);
     var bar = document.createElement('button'); bar.type = 'button'; bar.className = 'fp-bar';
     bar.innerHTML = '<span class="fp-n"></span><span class="fp-s"></span><span class="fp-t"></span>';
@@ -3862,6 +3893,51 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     if (st) new MutationObserver(upd).observe(st, { childList: true, characterData: true, subtree: true });
     window.addEventListener('storage', upd); document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.lang-btn')) setTimeout(upd, 50); });
     upd();
+    goalMode(stage);
+  }
+  function goalMode(stage) {
+    var bar = document.getElementById('drillBar'), drum = document.getElementById('drumBtn'), sel = document.getElementById('unitSelect'), goal = document.getElementById('goalSection');
+    if (!bar || !drum || !sel) return;
+    var rows = [].slice.call(goal.querySelectorAll('.goal-unit-row'));
+    var D = { ko: ['🎯 기록 도전', '기록 도전', '그냥 뽑기', ['내 단위', '뽑기', '플레이', '결과 제출'], '먼저 내 단위를 골라 주세요', '단위 목록을 불러오는 중이에요. 잠시만요', '내 프로필에서 체급 확인 →'],
+              en: ['🎯 Record challenge', 'Challenge', 'Just draw', ['Rank', 'Draw', 'Play', 'Submit'], 'Pick your rank first', 'Loading rank list… one moment', 'Check my rank on profile →'],
+              ja: ['🎯 記録チャレンジ', 'チャレンジ', 'ただ引く', ['段位', '引く', 'プレイ', '提出'], '先に段位を選んでください', '段位リストを読み込み中です', 'マイプロフィールで階級を確認 →'] };
+    function t(i) { var l = 'ko'; try { l = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (_) {} return (D[l] || D.ko)[i]; }
+    var card = document.createElement('div'); card.id = 'goalCard'; card.className = 'goal-card';
+    var head = document.createElement('div'); head.className = 'gc-head';
+    head.innerHTML = '<b id="gcT"></b><div class="gc-seg" role="group"><button type="button" id="gcOn"></button><button type="button" id="gcOff"></button></div>';
+    var steps = document.createElement('ol'); steps.className = 'gc-steps'; steps.innerHTML = '<li></li><li></li><li></li><li></li>';
+    var setup = document.createElement('div'); setup.id = 'goalSetup'; setup.className = 'goal-setup'; rows.forEach(function (r) { setup.appendChild(r); });
+    var need = document.createElement('div'); need.id = 'goalNeed'; need.className = 'goal-need'; need.hidden = true; need.setAttribute('role', 'alert');
+    var link = document.createElement('a'); link.className = 'gc-link'; link.href = 'duel/player.html?id=me';
+    card.appendChild(head); card.appendChild(bar); card.appendChild(steps); card.appendChild(setup); card.appendChild(need); card.appendChild(link);
+    stage.insertBefore(card, stage.firstChild);
+    var cb = document.getElementById('drMode');
+    function on() { return !!(window.SRDrill && SRDrill.mode && SRDrill.mode()); }
+    function paint() {
+      head.querySelector('#gcT').textContent = t(0); head.querySelector('#gcOn').textContent = t(1); head.querySelector('#gcOff').textContent = t(2); link.textContent = t(6);
+      var st = t(3); [].forEach.call(steps.children, function (li, k) { li.textContent = st[k]; });
+      var u = !!sel.value && !sel.disabled; steps.children[0].classList.toggle('done', u);
+      head.querySelector('#gcOn').classList.toggle('on', on()); head.querySelector('#gcOff').classList.toggle('on', !on());
+    }
+    function sync() { stage.classList.toggle('goal-on', on()); if (!on()) need.hidden = true; paint(); }
+    function setMode(v) { if (cb && cb.checked !== v) { cb.checked = v; cb.dispatchEvent(new Event('change', { bubbles: true })); } sync(); }
+    head.querySelector('#gcOn').onclick = function () { setMode(true); };
+    head.querySelector('#gcOff').onclick = function () { setMode(false); };
+    if (cb) cb.addEventListener('change', sync);
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.lang-btn')) setTimeout(paint, 60); });
+    sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
+    sel.addEventListener('change', function () { if (sel.value) need.hidden = true; paint(); });
+    new MutationObserver(paint).observe(sel, { childList: true, attributes: true });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('#drumBtn') || !on()) return;
+      if (sel.value && !sel.disabled) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      need.textContent = sel.disabled ? t(5) : t(4); need.hidden = false;
+      sel.classList.remove('goal-pulse'); void sel.offsetWidth; sel.classList.add('goal-pulse');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch (_) {}
+    }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
