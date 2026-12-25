@@ -4,7 +4,7 @@ const $app = document.getElementById('app'), $err = document.getElementById('err
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let _ft;
 document.addEventListener('keydown', e => { if (e.key !== 'Backspace') return; const t = e.target, tg = t && t.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return; e.preventDefault(); });
-const ERRS = [[/voting closed/, '예측이 마감됐어요.'], [/spectators only/, '관전자만 예측할 수 있어요.'], [/bad pick/, '예측할 수 없는 선택이에요.'], [/too few slots/, '현재 인원보다 적게 설정할 수 없어요.'], [/nothing to forfeit/, '기권할 곡이 없어요.'], [/unready first/, '준비를 먼저 풀어 주세요.'], [/too many spectators/, '관전 인원이 가득 찼어요.'], [/spectator/, '관전 중에는 점수를 제출할 수 없어요.'], [/not ready/, '아직 준비하지 않은 참가자가 있어요.'], [/queue full/, '대기열이 가득 찼어요 (최대 16곡).'], [/host only/, '방장만 할 수 있어요.'], [/room full/, '자리가 없어요.'], [/wrong password/, '비밀번호가 맞지 않아요.'], [/kicked/, '이 방에서 내보내져 다시 참가할 수 없어요.'], [/not approved/, '이용 승인이 필요해요.'], [/deadline passed/, '제출 시간이 지났어요.'], [/need 2 players/, '2명 이상 있어야 해요.'], [/duel needs 2/, '자선곡 듀얼은 2명만 가능해요.'], [/no song matches filter/, '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.'], [/no other song matches/, '바꿀 수 있는 다른 곡이 없어요.'], [/already drawn/, '이미 곡이 정해졌어요.'], [/room not found|room gone/, '방을 찾을 수 없어요.'], [/not waiting|can only change while waiting/, '대기 중일 때만 가능해요.'], [/too fast/, '너무 빨리 보내고 있어요. 잠시 후 다시 시도하세요.'], [/Failed to fetch|NetworkError|network/i, '인터넷 연결을 확인해 주세요.']];
+const ERRS = [[/song not allowed by room filter/, '이 방의 곡 조건(난이도·레벨·플랫폼 등)에 맞지 않는 곡이에요.'], [/voting closed/, '예측이 마감됐어요.'], [/spectators only/, '관전자만 예측할 수 있어요.'], [/bad pick/, '예측할 수 없는 선택이에요.'], [/too few slots/, '현재 인원보다 적게 설정할 수 없어요.'], [/nothing to forfeit/, '기권할 곡이 없어요.'], [/unready first/, '준비를 먼저 풀어 주세요.'], [/too many spectators/, '관전 인원이 가득 찼어요.'], [/spectator/, '관전 중에는 점수를 제출할 수 없어요.'], [/not ready/, '아직 준비하지 않은 참가자가 있어요.'], [/queue full/, '대기열이 가득 찼어요 (최대 16곡).'], [/host only/, '방장만 할 수 있어요.'], [/room full/, '자리가 없어요.'], [/wrong password/, '비밀번호가 맞지 않아요.'], [/kicked/, '이 방에서 내보내져 다시 참가할 수 없어요.'], [/not approved/, '이용 승인이 필요해요.'], [/deadline passed/, '제출 시간이 지났어요.'], [/need 2 players/, '2명 이상 있어야 해요.'], [/duel needs 2/, '자선곡 듀얼은 2명만 가능해요.'], [/no song matches filter/, '조건에 맞는 곡이 없어요. 곡 조건을 넓혀 주세요.'], [/no other song matches/, '바꿀 수 있는 다른 곡이 없어요.'], [/already drawn/, '이미 곡이 정해졌어요.'], [/room not found|room gone/, '방을 찾을 수 없어요.'], [/not waiting|can only change while waiting/, '대기 중일 때만 가능해요.'], [/too fast/, '너무 빨리 보내고 있어요. 잠시 후 다시 시도하세요.'], [/Failed to fetch|NetworkError|network/i, '인터넷 연결을 확인해 주세요.']];
 const errText = e => { const m = (e && e.message) || String(e); const f = ERRS.find(x => x[0].test(m)); return f ? T(f[1]) : m; };
 function toast(msg, kind) {
   const box = document.getElementById('toastbox'); if (!box) return;
@@ -32,7 +32,7 @@ let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(loc
 
 async function loadSongs() {
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category,oni_rank,ura_rank,platforms').order('song_no').range(from, from + 999);
+    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category,oni_rank,ura_rank,platforms,cats').order('song_no').range(from, from + 999);
     if (error) throw error;
     data.forEach(s => songs.set(s.song_no, s));
     if (data.length < 1000) break;

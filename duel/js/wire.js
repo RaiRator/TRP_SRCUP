@@ -108,11 +108,22 @@ function wire(room, sl) {
       window.PK = { plat: new Set(Array.isArray(rf) && rf.length ? rf : Array.isArray(pl) ? pl : ['NAC']), lv: 0, diff: 'any', view: 'search', sc: 0 };
     }
     const PK = window.PK, box = q('#pk'), isRk = () => PK.view === 'rank';
-    const okPlat = s => [...PK.plat].every(k => (s.platforms || []).includes(k));
+    // 방의 곡 조건(서버 patch88과 같은 규칙): 난이도 풀·레벨·서열등급·카테고리·수록 환경
+    const RF = (() => { const c = room.config || {}, f = c.filter && Object.keys(c.filter).length ? c.filter : { pool: c.diff === 'any' ? 'any' : 'oni' }; return f; })();
+    const roomOk = (s, d) => {
+      const lv = s[d]; if (lv == null) return false;
+      if (RF.pool === 'oni' && d !== 'oni' || RF.pool === 'ura' && d !== 'ura' || (!RF.pool && d !== 'oni')) return false;
+      if (Array.isArray(RF.levels) && RF.levels.length && !RF.levels.map(Number).includes(lv)) return false;
+      const g = RF.grades && RF.grades[String(lv)]; if ([8, 9, 10].includes(lv) && Array.isArray(g) && g.length && !g.includes(s[d + '_rank'] || '등급없음')) return false;
+      if (Array.isArray(RF.cats) && RF.cats.length && !(s.cats || []).some(x => RF.cats.includes(x))) return false;
+      if (Array.isArray(RF.plat) && RF.plat.length && !RF.plat.every(k => (s.platforms || []).includes(k))) return false;
+      return true;
+    };
+    const okPlat = s => [...PK.plat].every(k => (s.platforms || []).includes(k)) && ['oni', 'ura'].some(d => roomOk(s, d));
     const nm = s => SRI_KO ? (s.title_ko || s.title) : (SRI_LANG() === 'en' ? (s.title_en || s.title) : s.title);
     const rkT = k => { const m = { '하': ['Low', '下'], '중하': ['Mid-Low', '中下'], '중': ['Mid', '中'], '중상': ['Mid-High', '中上'], '상': ['High', '上'], '최상': ['Top', '最上'], '최상+': ['Top+', '最上+'], '졸업': ['Graduate', '卒業'], '졸업+': ['Graduate+', '卒業+'], '개인차': ['Varies', '個人差'], '등급없음': ['No rank', '等級なし'] }[k]; return !m || SRI_LANG() === 'ko' ? k : (SRI_LANG() === 'en' ? m[0] : m[1]); };
     const ch = (k, v, on, label) => `<button type="button" class="pkch${on ? ' on' : ''}" data-pc="${k}" data-v="${v}">${esc(label)}</button>`;
-    const btns = s => ['oni', 'ura'].filter(d => s[d] && (PK.diff === 'any' || PK.diff === d) && (!PK.lv || s[d] === PK.lv)).map(d => `<button class="ghost" data-pk="${s.song_no}" data-d="${d}">${esc(T(d === 'ura' ? '우라' : '오니'))} ${s[d]}</button>`).join('');
+    const btns = s => ['oni', 'ura'].filter(d => s[d] && roomOk(s, d) && (PK.diff === 'any' || PK.diff === d) && (!PK.lv || s[d] === PK.lv)).map(d => `<button class="ghost" data-pk="${s.song_no}" data-d="${d}">${esc(T(d === 'ura' ? '우라' : '오니'))} ${s[d]}</button>`).join('');
     const row = s => `<div class="row"><span>${esc(nm(s))}${SRI_KO && s.title_ko ? `<span class="mute"> ${esc(s.title)}</span>` : ''}</span><span style="display:flex;gap:6px;flex:none">${btns(s)}</span></div>`;
     const draw = () => {
       if (!box) return;
@@ -121,7 +132,7 @@ function wire(room, sl) {
       if (isRk() && !PK.lv) PK.lv = 10;
       let body = '';
       if (isRk()) {
-        const by = new Map(); all.forEach(s => ['oni', 'ura'].forEach(d => { if (s[d] === PK.lv && (PK.diff === 'any' || PK.diff === d)) { const k = s[d + '_rank'] || '등급없음'; (by.get(k) || by.set(k, []).get(k)).push([s, d]); } }));
+        const by = new Map(); all.forEach(s => ['oni', 'ura'].forEach(d => { if (s[d] === PK.lv && roomOk(s, d) && (PK.diff === 'any' || PK.diff === d)) { const k = s[d + '_rank'] || '등급없음'; (by.get(k) || by.set(k, []).get(k)).push([s, d]); } }));
         const ks = [...by.keys()].sort((x, y) => { const i = RK.indexOf(x), j = RK.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
         body = ks.length ? ks.map(k => `<div class="pkgrp"><b>${esc(rkT(k))}</b> <span class="mute">${by.get(k).length}</span></div>` + by.get(k).sort((x, y) => nm(x[0]).localeCompare(nm(y[0]), SRI_LANG())).map(([s, d]) => `<div class="row"><span>${esc(nm(s))}</span><span style="flex:none"><button class="ghost" data-pk="${s.song_no}" data-d="${d}">${esc(T(d === 'ura' ? '우라' : '오니'))} ${s[d]}</button></span></div>`).join('')).join('') : `<p class="mute">${esc(T('이 조건에 맞는 곡이 없어요.'))}</p>`;
       } else if (term) {

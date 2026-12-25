@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--oni:#e0559c;--ura:#7b4fd1;--red:#ef4a5a}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:hidden}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
 body{background:radial-gradient(120% 60% at 50% -10%,#1c2750 0%,var(--bg) 60%) fixed}
 header{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 header .bk{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--tx);text-decoration:none;font-size:20px;background:var(--panel);border:1px solid var(--bd)}
@@ -50,6 +50,16 @@ input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;color:
 .gsw{display:inline-block;padding:2px 9px;border-radius:8px;font-weight:900;font-size:14px;margin-right:2px}
 .gsw.gF{background:#222838;color:#7a8299}.gsw.gE{background:#252c40;color:#8791aa}.gsw.gD{background:#283048;color:#98a2bb}.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSS{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}.gsw.gSp{background:#5a4510;color:#ffe08a}.gsw.gAp{background:#1d4a75;color:#8fd0ff}.gsw.gBp{background:#1d5238;color:#8ee6b0}
 .note{color:var(--dim);font-size:13px;line-height:1.55;margin:10px 2px}
+
+a.srow,a.cs{color:inherit;text-decoration:none}
+.srow{position:relative;overflow:hidden;padding-left:16px;transition:transform .12s,border-color .15s}.srow:hover,.cs:hover{border-color:var(--ac)}
+.srow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc,#8d97b5)}
+.srow::after{content:"";position:absolute;right:-30px;top:-20px;width:120px;height:140px;transform:rotate(18deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 8px,transparent 8px 16px);pointer-events:none}
+.cs{border-left:4px solid var(--cc,#8d97b5)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cc);margin-right:5px}
+.pchs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px}.pch{font-size:11px;font-weight:800;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid var(--bd);color:#aab3cc;line-height:17px}
+.lgrid{display:grid;grid-template-columns:1fr;gap:0 10px}
+@media(min-width:900px){main{max-width:1040px}.lgrid{grid-template-columns:1fr 1fr}.cg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
 </style><link rel="stylesheet" href="../hub/tokens.css">
 </head><body>
 <header><a class="bk" href="./" aria-label="뒤로">←</a><h1>곡 열람</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
@@ -93,9 +103,12 @@ function build(songs) {
   }
 }
 const gOf = r => SRG.get(r.no, r.diff);
+const CCOL = { '남코오리지널': '#ff6a4d', '게임뮤직': '#a06bff', '보컬로이드': '#3ec8d8', '버라이어티': '#4fcf7a', '기타': '#8d97b5' };
+const PLN = { NAC: '아케이드', DF: '콘솔', NS2: 'Switch2' };
+const platChips = pl => ['NAC', 'DF', 'NS2'].filter(k => (pl || []).includes(k)).map(k => `<span class="pch">${esc(T(PLN[k]))}</span>`).join('');
 function card(r, small) {
-  const g = gOf(r), sub = subOf(r);
-  return `<div class="${small ? 'cs' : 'srow'}"><div class="lvb ${r.diff}">★${esc(r.lv)}<small>${r.diff === 'ura' ? '우라' : '오니'}</small></div><div class="sb"><div class="stt">${esc(nameOf(r))}${r.rank && !small ? `<span class="rk">${esc(TR(r.rank))}</span>` : ''}</div>${sub ? `<div class="stk">${esc(sub)}</div>` : ''}${SRG.chips(r.no, r.diff)}${small ? '' : `<div class="smeta">${esc(T(r.cat))}${g && g.notes ? ' · ' + T('노트 {0}', g.notes) : ''}</div>`}</div></div>`;
+  const g = gOf(r), sub = subOf(r), col = CCOL[r.cat] || CCOL['기타'], href = `song.html?no=${r.no}&d=${r.diff}`;
+  return `<a class="${small ? 'cs' : 'srow'}" href="${href}" style="--cc:${col}"><div class="lvb ${r.diff}">★${esc(r.lv)}<small>${r.diff === 'ura' ? '우라' : '오니'}</small></div><div class="sb"><div class="stt">${esc(nameOf(r))}${r.rank && !small ? `<span class="rk">${esc(TR(r.rank))}</span>` : ''}</div>${sub ? `<div class="stk">${esc(sub)}</div>` : ''}${SRG.chips(r.no, r.diff)}${small ? '' : `<div class="smeta"><span class="cdot"></span>${esc(T(r.cat))}${g && g.notes ? ' · ' + T('노트 {0}', g.notes) : ''}<span class="pchs">${platChips(r.pl)}</span></div>`}</div></a>`;
 }
 function filtered() {
   const q = norm(S.q);
@@ -121,7 +134,7 @@ function viewList() {
     ${foOpen ? `<div class="sl">${esc(T('카테고리'))}</div><div class="chips">${[...CATS.map(c => c[0]), '기타'].map(c => chip('cat', c, S.cat.has(c))).join('')}</div>${gf}` : ''}
     ${(S.lv.size || S.plat.size || S.cat.size || S.q || S.diff !== 'any' || ['proc', 'stam', 'tech'].some(a => S.g[a].size)) ? '<button type="button" class="more" id="reset" style="margin:10px 0 0;min-height:38px">조건 초기화</button>' : ''}</div>
   <div class="cnt"><span>${T('{0}곡', list.length.toLocaleString())}</span><label>정렬 <select id="sort">${[['lv', '레벨 높은 순'], ['proc', '처리 등급 순'], ['stam', '체력 등급 순'], ['tech', '테크 등급 순'], ['name', '이름 순']].map(o => `<option value="${o[0]}"${S.sort === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
-  ${shown.map(r => card(r)).join('') || '<div class="msg">조건에 맞는 곡이 없어요.</div>'}${list.length > shown.length ? `<button class="more" id="more">${esc(T('더 보기 ({0}/{1})', shown.length, list.length))}</button>` : ''}`;
+  <div class="lgrid">${shown.map(r => card(r)).join('')}</div>${shown.length ? '' : '<div class="msg">조건에 맞는 곡이 없어요.</div>'}${list.length > shown.length ? `<button class="more" id="more">${esc(T('더 보기 ({0}/{1})', shown.length, list.length))}</button>` : ''}`;
 }
 function viewRank() {
   const lvs = [10, 9, 8], list = rows.filter(r => r.lv === S.rkLv);

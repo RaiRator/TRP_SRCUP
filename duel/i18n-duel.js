@@ -415,6 +415,7 @@ if (window.SRI) SRI.add({
   '예측 적중!': ['Correct prediction!', '予想的中!'],
   '아쉽게 빗나갔어요': ['Missed it this time', '惜しくも外れました'],
   '관전자도 곡 예약 허용': ['Let spectators queue songs', '観戦者も曲を予約できる'],
+  '이 방의 곡 조건(난이도·레벨·플랫폼 등)에 맞지 않는 곡이에요.': ['That song does not match this room\'s filter (difficulty, level, platform...).', 'この部屋の曲条件（難易度・レベル・機種など）に合わない曲です。'],
   '예측이 마감됐어요.': ['Voting is closed.', '予想は締め切られました。'],
   '관전자만 예측할 수 있어요.': ['Only spectators can predict.', '予想できるのは観戦者のみです。'],
   '예측할 수 없는 선택이에요.': ['That choice is not available.', 'その選択はできません。'],

@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--ok:#2ecc71;--red:#ef4a5a}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:hidden}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
 body{background:radial-gradient(120% 60% at 50% -10%,#1c2750 0%,var(--bg) 60%) fixed}
 header{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 header .bk{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--tx);text-decoration:none;font-size:20px;background:var(--panel);border:1px solid var(--bd)}
@@ -87,18 +87,40 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .top{display:flex;gap:14px;align-items:center}.hd .pfav{margin:0}.top .nm{flex:1;min-width:0}.top h1{margin:0;font-size:24px;line-height:1.25;overflow-wrap:anywhere}.top h1 .devtag{margin:0 0 0 8px;vertical-align:middle}
 .eqr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eqr .ttl{padding:4px 10px;font-size:13px}
 .main3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;margin-top:14px}
-.big{background:rgba(11,16,32,.55);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;min-width:0}.big small{display:block;color:var(--dim);font-size:13px}.big b{display:block;font-size:26px;font-weight:900;line-height:1.25}.big b.rk{font-size:19px;line-height:1.6}.big.g b{font-size:36px;color:transparent}.big span{display:block;font-size:13px;color:var(--dim)}
+a.big{display:block}.big{background:rgba(11,16,32,.55);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;min-width:0}.big small{display:block;color:var(--dim);font-size:13px}.big b{display:block;font-size:26px;font-weight:900;line-height:1.25}.big b.rk{font-size:19px;line-height:1.6}.big.g b{font-size:36px;color:transparent}.big span{display:block;font-size:13px;color:var(--dim)}
 .nx{margin-top:14px;font-size:14px}.nx .l{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--dim);font-size:13px}.nx b{color:var(--tx)}.pb{height:9px;border-radius:9px;background:var(--panel2);margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .cmp{display:grid;grid-template-columns:repeat(3,1fr);margin:14px -16px 0;border-top:1px solid var(--bd)}.cmp div{padding:11px 6px;text-align:center;border-right:1px solid var(--bd);font-size:13px;color:var(--dim)}.cmp div:last-child{border:0}.cmp b{display:block;font-size:18px;color:var(--tx)}.cmp b.up{color:var(--ok)}.cmp b.dn{color:var(--red)}
 .lnk{margin:-4px 2px 14px;font-size:13px;font-weight:700;color:var(--dim)}.lnk a{color:#9fb0ff;text-decoration:none}
 .card h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 0 10px}.card h2 small{font-weight:600;color:var(--dim);font-size:13px}
 .b{padding:0}.axr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin:12px 0;font-size:14px}.axr .n{font-weight:800}.axr .tr{height:12px;border-radius:9px;background:var(--panel2);position:relative}.axr .tr i{display:block;height:100%;border-radius:9px}.axr .tr u{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}.axr .v{text-align:right;min-width:92px;white-space:nowrap}
 .ax2{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}.ax2 .n{font-weight:800}.ax2 .up{color:var(--ok)}.ax2 .dn{color:var(--red)}
-.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(38,51,90,.6)}.row:last-child{border:0}.row .rn{width:22px;text-align:center;font-weight:900;color:var(--dim)}.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small{color:var(--dim);font-size:13px}.row .r{display:flex;align-items:center;gap:8px}.row .r b{font-size:16px;min-width:40px;text-align:right}
+.row{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(38,51,90,.6)}.row:last-child{border:0}.row .rn{width:22px;text-align:center;font-weight:900;color:var(--dim)}.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small{color:var(--dim);font-size:13px}.row .r{display:flex;align-items:center;gap:8px}.row .r b{font-size:16px;min-width:40px;text-align:right}
 .more{all:unset;display:block;width:100%;text-align:center;padding:10px;color:var(--dim);font-size:13px;cursor:pointer}
 .gl{border-radius:8px;font-size:14px}.up{color:var(--ok)}.dn{color:var(--red)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.cols>div{min-width:0}@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}}.rdw{width:100%}.rdw svg{max-width:100%;height:auto}.row b,.row .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.main3{grid-template-columns:1fr 1fr}.big.g{grid-column:1/3}.top h1{font-size:21px}}
+
+.lbw{overflow:hidden}
+.lbh,.lr{display:grid;grid-template-columns:44px 34px minmax(0,1fr) 86px 64px 64px 64px 64px 54px;align-items:center;gap:8px;padding:0 10px}
+.lbh{height:34px;font-size:13px;font-weight:800;color:var(--dim);border-bottom:1px solid var(--bd)}
+.lbh .sk{cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:right}.lbh .sk.on{color:#fff}
+.lr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px 34px minmax(0,1fr) 86px 64px 64px 64px 64px 54px;align-items:center;gap:8px;padding:0 10px;min-height:46px;width:100%;border-bottom:1px solid rgba(38,51,90,.55);cursor:pointer;font-size:14px}
+.lr:nth-child(even){background:rgba(24,34,61,.5)}.lr:hover{background:rgba(109,124,255,.12)}.lr.me2{background:rgba(109,124,255,.2);box-shadow:inset 3px 0 0 var(--ac)}
+.lr .k{font-weight:900;color:#c9d3f2}.lr.t1 .k{color:#ffd54a}.lr.t2 .k{color:#cfd8e6}.lr.t3 .k{color:#e0a070}
+.lr .c{font-size:13px;font-weight:800;text-align:center;color:var(--dim)}.lr .c.up{color:var(--ok)}.lr .c.dn{color:var(--red)}
+.lr .p{display:flex;align-items:center;gap:8px;min-width:0}.lr .p b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lr .p small{display:none}
+.lr .n{text-align:right;font-variant-numeric:tabular-nums;color:#c9d3f2}.lr .n.key{font-weight:900;color:#fff;font-size:15px}.lr .n.hi{color:#fff;font-weight:800}
+.pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:12px 0}
+.pgr button{min-width:38px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--bd);background:var(--panel2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}
+.pgr button.on{background:var(--ac);border-color:var(--ac);color:#fff}.pgr button:disabled{opacity:.35;cursor:default}.pgr i{color:var(--dim);font-style:normal}
+.lbtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0 4px}.lbtool .mt{margin:0}
+.lbtool button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--ac);background:transparent;color:#cdd5ff;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:720px){
+ .lbh .hd2,.lr .n.x{display:none}
+ .lbh,.lr{grid-template-columns:34px 30px minmax(0,1fr) 78px;gap:6px;padding:0 8px}
+ .lr{min-height:54px}.lr .p small{display:block;font-size:13px;color:var(--dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .p b{display:block}
+ .lr .p{align-items:center}.lr .p>span.tx{min-width:0;display:block}.lr .p small .gl{font-size:12px;padding:0 6px;min-width:0;height:18px;line-height:18px;vertical-align:1px}.lr .p small{font-size:12px}
+}
 </style><script>
 // 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
 (function () {
@@ -178,8 +200,8 @@ function headCard() {
   return `<section class="card hd"><div class="top">${srAv(who, 84, 'pfav')}<div class="nm"><h1>${esc(who.name)}${who.mine ? `<em class="devtag">${esc(T('나'))}</em>` : ''}</h1>${eq.length ? `<div class="eqr">${eq.map(x => chip(x, T, '', 'span', '')).join('')}</div>` : ''}</div></div>
   <div class="main3">
     <div class="big g"><small>${esc(T('체급 등급'))}</small><b style="background:${gcss(n.total.label)};-webkit-background-clip:text;background-clip:text">${ok && n.total.label ? esc(n.total.label) : '–'}</b><span>${ok ? esc(T('상위 곡 평균')) + ' ' + f1(n.total.avg) + esc(T('점')) : esc(T('5곡 이상 필요')) + ' (' + n.songs + '/5)'}</span></div>
-    <div class="big"><small>${esc(T('체급 순위'))}</small><b>${pos ? '#' + pos : '–'}</b><span>${pos ? N + esc(T('명 중')) + ' · ' : ''}${ok ? fmtN(n.total.score) + esc(T('점')) : esc(T('순위 미등록'))}</span></div>
-    <div class="big"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? '❔ ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></div>
+    <a class="big" style="text-decoration:none;color:inherit" href="${pos ? `player.html?tab=total&pg=${Math.ceil(pos / 50)}` : 'player.html?tab=total'}"><small>${esc(T('체급 순위'))}</small><b>${pos ? '#' + pos : '–'}</b><span>${pos ? N + esc(T('명 중')) + ' · ' : ''}${ok ? fmtN(n.total.score) + esc(T('점')) : esc(T('순위 미등록'))}</span></a>
+    <a class="big" style="text-decoration:none;color:inherit" href="${k.pos ? `player.html?tab=rank&pg=${Math.ceil(k.pos / 50)}` : 'player.html?tab=rank'}"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? '❔ ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></a>
   ${ok ? (nx ? `<div class="nx"><div class="l"><span>${esc(T('다음 등급'))} <b>${esc(nx.nx)}</b> ${esc(T('기준: 평균'))} ${f1(nx.hi)}</span><span>${esc(T('지금'))} <b>${f1(nx.avg)}</b> · <b>+${f1(nx.need)}</b> ${esc(T('필요'))}</span></div><div class="pb"><i style="width:${nx.pct.toFixed(0)}%"></i></div>${tip}</div>` : `<div class="nx mt">${esc(T('최고 등급이에요!'))}</div>`) : ''}
   <div class="cmp"><div>${dtxt}${esc(T('30일 점수 변화'))}</div><div><b>${f1(n.acc)}%</b>${esc(T('평균 정확도'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div></div></section>
   <div class="lnk"><a href="player.html">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html">${esc(T('✏️ 프로필·칭호 편집'))}</a>` : ''}</div>`;
@@ -224,7 +246,7 @@ function recBody() {
   if (!l) return '<div class="mt">…</div>';
   if (!l.length) return `<div class="mt">${esc(T('아직 기록이 없어요.'))}</div>`;
   const sh = recAll ? l : l.slice(0, 5);
-  return sh.map((x, i) => `<div class="row"><span class="rn">${i + 1}</span><div class="t"><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><small>${esc(T(x.diff === 'ura' ? '우라' : '오니'))} · ${f1(x.acc)}%</small></div><div class="r">${glB(x.grade)}<b>${f1(x.score)}</b></div></div>`).join('')
+  return sh.map((x, i) => `<a class="row" href="song.html?no=${x.song_no}&d=${x.diff === 'ura' ? 'ura' : 'oni'}"><span class="rn">${i + 1}</span><div class="t"><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><small>${esc(T(x.diff === 'ura' ? '우라' : '오니'))} · ${f1(x.acc)}%</small></div><div class="r">${glB(x.grade)}<b>${f1(x.score)}</b></div></a>`).join('')
     + (l.length > 5 ? `<button class="more" id="more">${esc(T(recAll ? '접기' : '더 보기'))} ${recAll ? '▴' : '▾'}</button>` : '');
 }
 function recCard() {
@@ -254,25 +276,54 @@ const rowAv = x => srAv(x, 34);
 function rowHtml(x, i, right, sub) {
   return `<button class="rs${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="rn">${i + 1}</span>${rowAv(x)}<b>${esc(x.name)}${sub ? `<small>${sub}</small>` : ''}</b><span class="r">${right}</span></button>`;
 }
-function bindRows(root) { root.querySelectorAll('.rs').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); }); }
+function bindRows(root, sel) { root.querySelectorAll(sel || '.rs').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); }); }
+let lbPg = {}, lbSort = 'total';
+const lbAcc = a => f1(a) + '%';
+function chgHtml(c, has) {
+  if (!has) return '<span class="c">–</span>';
+  if (c == null) return `<span class="c up" title="NEW">N</span>`;
+  if (c > 0) return `<span class="c up">▲${c}</span>`;
+  if (c < 0) return `<span class="c dn">▼${-c}</span>`;
+  return '<span class="c">–</span>';
+}
+function pager(pg, last, k) {
+  if (last <= 1) return '';
+  const set = new Set([1, last, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(x => x >= 1 && x <= last)), a = [...set].sort((x, y) => x - y);
+  let h = `<button data-pg="${pg - 1}" ${pg <= 1 ? 'disabled' : ''}>‹ ${esc(T('이전'))}</button>`, prev = 0;
+  a.forEach(x => { if (x - prev > 1) h += '<i>…</i>'; h += `<button data-pg="${x}" class="${x === pg ? 'on' : ''}">${x}</button>`; prev = x; });
+  return `<div class="pgr">${h}<button data-pg="${pg + 1}" ${pg >= last ? 'disabled' : ''}>${esc(T('다음'))} ›</button></div>`;
+}
 async function loadTab(k, box) {
   box.innerHTML = '<div class="mt" style="margin-top:10px">…</div>';
+  const pg = lbPg[k] || 1, isRank = k === 'rank';
   try {
-    if (k === 'rank') {
-      const l = await rpc('rank_top');
-      box.innerHTML = (l.length ? l.map((x, i) => rowHtml(x, i, `${tierOf(x.rating)[2]} <b>${Number(x.rating).toLocaleString(SRI.loc)}</b>`, '')).join('') : `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`)
-        + `<p class="mt" style="margin-top:10px">${esc(T('랭크 매치 배치를 마친 사람만 올라가요. (상위 50)'))}</p>`;
-    } else {
-      const l = await rpc('stat_board_top', { p_axis: k });
-      box.innerHTML = (l.length ? l.map((x, i) => rowHtml(x, i, `${gl(x.label)} <b>${fmtN(x.score)}</b>`, '')).join('') : `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`)
-        + `<p class="mt" style="margin-top:10px">${esc(T('승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신돼요. (상위 50)'))}</p>`;
-    }
-    bindRows(box);
+    const r = isRank ? await rpc('rank_board_page', { p_page: pg, p_size: 50 }) : await rpc('stat_board_page', { p_axis: k, p_page: pg, p_size: 50 });
+    const rows = r.rows || [], last = Math.max(1, Math.ceil((r.total || 0) / r.size));
+    if (!rows.length && pg > 1) { lbPg[k] = 1; return loadTab(k, box); }
+    if (!rows.length) { box.innerHTML = `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`; return; }
+    const hdr = isRank
+      ? `<div class="lbh"><span>${esc(T('순위'))}</span><span></span><span>${esc(T('플레이어'))}</span><span style="text-align:right">${esc(T('레이팅'))}</span><span class="hd2" style="text-align:right">${esc(T('경기'))}</span></div>`
+      : `<div class="lbh"><span>${esc(T('순위'))}</span><span></span><span>${esc(T('플레이어'))}</span><span style="text-align:right;color:#fff">${esc(T(k === 'total' ? '체급 점수' : AXN[k]))}</span>`
+        + ['proc', 'stam', 'tech'].map(a => `<span class="hd2" style="text-align:right${a === k ? ';color:#fff' : ''}">${esc(T(AXN[a]))}</span>`).join('')
+        + `<span class="hd2" style="text-align:right">${esc(T('정확도'))}</span><span class="hd2" style="text-align:right">${esc(T('곡 수'))}</span></div>`;
+    const body = rows.map(x => {
+      const t = x.rank <= 3 ? ' t' + x.rank : '', mine = x.id === myId ? ' me2' : '';
+      if (isRank) return `<button class="lr${t}${mine}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span>${chgHtml(x.chg, r.has_prev)}<span class="p">${rowAv(x)}<span class="tx"><b>${esc(x.name)}</b></span></span><span class="n key">${tierOf(x.rating)[2]} ${Number(x.rating).toLocaleString(SRI.loc)}</span><span class="n x">${x.games}</span></button>`;
+      const a3 = ['proc', 'stam', 'tech'].map(a => `<span class="n x${a === k ? ' hi' : ''}">${fmtN(x[a])}</span>`).join('');
+      return `<button class="lr${t}${mine}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span>${chgHtml(x.chg, r.has_prev)}<span class="p">${rowAv(x)}<span class="tx"><b>${esc(x.name)}</b><small>${gl(x.label)} ${lbAcc(x.acc)} · ${x.songs}${esc(T('곡'))}</small></span></span><span class="n key">${fmtN(x.score)}</span>${a3}<span class="n x">${lbAcc(x.acc)}</span><span class="n x">${x.songs}</span></button>`;
+    }).join('');
+    const myPg = r.me ? Math.ceil(r.me / r.size) : 0;
+    const tool = `<div class="lbtool"><span class="mt">${fmtN(r.total)}${esc(T('명'))} · ${pg}/${last}</span>${r.me ? `<button id="gome">${esc(T('내 순위'))} #${r.me}</button>` : ''}</div>`;
+    box.innerHTML = tool + pager(pg, last, k) + `<div class="lbw">${hdr}${body}</div>` + pager(pg, last, k)
+      + `<p class="mt" style="margin-top:6px">${esc(T(isRank ? '랭크 매치 배치를 마친 사람만 올라가요. ▲▼는 어제 대비 순위 변동이에요.' : '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신되고, ▲▼는 어제 대비 순위 변동이에요.'))}</p>`;
+    box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { lbPg[k] = Number(b.dataset.pg); loadTab(k, box); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    const g = box.querySelector('#gome'); if (g) g.onclick = () => { lbPg[k] = myPg; loadTab(k, box); };
+    bindRows(box, '.lr');
   } catch (e) { box.innerHTML = `<div class="mt" style="margin-top:10px">${esc(e.message || e)}</div>`; }
 }
 function showSearch(q0) {
   if (q0) tab = 'find';
-  $ttl.textContent = T('랭크 · 플레이어'); $app.className = '';
+  $ttl.textContent = T('랭크 · 플레이어'); $app.className = ''; document.querySelector('main').style.maxWidth = tab === 'find' ? '560px' : '1040px';
   $app.innerHTML = `<section class="card"><div class="tabs">${TABS.map(([k, n]) => `<button class="tb${k === tab ? ' on' : ''}" data-t="${k}">${esc(T(n))}</button>`).join('')}</div><div id="tbox"></div></section>`;
   const box = document.getElementById('tbox');
   $app.querySelectorAll('.tb').forEach(b => b.onclick = () => { tab = b.dataset.t; try { history.replaceState(null, '', 'player.html'); } catch (_) {} showSearch(); });
@@ -303,7 +354,7 @@ function showSearch(q0) {
     if (window.srSite && await srSite(sb, pr.role, $app)) return;
     if (pr.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
     const sp = new URLSearchParams(location.search); let id = sp.get('id'); if (id === 'me') id = myId;
-    if (!id) { showSearch(sp.get('q') || ''); return; }
+    if (!id) { const tt = sp.get('tab'); if (['total', 'proc', 'stam', 'tech', 'rank'].includes(tt)) { tab = tt; lbPg[tt] = Math.max(1, parseInt(sp.get('pg')) || 1); } showSearch(sp.get('q') || ''); return; }
     try { who = await rpc('player_public', { p_profile: id }); } catch (e) {
       if (/not found/.test(e.message || '')) { $app.className = 'msg'; $app.innerHTML = esc(T('찾을 수 없는 플레이어예요.')) + '<br><a href="player.html">' + esc(T('다른 플레이어 찾기')) + '</a>'; return; }
       throw e;

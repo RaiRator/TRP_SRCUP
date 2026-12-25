@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js"></script><meta name="google" content="notranslate"><title>SRCUP 곡 열람·서열표</title>
+<link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--oni:#e0559c;--ura:#7b4fd1;--red:#ef4a5a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
+body{background:radial-gradient(120% 60% at 50% -10%,#1c2750 0%,var(--bg) 60%) fixed}
+header{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+header .bk{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--tx);text-decoration:none;font-size:20px;background:var(--panel);border:1px solid var(--bd)}
+header h1{flex:1;min-width:0;margin:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .rt{flex:none;display:flex;align-items:center;gap:8px}
+.langsw{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden;background:var(--panel)}
+.lsb{font:inherit;font-size:13px;font-weight:800;padding:0 9px;height:30px;border:0;background:transparent;color:var(--dim);cursor:pointer}.lsb.on{background:var(--ac);color:#fff}
+@media(max-width:400px){header{gap:6px;padding:0 10px}header .rt{gap:6px}header h1{font-size:14px}.lsb{padding:0 7px}}
+main{max-width:720px;margin:0 auto;padding:12px 16px 80px}
+#err{color:var(--red);font-weight:600;margin:6px 0;white-space:pre-wrap}
+.msg{color:var(--dim);text-align:center;padding:40px 0}
+.tabs{display:flex;gap:6px;margin:0 -16px 12px;padding:8px 16px;position:sticky;top:52px;z-index:10;background:rgba(11,16,32,.94);backdrop-filter:blur(8px)}
+.ftog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;margin:12px 0 0;padding:0 12px;border-radius:10px;border:1px dashed var(--bd);background:transparent;color:var(--dim);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ftog b{color:var(--ac);font-weight:800}
+.tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--dim);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--tx);background:var(--panel2);border:1px solid var(--bd);border-radius:10px;padding:0 12px}
+.sl{font-size:13px;color:var(--dim);font-weight:700;margin:10px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--bd);background:var(--panel2);color:var(--dim);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fc.on{background:rgba(109,124,255,.22);border-color:var(--ac);color:#fff}
+.fc.oni.on{background:rgba(224,85,156,.25);border-color:var(--oni)}.fc.ura.on{background:rgba(123,79,209,.3);border-color:var(--ura)}
+.cnt{color:var(--dim);font-size:13px;margin:4px 2px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cnt select{font:inherit;font-size:13px;color:var(--tx);background:var(--panel2);border:1px solid var(--bd);border-radius:8px;padding:5px 8px}
+.srow{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lvb{flex:none;min-width:48px;text-align:center;border-radius:10px;padding:6px 4px;color:#fff;font-weight:900;font-size:18px;line-height:1.1;background:var(--oni)}
+.lvb small{display:block;font-size:13px;font-weight:700;opacity:.9}
+.lvb.ura{background:var(--ura)}
+.sb{min-width:0;flex:1}
+.stt{font-weight:800;font-size:15px;line-height:1.3;word-break:break-word}
+.stk{color:var(--dim);font-size:13px;line-height:1.4;word-break:break-word}
+.smeta{color:var(--dim);font-size:13px;margin-top:3px}
+.rk{display:inline-block;padding:0 7px;border-radius:6px;background:rgba(255,207,64,.14);color:#ffd77a;font-weight:800;font-size:13px;margin-left:4px}
+.grp{margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.grp h3{margin:0;font-size:17px}.grp span{color:var(--dim);font-size:13px}
+.grp i{flex:1;height:1px;background:var(--bd)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.cs{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:7px 9px;min-width:0}
+.cs .lvb{min-width:34px;font-size:13px;padding:4px 3px}.cs .lvb small{display:none}
+.cs .sb .stt{font-size:13px}.cs .stk{font-size:13px;margin-top:1px}
+.more{display:block;width:100%;min-height:44px;margin:10px 0;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
+.gsw{display:inline-block;padding:2px 9px;border-radius:8px;font-weight:900;font-size:14px;margin-right:2px}
+.gsw.gF{background:#222838;color:#7a8299}.gsw.gE{background:#252c40;color:#8791aa}.gsw.gD{background:#283048;color:#98a2bb}.gsw.gC{background:#2a3250;color:#aab3cc}.gsw.gB{background:#16422d;color:#55d68a}.gsw.gA{background:#173a5c;color:#5ab4ff}.gsw.gS{background:#4a3a0a;color:#ffcf40}.gsw.gSS{background:linear-gradient(90deg,#ff7ab8,#b07bff,#5ab4ff);color:#fff}.gsw.gSp{background:#5a4510;color:#ffe08a}.gsw.gAp{background:#1d4a75;color:#8fd0ff}.gsw.gBp{background:#1d5238;color:#8ee6b0}
+.note{color:var(--dim);font-size:13px;line-height:1.55;margin:10px 2px}
+
+a.srow,a.cs{color:inherit;text-decoration:none}
+.srow{position:relative;overflow:hidden;padding-left:16px;transition:transform .12s,border-color .15s}.srow:hover,.cs:hover{border-color:var(--ac)}
+.srow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc,#8d97b5)}
+.srow::after{content:"";position:absolute;right:-30px;top:-20px;width:120px;height:140px;transform:rotate(18deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 8px,transparent 8px 16px);pointer-events:none}
+.cs{border-left:4px solid var(--cc,#8d97b5)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cc);margin-right:5px}
+.pchs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px}.pch{font-size:11px;font-weight:800;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid var(--bd);color:#aab3cc;line-height:17px}
+.lgrid{display:grid;grid-template-columns:1fr;gap:0 10px}
+@media(min-width:900px){main{max-width:1040px}.lgrid{grid-template-columns:1fr 1fr}.cg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+
+main{max-width:980px}
+.hero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--bd);padding:18px 18px 16px;margin-bottom:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--cc) 38%,#121a30) 0%,#121a30 70%)}
+.hero::after{content:"";position:absolute;right:-40px;top:-30px;width:260px;height:260px;transform:rotate(18deg);background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px);pointer-events:none}
+.hero .cat{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:6px;background:var(--cc);color:#fff;margin-bottom:8px}
+.hero h2{margin:0;font-size:26px;line-height:1.25;word-break:break-word;position:relative}.hero .alt{margin-top:4px;color:#c9d3f2;font-size:14px;position:relative;line-height:1.5}
+.hero .pls{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;position:relative}.pch{font-size:12px;font-weight:800;padding:2px 9px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.dtabs{display:flex;gap:8px;margin:0 0 12px}
+.dt{flex:1;max-width:200px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:2px solid var(--bd);background:var(--panel);color:var(--dim);font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.dt.oni.on{background:var(--oni);border-color:var(--oni);color:#fff}.dt.ura.on{background:var(--ura);border-color:var(--ura);color:#fff}.dt:disabled{opacity:.3;cursor:default}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.g3>div{background:var(--panel);border:1px solid var(--bd);border-radius:12px;text-align:center;padding:10px 4px}.g3 small{display:block;color:var(--dim);font-size:13px;font-weight:700}.g3 b{font-size:30px;font-weight:900;line-height:1.2}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.info>div{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.info small{display:block;color:var(--dim);font-size:13px}.info b{font-size:16px}
+.sec{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}.sec h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sec h3 small{color:var(--dim);font-size:13px;font-weight:600}
+.top1{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:linear-gradient(120deg,rgba(255,213,74,.14),rgba(109,124,255,.1));border:1px solid rgba(255,213,74,.4);margin-bottom:10px;cursor:pointer;text-align:left;width:100%;color:var(--tx);font:inherit}
+.top1 .k{font-size:30px;font-weight:900;color:#ffd54a}.top1 .nm{flex:1;min-width:0}.top1 .nm b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top1 .nm small{color:var(--dim);font-size:13px}
+.top1 .ac{text-align:right}.top1 .ac b{font-size:26px;font-weight:900}.top1 .ac small{display:block;color:var(--dim);font-size:13px}
+.lh,.lr{display:grid;grid-template-columns:44px minmax(0,1fr) 84px 54px 54px 90px;gap:8px;align-items:center;padding:0 10px}
+.lh{height:32px;color:var(--dim);font-size:13px;font-weight:800;border-bottom:1px solid var(--bd)}.lh span:nth-child(n+3){text-align:right}
+.lr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 84px 54px 54px 90px;gap:8px;align-items:center;padding:0 10px;min-height:46px;width:100%;border-bottom:1px solid rgba(38,51,90,.55);cursor:pointer;font-size:14px}
+.lr:nth-child(even){background:rgba(24,34,61,.5)}.lr:hover{background:rgba(109,124,255,.12)}.lr.me2{background:rgba(109,124,255,.22);box-shadow:inset 3px 0 0 var(--ac)}
+.lr .k{font-weight:900;color:#c9d3f2}.lr.t2 .k{color:#cfd8e6}.lr.t3 .k{color:#e0a070}
+.lr .p{display:flex;align-items:center;gap:8px;min-width:0}.lr .p b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .n{text-align:right;font-variant-numeric:tabular-nums;color:#c9d3f2}.lr .n.key{font-weight:900;color:#fff}.lr .n.d{color:var(--dim);font-size:13px}
+.pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 0}.pgr button{min-width:38px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--bd);background:var(--panel2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}.pgr button.on{background:var(--ac);border-color:var(--ac)}.pgr button:disabled{opacity:.35}.pgr i{color:var(--dim);font-style:normal;align-self:center}
+.mine{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.mine .big{font-size:28px;font-weight:900}.mine small{display:block;color:var(--dim);font-size:13px}
+@media(max-width:640px){.hero h2{font-size:21px}.g3 b{font-size:26px}.lh,.lr{grid-template-columns:34px minmax(0,1fr) 72px 56px;gap:6px;padding:0 6px}.lh span:nth-child(5),.lr .n.x:nth-child(5){display:none}.top1{padding:10px;gap:10px}.top1 .k{font-size:24px}.top1 .ac b{font-size:21px}}
+</style><link rel="stylesheet" href="../hub/tokens.css">
+</head><body>
+<header><a class="bk" href="javascript:history.length>1?history.back():location.href='songs.html'" aria-label="뒤로">←</a><h1 id="ttl">곡 정보</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
+<main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../hub/i18n.js"></script>
+<script src="i18n-duel.js"></script>
+<script src="i18n-rank.js"></script>
+<script src="i18n-site.js"></script>
+<script src="config.js"></script>
+<script src="js/site.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/grades.js"></script>
+<script>
+if (window.SRI) SRI.add({
+  '곡 정보': ['Song info', '曲情報'], '수록 환경': ['Platforms', '収録環境'], '카테고리': ['Category', 'カテゴリ'], '노트 수': ['Notes', 'ノーツ数'], '서열': ['Tier', '序列'],
+  '곡 등급': ['Song grades', '曲グレード'], '리더보드': ['Leaderboard', 'リーダーボード'], '내 기록': ['My record', '自分の記録'], '순위': ['Rank', '順位'], '플레이어': ['Player', 'プレイヤー'],
+  '정확도': ['Accuracy', '精度'], '기록한 사람': ['players', '人'], '아직 이 곡의 기록이 없어요.': ['No records for this song yet.', 'この曲の記録はまだありません。'],
+  '이전': ['Prev', '前へ'], '다음': ['Next', '次へ'], '내 순위로': ['My rank', '自分の順位へ'], '날짜': ['Date', '日付'],
+  '검수가 끝난 기록만 올라가요. 기록 도전·랭크 매치·사설방 제출이 모두 포함돼요.': ['Only verified records count: record challenge, rank match and private-room submissions.', '検証済みの記録のみ。記録チャレンジ・ランクマッチ・プライベートルームの提出が対象です。'],
+  '아직 기록이 없어요. 랜덤 선곡의 기록 도전으로 제출하면 여기 올라가요.': ['No record yet. Submit via the record challenge to appear here.', 'まだ記録がありません。記録チャレンジで提出するとここに載ります。'],
+  '곡을 찾을 수 없어요.': ['Song not found.', '曲が見つかりません。'], '곡 목록으로': ['Back to songs', '曲一覧へ'], '이 난이도는 없어요': ['No such difficulty', 'この難易度はありません'],
+  '처리': ['Handling', '処理'], '체력': ['Stamina', '体力'], '테크': ['Tech', 'テク'], '아케이드': ['Arcade', 'アーケード'], '콘솔': ['Console', 'コンソール'], '오니': ['Oni', '鬼'], '우라': ['Ura', '裏'],
+  '곡 점수 = 등급 점수 × 정확도로 체급에 반영돼요. 같은 정확도면 먼저 낸 사람이 위예요.': ['Song score = grade points × accuracy. Ties go to whoever submitted first.', '曲スコア＝グレード点×精度。同率は先に提出した人が上です。']
+});
+const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+const $app = document.getElementById('app'), $err = document.getElementById('err');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T = (k, ...a) => (window.SRI && SRI.T) ? SRI.T(k, ...a) : String(k).replace(/\{(\d+)\}/g, (_, i) => a[i]);
+const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
+document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : 'SRCUP'; if (window.SRCUP && SRCUP.sites) document.getElementById('lg').href = SRCUP.sites.hub;
+if (window.SRI) { document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(document.getElementById('sw')); }
+const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널'], '#ff6a4d'], ['게임뮤직', ['게임 뮤직', '게임뮤직'], '#a06bff'], ['보컬로이드', ['보컬로이드'], '#3ec8d8'], ['버라이어티', ['버라이어티'], '#4fcf7a']];
+function catOf(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls, c] of CATS) if (t.some(x => ls.includes(x))) return [k, c]; return [String(raw || '').split('/')[0].trim() || '기타', '#8d97b5']; }
+const GRADE_COL = { SS: '#b07bff', 'S+': '#ffb347', S: '#ffcf40', 'A+': '#7cc8ff', A: '#5ab4ff', 'B+': '#6fe39d', B: '#55d68a', C: '#aab3cc', D: '#98a2bb', E: '#8791aa', F: '#6b7286' };
+const PLN = { NAC: '아케이드', DF: '콘솔', NS2: 'Switch2' };
+const AXN = { proc: '처리', stam: '체력', tech: '테크' };
+const lang = () => (window.SRI && SRI.lang) || 'ko';
+const nameOf = r => lang() === 'ko' ? (r.title_ko || r.title) : lang() === 'en' ? (r.title_en || r.title) : r.title;
+let song = null, diff = 'oni', page = 1, board = null, myId = null;
+function pager(pg, last) {
+  if (last <= 1) return '';
+  const a = [...new Set([1, last, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(x => x >= 1 && x <= last))].sort((x, y) => x - y); let h = `<button data-pg="${pg - 1}" ${pg <= 1 ? 'disabled' : ''}>‹ ${esc(T('이전'))}</button>`, pv = 0;
+  a.forEach(x => { if (x - pv > 1) h += '<i>…</i>'; h += `<button data-pg="${x}" class="${x === pg ? 'on' : ''}">${x}</button>`; pv = x; });
+  return `<div class="pgr">${h}<button data-pg="${pg + 1}" ${pg >= last ? 'disabled' : ''}>${esc(T('다음'))} ›</button></div>`;
+}
+const fmtD = t => { try { return new Date(t).toLocaleDateString(SRI.loc || undefined, { month: 'numeric', day: 'numeric' }); } catch (_) { return ''; } };
+const dtxt = x => (x.miss ?? '–') + ' / ' + (x.bad ?? '–');
+function lbHtml() {
+  if (!board) return '<div class="msg" style="padding:20px 0">…</div>';
+  if (!board.rows.length) return `<div class="mt" style="color:var(--dim);padding:12px 0">${esc(T('아직 이 곡의 기록이 없어요.'))}</div>`;
+  const last = Math.max(1, Math.ceil(board.total / board.size)), rows = board.rows, f = page === 1 ? rows[0] : null, rest = page === 1 ? rows.slice(1) : rows;
+  const top = f ? `<button class="top1" data-id="${esc(f.id)}"><span class="k">#1</span>${srAv(f, 52)}<span class="nm"><b>${esc(f.name)}</b><small>${esc(fmtD(f.at))}</small></span><span class="ac"><b>${Number(f.acc).toFixed(2)}%</b><small>${esc(T('가/불가'))} ${dtxt(f)}</small></span></button>` : '';
+  const row = x => `<button class="lr${x.rank <= 3 ? ' t' + x.rank : ''}${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span><span class="p">${srAv(x, 30)}<b>${esc(x.name)}</b></span><span class="n key">${Number(x.acc).toFixed(2)}%</span><span class="n x d">${dtxt(x)}</span><span class="n x d">${esc(fmtD(x.at))}</span></button>`;
+  const head = `<div class="lh"><span>${esc(T('순위'))}</span><span>${esc(T('플레이어'))}</span><span>${esc(T('정확도'))}</span><span>${esc(T('가/불가'))}</span><span>${esc(T('날짜'))}</span></div>`;
+  return top + (rest.length ? `<div>${head}${rest.map(row).join('')}</div>` : '') + pager(page, last);
+}
+function draw() {
+  const [cat, col] = catOf(song.category), lv = song[diff], g = SRG.get(song.song_no, diff), nm = nameOf(song);
+  const alts = [song.title, song.title_ko, song.title_en].filter((x, i, a) => x && x !== nm && a.indexOf(x) === i);
+  const pl = ['NAC', 'DF', 'NS2'].filter(k => (song.platforms || []).includes(k)).map(k => `<span class="pch">${esc(T(PLN[k]))}</span>`).join('');
+  const rk = song[diff + '_rank'];
+  const me = board && board.me;
+  $app.className = ''; document.title = nm + ' · SRCUP';
+  $app.innerHTML = `<section class="hero" style="--cc:${col}"><span class="cat">${esc(T(cat))}</span><h2>${esc(nm)}</h2>${alts.length ? `<div class="alt">${alts.map(esc).join('<br>')}</div>` : ''}<div class="pls">${pl}</div></section>
+  <div class="dtabs"><button class="dt oni${diff === 'oni' ? ' on' : ''}" data-d="oni" ${song.oni == null ? 'disabled' : ''}>${esc(T('오니'))} ★${song.oni ?? '–'}</button><button class="dt ura${diff === 'ura' ? ' on' : ''}" data-d="ura" ${song.ura == null ? 'disabled' : ''}>${esc(T('우라'))} ★${song.ura ?? '–'}</button></div>
+  <div class="info"><div><small>${esc(T('서열'))}</small><b>${rk ? esc(rk) : '–'}</b></div><div><small>${esc(T('노트 수'))}</small><b>${g && g.notes ? g.notes : '–'}</b></div><div><small>${esc(T('기록한 사람'))}</small><b>${board ? board.total : '–'}</b></div></div>
+  ${g ? `<div class="g3">${['proc', 'stam', 'tech'].map(a => `<div><small>${esc(T(AXN[a]))}</small><b style="color:${GRADE_COL[g[a]] || '#fff'}">${esc(g[a] || '–')}</b></div>`).join('')}</div>` : ''}
+  <section class="sec"><h3>${esc(T('내 기록'))}</h3>${me ? `<div class="mine"><div><small>${esc(T('순위'))}</small><span class="big">#${me.rank}</span></div><div><small>${esc(T('정확도'))}</small><span class="big">${Number(me.acc).toFixed(2)}%</span></div><div><small>${esc(T('가/불가'))}</small><span class="big">${dtxt(me)}</span></div></div>` : `<div style="color:var(--dim);font-size:14px">${esc(T('아직 기록이 없어요. 랜덤 선곡의 기록 도전으로 제출하면 여기 올라가요.'))}</div>`}</section>
+  <section class="sec"><h3>${esc(T('리더보드'))}${me ? `<button class="fc" id="gome">${esc(T('내 순위로'))}</button>` : ''}</h3><div id="lb">${lbHtml()}</div><p class="note">${esc(T('검수가 끝난 기록만 올라가요. 기록 도전·랭크 매치·사설방 제출이 모두 포함돼요.'))} ${esc(T('곡 점수 = 등급 점수 × 정확도로 체급에 반영돼요. 같은 정확도면 먼저 낸 사람이 위예요.'))}</p></section>
+  <a class="more" href="songs.html" style="text-align:center;text-decoration:none;line-height:44px">${esc(T('곡 목록으로'))}</a>`;
+  $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = b.dataset.d; page = 1; history.replaceState(null, '', `song.html?no=${song.song_no}&d=${diff}`); load(); });
+  bindLb();
+}
+function bindLb() {
+  $app.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { page = +b.dataset.pg; load(true); });
+  $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); });
+  const g = document.getElementById('gome'); if (g) g.onclick = () => { page = Math.ceil(board.me.rank / board.size); load(true); };
+}
+async function load(keep) {
+  board = null; if (!keep) draw(); else { const lb = document.getElementById('lb'); if (lb) lb.innerHTML = lbHtml(); }
+  try { board = await rpc('song_board', { p_song: song.song_no, p_diff: diff, p_page: page, p_size: 50 }); }
+  catch (e) { $err.textContent = (e.message || e) + ' (patch86.sql?)'; board = { total: 0, rows: [], size: 50, me: null }; }
+  draw();
+}
+(async function boot() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $app.className = ''; $app.innerHTML = '<div class="sec"><a href="./" style="color:#8fa0ff">' + esc(T('사설방에서 로그인해 주세요.')) + '</a></div>'; return; }
+    const { data: p, error } = await sb.from('profiles').select('id,status,role').eq('id', session.user.id).single(); if (error) throw error; myId = p.id;
+    if (window.srSite && await srSite(sb, p.role, $app)) return;
+    if (p.status !== 'approved') { $app.className = ''; $app.innerHTML = '<div class="sec">이용 가능한 상태가 아니에요.</div>'; return; }
+    const sp = new URLSearchParams(location.search), no = +sp.get('no'); diff = sp.get('d') === 'ura' ? 'ura' : 'oni';
+    const { data: s, error: e2 } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category,oni_rank,ura_rank,platforms').eq('song_no', no).maybeSingle(); if (e2) throw e2;
+    if (!s) { $app.className = 'msg'; $app.innerHTML = esc(T('곡을 찾을 수 없어요.')) + '<br><a href="songs.html" style="color:#8fa0ff">' + esc(T('곡 목록으로')) + '</a>'; return; }
+    song = s; if (song[diff] == null) diff = song.oni != null ? 'oni' : 'ura';
+    await SRG.load(sb); await load();
+  } catch (e) { $err.textContent = (e && e.message) || String(e); $app.innerHTML = ''; }
+})();
+</script><script src="../hub/nav.js"></script>
+</body></html>

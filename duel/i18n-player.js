@@ -1,5 +1,9 @@
 // 플레이어 검색 / 공개 프로필 번역
 if (window.SRI) SRI.add({
+  '이전': ['Prev', '前へ'], '다음': ['Next', '次へ'], '순위': ['Rank', '順位'], '플레이어': ['Player', 'プレイヤー'], '레이팅': ['Rating', 'レーティング'], '경기': ['Games', '試合'],
+  '체급 점수': ['Score', 'スコア'], '정확도': ['Accuracy', '精度'], '곡 수': ['Songs', '曲数'], '곡': [' songs', '曲'], '명': [' players', '人'], '내 순위': ['My rank', '自分の順位'],
+  '랭크 매치 배치를 마친 사람만 올라가요.': ['Only players who finished placement.', '配置を終えた人のみ。'],
+  '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신되고, ▲▼는 어제 대비 순위 변동이에요.': ['Players with 5+ approved songs. Updated every 10 min. ▲▼ = rank change since yesterday.', '承認済み記録が5曲以上の人のみ。10分ごとに更新、▲▼は昨日比の順位変動です。'],
   '플레이어 찾기': ['Find players', 'プレイヤーを探す'], '다른 플레이어 찾기': ['Find another player', '他のプレイヤーを探す'],
   '닉네임으로 검색해서 프로필과 체급 랭크를 볼 수 있어요.': ['Search by nickname to see profiles and rank.', 'ニックネームで検索してプロフィールとランクを見られます。'],
   '닉네임': ['Nickname', 'ニックネーム'], '검색': ['Search', '検索'], '검색 결과가 없어요.': ['No results.', '結果がありません。'],
