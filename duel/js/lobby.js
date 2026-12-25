@@ -12,8 +12,8 @@ async function renderMatches() {
 async function renderLobby() {
   { const qs = new URLSearchParams(location.search); if (qs.get('match')) return renderMatch(qs.get('match')); if (qs.get('matches')) return renderMatches(); }
   clearInterval(timer);
-  $app.innerHTML = `<div class="hello"><div class="who">${window.srAv ? srAv(me, 40, 'hav') : ''}<b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${IS_PC ? '🖥️ PC 사용 중' : '📱 모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}<div class="navrow"><a class="pill" href="?matches=1">📜 대전 내역</a><a class="pill" id="rkpill" href="rank.html">🏆 랭크</a><a class="pill" href="player.html">${esc(T('📊 순위·검색'))}</a><a class="pill" href="songs.html">🎵 곡 열람</a><a class="pill" href="player.html?id=me">👤 프로필</a>${me.role === 'admin' ? '<a class="pill" href="admin.html">운영</a>' : ''}<button class="ghost" id="out" style="min-height:40px;margin-left:auto">로그아웃</button></div></div>
-  <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard"><b>방 만들기</b>
+  $app.innerHTML = `<div class="hello"><div class="who">${window.srAv ? srAv(me, 40, 'hav') : ''}<b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${IS_PC ? '🖥️ PC 사용 중' : '📱 모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}</div>
+  <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="lbtiles"><a class="lbt hot" id="rkpill" href="rank.html"><span>🏆</span><b>랭크 매치</b><small>${esc(T('1:1 정식 대전'))}</small></a><a class="lbt" href="?matches=1"><span>📜</span><b>대전 내역</b><small>${esc(T('지난 결과'))}</small></a><a class="lbt" href="songs.html"><span>🎵</span><b>곡 열람</b><small>${esc(T('서열표·검색'))}</small></a>${me.role === 'admin' ? '<a class="lbt" href="admin.html"><span>🛠️</span><b>운영</b><small>admin</small></a>' : ''}</div><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard"><b>방 만들기</b>
     <div class="mkmodes">
       <label class="mkm"><input type="radio" name="mode" value="random" ${mkMode === 'random' ? 'checked' : ''}><span class="mi">🎲</span><span class="mt"><b>랜덤 선곡</b><small>곡을 랜덤으로 뽑아서 진행합니다.</small></span></label>
       <label class="mkm"><input type="radio" name="mode" value="free" ${mkMode === 'free' ? 'checked' : ''}><span class="mi">🎯</span><span class="mt"><b>일반 모드</b><small>방장이 곡을 고르는 모드입니다.</small></span></label>
@@ -27,9 +27,8 @@ async function renderLobby() {
     <button id="mk" class="btn-block">방 만들기</button><button id="mkx" class="ghost btn-block" style="margin-top:8px">닫기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
   <h2>🏆 랭크 매치 라이브</h2><div id="rklive" class="mute">불러오는 중…</div>
-  <h2>최근 대전 내역</h2><div id="hist" class="mute">불러오는 중…</div>`;
+  <div class="lbfoot"><button class="ghost" id="out">로그아웃</button></div>`;
   sb.rpc('site_status').then(r => { const pl = document.getElementById('rkpill'); if (pl && r.data && r.data.rank_open === false && me.role !== 'admin') pl.remove(); }).catch(() => {});
-  loadHist();
   clearInterval(window._rkt);
   const loadRk = async () => {
     const el = document.getElementById('rklive'); if (!el) return clearInterval(window._rkt);
