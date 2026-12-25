@@ -27,31 +27,30 @@ button.tile{width:100%;font:inherit;text-align:left;cursor:pointer}
 .subtile{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--border);color:var(--text);text-decoration:none;transition:transform .15s,border-color .2s;animation:rise .25s ease both}
 .subtile:hover,.subtile:active{transform:translateX(3px);border-color:var(--vio)}
 .sic{font-size:22px;flex:none;width:42px;height:42px;border-radius:12px;background:rgba(109,59,255,.22);display:grid;place-items:center}
-.subtile b{display:block;font-size:15px}.subtile span{color:var(--dim);font-size:12px;line-height:1.4}
+.subtile b{display:block;font-size:15px}.subtile span{color:var(--dim);font-size:13px;line-height:1.4}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(109,59,255,.18),rgba(58,160,227,.18),transparent 70%);transform:translateX(-100%);transition:transform .6s}
 .tile:hover,.tile:active{transform:translateY(-3px);border-color:var(--vio);box-shadow:0 10px 28px rgba(109,59,255,.28)}
 .tile:hover::after,.tile:active::after{transform:translateX(100%)}
 .ic{font-size:30px;flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--vio),var(--blue));display:grid;place-items:center}
 .tile b{display:block;font-size:17px}.tile span{color:var(--dim);font-size:13px;line-height:1.4}
 .go{margin-left:auto;color:var(--dim);font-size:20px}
-.langrow{display:flex;justify-content:flex-end;margin-bottom:6px}.langsw{display:inline-flex;border:1px solid var(--line,#2b3040);border-radius:999px;overflow:hidden}.lsb{font:inherit;font-size:12px;font-weight:800;padding:0 10px;height:36px;border:0;background:transparent;color:var(--dim);cursor:pointer}.lsb.on{background:var(--blue);color:#fff}
-footer{margin-top:28px;font-size:12px;color:var(--dim);line-height:1.6;text-align:center}
+.langrow{display:flex;justify-content:flex-end;margin-bottom:6px}.langsw{display:inline-flex;border:1px solid var(--line,#2b3040);border-radius:999px;overflow:hidden}.lsb{font:inherit;font-size:13px;font-weight:800;padding:0 10px;height:36px;border:0;background:transparent;color:var(--dim);cursor:pointer}.lsb.on{background:var(--blue);color:#fff}
+footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-align:center}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"></head><body><main>
+
+.tile{min-height:76px}.tile b{font-size:16px}.tile span{font-size:13px}.sub{font-size:14px}.langrow{margin-bottom:6px}
+</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css">
+</head><body><main>
 <div class="langrow" id="lang"></div>
 <div id="logo"></div>
 <p class="sub">태고의 달인 · SR컵 커뮤니티 허브</p>
 <div class="menu">
   <a class="tile" id="t-random"><div class="ic">🎲</div><div><b>랜덤 선곡</b><span>조건에 맞는 곡을 무작위로 뽑아요</span></div><div class="go">›</div></a>
-  <div class="grp" id="g-battle">
-    <button type="button" class="tile tbtn" id="t-battle" aria-expanded="false" aria-controls="sub-battle"><div class="ic">⚔️</div><div><b>대전</b><span>랭크 매치 · 사설방 대결</span></div><div class="go chev">›</div></button>
-    <div class="sub-menu" id="sub-battle" hidden>
-      <a class="subtile" id="t-rank"><div class="sic">🏆</div><div><b>랭크 매치</b><span>레이팅을 걸고 1:1 대결 · 시즌 순위</span></div><div class="go">›</div></a>
-      <a class="subtile" id="t-duel"><div class="sic">🚪</div><div><b>사설방</b><span>디스코드 멤버끼리 대결 · 최대 16명</span></div><div class="go">›</div></a>
-    </div>
-  </div>
-  <a class="tile" id="t-profile"><div class="ic">👤</div><div><b>내 프로필</b><span>스탯 · 명예 칭호 · 아바타 테두리 (디스코드 멤버 전용)</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-rank"><div class="ic">🏆</div><div><b>랭크 매치</b><span>레이팅을 걸고 1:1 대결 · 시즌 순위</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-duel"><div class="ic">🚪</div><div><b>사설방</b><span>디스코드 멤버끼리 대결 · 최대 16명</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-board"><div class="ic">🏅</div><div><b>순위 · 플레이어</b><span>체급 순위 · 랭크 순위 · 닉네임 검색</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-profile"><div class="ic">👤</div><div><b>내 프로필</b><span>체급 등급 · 명예 칭호 · 아바타 테두리</span></div><div class="go">›</div></a>
 </div>
 <div id="links"></div>
 </main>
@@ -68,6 +67,9 @@ SRI.add({
   '사설방': ['Private Rooms', 'プライベートルーム'],
   '사설방 대결': ['Private Room Battles', 'プライベートルーム対戦'],
   '디스코드 멤버끼리 대결 · 최대 16명': ['Battle among Discord members · up to 16 players', 'Discordメンバー同士で対戦・最大16人'],
+  '순위 · 플레이어': ['Rankings · Players', '順位・プレイヤー'],
+  '체급 순위 · 랭크 순위 · 닉네임 검색': ['Grade ranking · Rank ranking · Search players', '体級順位・ランク順位・ニックネーム検索'],
+  '체급 등급 · 명예 칭호 · 아바타 테두리': ['Grade · titles · avatar frames', '体級・称号・アバター枠'],
   '내 프로필': ['My Profile', 'マイプロフィール'],
   '스탯 · 명예 칭호 · 아바타 테두리 (디스코드 멤버 전용)': ['Stats · titles · avatar frames (Discord members only)', 'ステータス・称号・アバター枠(Discordメンバー限定)'],
 });
@@ -78,8 +80,6 @@ document.getElementById('t-random').href = SRCUP.sites.random;
 document.getElementById('t-duel').href = SRCUP.sites.duel;
 document.getElementById('t-rank').href = SRCUP.sites.duel + 'rank.html';
 document.getElementById('t-profile').href = SRCUP.sites.duel + 'player.html?id=me';
-(function () {
-  const b = document.getElementById('t-battle'), m = document.getElementById('sub-battle');
-  b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); m.hidden = !open; });
-})();
-</script></body></html>
+document.getElementById('t-board').href = SRCUP.sites.duel + 'player.html';
+</script><script src="./nav.js"></script>
+</body></html>

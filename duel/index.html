@@ -26,7 +26,8 @@
 <script src="../hub/shared.js"></script>
 <script>window.SRCUP=window.SRCUP||{sites:{random:'../',hub:'../hub/'}};window.srLogo=window.srLogo||function(){return 'SRCUP'};window.srLinks=window.srLinks||function(){return ''};</script>
 <link rel="stylesheet" href="style.css?v=20261222a">
-<link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"></head>
+<link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="../hub/tokens.css">
+</head>
 <body>
 <main>
 <h1 class="brand"><a href="../hub/" id="brandlogo" aria-label="SRCUP 허브"></a><span class="hsocial" id="hsocial"></span></h1>
@@ -62,5 +63,11 @@
 <script src="js/refresh.js?v=20261222a"></script>
 <script src="js/wire.js?v=20261222a"></script>
 <script src="js/main.js?v=20261222a"></script>
+<script src="../hub/nav.js"></script>
+<script>
+// 하단 탭은 로비 화면에서만 보입니다 (방·대전 중에는 숨김)
+(function(){var a=document.getElementById('app');function sync(){if(window.SRNav)SRNav.show(!!document.querySelector('.hello'));}
+new MutationObserver(sync).observe(a,{childList:true,subtree:true});sync();})();
+</script>
 </body>
 </html>
