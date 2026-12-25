@@ -133,29 +133,30 @@ function spark(series) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" aria-label="trend"><defs><linearGradient id="spl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient><linearGradient id="spa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".30"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#spa)"/><polyline fill="none" stroke="url(#spl)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${line}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#a855f7"/></svg>`;
 }
 // 4각형(다이아몬드) 레이더: 상 처리 / 우 체력 / 하 테크 / 좌 정확도력. 중앙은 아바타(HTML)가 덮음
-function radar(n) {
-  const CX = 170, CY = 170, R = 88, cl = x => Math.max(0, Math.min(1, Number(x) || 0));
-  const p = { proc: cl(n.proc.score / 5000), stam: cl(n.stam.score / 5000), tech: cl(n.tech.score / 5000), acc: cl(Number(n.acc) / 100) };
-  const rad = q => q <= 0 ? 14 : Math.max(R * q, 38);      // 0이면 아바타 안쪽에 최소 크기, 그 외엔 아바타 밖으로
-  const V = { proc: [CX, CY - rad(p.proc)], stam: [CX + rad(p.stam), CY], tech: [CX, CY + rad(p.tech)], acc: [CX - rad(p.acc), CY] };
-  const poly = [V.proc, V.stam, V.tech, V.acc].map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ');
-  const grid = [.25, .5, .75, 1].map(lv => { const g = R * lv; return `<polygon points="${CX},${CY - g} ${CX + g},${CY} ${CX},${CY + g} ${CX - g},${CY}" fill="none" stroke="#2c3a66" stroke-opacity="${lv === 1 ? .9 : .55}" stroke-width="1"/>`; }).join('');
-  const lab = (k, name, val, x, y, anchor, extra) => `<g ${['proc', 'stam', 'tech'].includes(k) ? `data-ax="${k}" class="rdax" role="button" tabindex="0"` : ''}><rect x="${anchor === 'middle' ? x - 46 : anchor === 'end' ? x - 80 : x - 4}" y="${y - 20}" width="${anchor === 'middle' ? 92 : 84}" height="46" fill="transparent"/><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="#9aa6c8">${esc(name)}</text><text x="${x}" y="${y + 20}" text-anchor="${anchor}" font-size="18" font-weight="900" fill="#f1f5ff">${val}${extra || ''}</text></g>`;
-  const gr = k => n[k].label ? `<tspan font-size="11" font-weight="800" fill="#8d97b5" dx="4">${esc(n[k].label)}</tspan>` : '';
-  const dots = Object.values(V).map(a => `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="6" fill="#a855f7" fill-opacity=".35" filter="url(#rdg)"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#6d7cff" stroke-width="1.5"/>`).join('');
-  return `<div class="rdw"><svg viewBox="0 0 340 340" width="100%" role="img" aria-label="stat radar"><defs>
-    <linearGradient id="rdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
-    <filter id="rdg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+const f1 = x => Number(x || 0).toFixed(1);
+function radar(n, m) {
+  const CX = 170, CY = 170, R = 100, cl = x => Math.max(0, Math.min(1, x));
+  const nv = v => cl(((Number(v) || 0) - 60) / 40);              // 평균 60점 = 중심, 100점 = 바깥
+  const pt = (s, r) => { const q = Math.max(r, 0.06) * R; return { proc: [CX, CY - q], stam: [CX + q, CY], tech: [CX, CY + q], acc: [CX - q, CY] }[s]; };
+  const poly = o => ['proc', 'stam', 'tech', 'acc'].map(k => pt(k, nv(k === 'acc' ? o.acc : o[k].avg)).map(x => x.toFixed(1)).join(',')).join(' ');
+  const grid = [.25, .5, .75, 1].map(lv => { const g = R * lv; return `<polygon points="${CX},${CY - g} ${CX + g},${CY} ${CX},${CY + g} ${CX - g},${CY}" fill="none" stroke="#2c3a66" stroke-opacity="${lv === 1 ? .9 : .5}"/>`; }).join('');
+  const dots = ['proc', 'stam', 'tech', 'acc'].map(k => { const [x, y] = pt(k, nv(k === 'acc' ? n.acc : n[k].avg)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff" stroke="#6d7cff" stroke-width="2"/>`; }).join('');
+  const lab = (k, x, y, anc) => {
+    const isA = k === 'acc', name = isA ? T('정확도력') : T(AXN[k]), g = isA ? '' : (n[k].label ? `<tspan font-size="12" font-weight="800" fill="${(GCOL[n[k].label] || ['#8d97b5'])[0]}" dx="5">${esc(n[k].label)}</tspan>` : ''), v = isA ? f1(n.acc) + '%' : f1(n[k].avg);
+    return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="14" font-weight="800" fill="#c9d3f2">${esc(name)}${g}</text><text x="${x}" y="${y + 20}" text-anchor="${anc}" font-size="19" font-weight="900" fill="#fff">${v}</text>`;
+  };
+  const mine = m ? `<polygon points="${poly({ proc: m.proc, stam: m.stam, tech: m.tech, acc: m.acc })}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 4"/>` : '';
+  return `<div class="rdw"><svg viewBox="0 0 340 340" width="100%" role="img" aria-label="stat radar"><defs><linearGradient id="rdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
     ${grid}<line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" stroke="#2c3a66" stroke-opacity=".7"/><line x1="${CX - R}" y1="${CY}" x2="${CX + R}" y2="${CY}" stroke="#2c3a66" stroke-opacity=".7"/>
-    <polygon points="${poly}" fill="url(#rdf)" fill-opacity=".30" stroke="url(#rdf)" stroke-width="2.4" stroke-linejoin="round"/>${dots}
-    ${lab('proc', T('처리'), fmtN(n.proc.score), CX, 48, 'middle', gr('proc'))}
-    ${lab('stam', T('체력'), fmtN(n.stam.score), CX + R + 14, CY - 6, 'start', gr('stam'))}
-    ${lab('tech', T('테크'), fmtN(n.tech.score), CX, 284, 'middle', gr('tech'))}
-    ${lab('acc', T('정확도력'), Number(n.acc).toFixed(1) + '%', CX - R - 14, CY - 6, 'end', '')}
-  </svg>${srAv(me, 60, 'rdav')}</div>`;
+    ${mine}<polygon points="${poly(n)}" fill="url(#rdf)" fill-opacity=".32" stroke="url(#rdf)" stroke-width="2.6" stroke-linejoin="round"/>${dots}
+    ${lab('proc', CX, 26, 'middle')}${lab('stam', CX + R + 12, CY - 8, 'start')}${lab('tech', CX, CY + R + 26, 'middle')}${lab('acc', CX - R - 12, CY - 8, 'end')}</svg>${srAv(me, 56, 'rdav')}</div>`;
 }
 function statCard() {
-  return `<a class="card stc" href="player.html?id=me" style="display:block;text-decoration:none;color:inherit"><h2>${esc(T('내 프로필 보기'))} →</h2><p class="sub" style="margin:0">${esc(T('체급 등급·순위·최고 기록은 프로필 화면에서 볼 수 있어요.'))}</p></a>`;
+  if (!st) return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2><p class="sub">${esc(T('스탯 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'))}</p></section>`;
+  const n = st.now, ok = n.songs >= 5;
+  return `<section class="card stc"><h2>${esc(T('내 스탯'))} <small style="float:right;font-weight:600;color:var(--dim)">${ok ? esc(T('체급 등급')) + ' <b style="color:var(--tx)">' + esc(n.total.label || '–') + '</b> · ' + esc(T('상위 곡 평균')) + ' ' + f1(n.total.avg) : esc(T('5곡 이상 필요')) + ' (' + n.songs + '/5)'}</small></h2>
+    ${radar(n, null)}
+    <a href="player.html?id=me" style="display:block;text-align:center;margin-top:10px;font-weight:800;font-size:14px;color:#9fb0ff;text-decoration:none">${esc(T('내 프로필 보기'))} →</a></section>`;
 }
 async function openAxis(k) {
   const box = document.getElementById('axb-' + k); if (!box) return;
@@ -216,7 +217,7 @@ const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeo
     const [pr, frr, ttr] = await tmo(Promise.all([
       sb.from('profiles').select('id,display_name,status,role,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
       sb.rpc('my_frames'), sb.rpc('my_titles')]), 15000, '서버');
-    sb.rpc('player_stats').then(x => { st = x.error ? null : x.data; if (me && !document.getElementById('bar').hidden) draw(); }).catch(() => {});
+    sb.rpc('player_public', { p_profile: me.id }).then(x => { st = x.error ? null : x.data; if (me && !document.getElementById('bar').hidden) draw(); }).catch(() => {});
     if (pr.error) throw pr.error; me = pr.data;
     if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
