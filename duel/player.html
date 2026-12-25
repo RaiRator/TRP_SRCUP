@@ -121,6 +121,7 @@ document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(docum
 const TIERS = [[0, '브론즈', '🥉'], [1350, '실버', '🥈'], [1500, '골드', '🥇'], [1650, '플래티넘', '💠'], [1800, '다이아', '💎'], [1950, '마스터', '👑']];
 const tierOf = r => { let t = TIERS[0]; for (const x of TIERS) if (r >= x[0]) t = x; return t; };
 const tcol = r => r < 1350 ? '#c9803a' : r < 1500 ? '#c0c8d4' : r < 1650 ? '#f0b429' : r < 1800 ? '#5fd6c4' : r < 1950 ? '#6fb8ff' : '#e06cff';
+const { chip } = window.SRTITLES || { chip: () => '' };
 let who = null, st = null;
 const AXN = { proc: '처리', stam: '체력', tech: '테크' }, fmtN = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 const gl = l => `<span class="gl ${l ? 'g-' + esc(l) : 'g-none'}">${l ? esc(l) : '–'}</span>`;
