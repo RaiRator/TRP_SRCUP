@@ -60,7 +60,7 @@ a.srow,a.cs{color:inherit;text-decoration:none}
 .pchs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px}.pch{font-size:11px;font-weight:800;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid var(--bd);color:#aab3cc;line-height:17px}
 .lgrid{display:grid;grid-template-columns:1fr;gap:0 10px}
 @media(min-width:900px){main{max-width:1040px}.lgrid{grid-template-columns:1fr 1fr}.cg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
-</style><link rel="stylesheet" href="../hub/tokens.css">
+</style><link rel="stylesheet" href="../hub/tokens.css?v=20261225i">
 </head><body>
 <header><a class="bk" href="./" aria-label="뒤로">←</a><h1>곡 열람</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
@@ -196,5 +196,5 @@ async function boot() {
   } catch (e) { $err.textContent = (e && e.message) || String(e); $app.innerHTML = ''; }
 }
 boot();
-</script><script src="../hub/nav.js"></script>
+</script><script src="../hub/nav.js?v=20261225i"></script>
 </body></html>

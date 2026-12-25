@@ -91,7 +91,7 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 .dlt{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}.dlt.up{background:rgba(46,204,113,.15);color:var(--ok)}.dlt.dn{background:rgba(227,54,74,.15);color:#ff8a82}
 .lrow:active{background:rgba(255,255,255,.03)}
 .plk{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.35)}.plk:active{opacity:.7}
-</style><link rel="stylesheet" href="../hub/tokens.css">
+</style><link rel="stylesheet" href="../hub/tokens.css?v=20261225i">
 </head><body class="rk"><main>
 <h1><i class="swd">⚔</i> SRCUP <span>랭크</span></h1><div class="row" id="rowtop" style="margin-bottom:6px"><a class="pill" href="./" style="flex:none">← 사설방</a><a id="hublogo" href="../hub/" aria-label="SRCUP 허브" style="flex:1;display:flex;justify-content:flex-end;align-items:center;text-decoration:none"></a></div><div id="err"></div><div id="app">불러오는 중…</div>
 </main>
@@ -422,5 +422,5 @@ function restoreDraft() { if (pendFile) showPv(pendFile); try { const d = sessio
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sc') { try { sessionStorage.setItem('rkdraft:' + mid, e.target.value); } catch (_) {} } });
 document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; showPv(pendFile); l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
 boot();
-</script><script src="../hub/nav.js"></script>
+</script><script src="../hub/nav.js?v=20261225i"></script>
 </body></html>

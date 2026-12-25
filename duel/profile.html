@@ -84,7 +84,7 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
   }, 5000);
 })();
 </script>
-<link rel="stylesheet" href="../hub/tokens.css">
+<link rel="stylesheet" href="../hub/tokens.css?v=20261225i">
 </head><body>
 <header><a class="bk" href="./" aria-label="뒤로">←</a><h1>프로필 및 명예 칭호</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
@@ -233,6 +233,6 @@ const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeo
   } catch (e) { $app.className = 'msg'; $app.textContent = T('불러오지 못했어요. patch57.sql 이 적용됐는지 확인해 주세요.') + ' ' + (e.message || e); }
   finally { clearTimeout(slow); }
 })();
-</script><script src="../hub/nav.js"></script>
+</script><script src="../hub/nav.js?v=20261225i"></script>
 <script>window.SRNav&&SRNav.show(false)</script>
 </body></html>

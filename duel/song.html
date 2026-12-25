@@ -88,7 +88,7 @@ main{max-width:980px}
 .pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 0}.pgr button{min-width:38px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--bd);background:var(--panel2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}.pgr button.on{background:var(--ac);border-color:var(--ac)}.pgr button:disabled{opacity:.35}.pgr i{color:var(--dim);font-style:normal;align-self:center}
 .mine{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.mine .big{font-size:28px;font-weight:900}.mine small{display:block;color:var(--dim);font-size:13px}
 @media(max-width:640px){.hero h2{font-size:21px}.g3 b{font-size:26px}.lh,.lr{grid-template-columns:34px minmax(0,1fr) 72px 56px;gap:6px;padding:0 6px}.lh span:nth-child(5),.lr .n.x:nth-child(5){display:none}.top1{padding:10px;gap:10px}.top1 .k{font-size:24px}.top1 .ac b{font-size:21px}}
-</style><link rel="stylesheet" href="../hub/tokens.css">
+</style><link rel="stylesheet" href="../hub/tokens.css?v=20261225i">
 </head><body>
 <header><a class="bk" href="javascript:history.length>1?history.back():location.href='songs.html'" aria-label="뒤로">←</a><h1 id="ttl">곡 정보</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
@@ -187,5 +187,5 @@ async function load(keep) {
     await SRG.load(sb); await load();
   } catch (e) { $err.textContent = (e && e.message) || String(e); $app.innerHTML = ''; }
 })();
-</script><script src="../hub/nav.js"></script>
+</script><script src="../hub/nav.js?v=20261225i"></script>
 </body></html>

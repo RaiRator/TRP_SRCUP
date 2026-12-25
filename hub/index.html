@@ -100,7 +100,7 @@ footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-alig
 .px-more{display:inline-block;margin-top:14px;padding:8px 16px;border:1px solid #6d7cff;border-radius:10px;font-weight:700;font-size:14px;color:#cfd6ff;background:rgba(109,124,255,.12);transition:.15s}.px-card:hover .px-more{background:#6d7cff;color:#fff}
 .px-note{max-width:1344px;margin:0 auto;padding:0 48px 36px;color:#a3adc9;font-size:14px;display:flex;gap:10px;align-items:center}.px-note::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#26335a;color:#cfd6ff;font-weight:800;font-size:13px;flex:none}
 .px-foot{border-top:1px solid #26335a;padding:28px 48px;display:flex;justify-content:space-between;align-items:center;gap:20px;color:#a3adc9;font-size:13.5px;background:linear-gradient(180deg,transparent,rgba(18,26,48,.6))}.px-foot .srlogo.sm{width:96px}.px-foot nav a{margin-left:18px}
-</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css">
+</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css?v=20261225i">
 </head><body><div class="pcx" id="pcx">
 <header class="px-top"><a id="px-logo" href="./"></a>
  <nav class="px-nav"><a id="pn-random">랜덤 선곡</a><a id="pn-duel">대전</a><a id="pn-board">순위</a><a id="pn-songs">곡 열람</a></nav>
@@ -197,5 +197,5 @@ document.getElementById('g-3').href = SRCUP.sites.duel + 'player.html?id=me';
   fetch(C.SUPABASE_URL + '/rest/v1/rpc/hub_stats', { method: 'POST', headers: { apikey: C.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + C.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (!d || typeof d !== 'object') return; show(d); try { sessionStorage.setItem('srHubStats', JSON.stringify({ t: Date.now(), d })); } catch (_) {} }).catch(() => {});
 })();
-</script><script src="./nav.js"></script>
+</script><script src="./nav.js?v=20261225i"></script>
 </body></html>
