@@ -21,3 +21,16 @@ body.has-nav{padding-bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-botto
 h1 span{color:#a06bff!important;-webkit-text-fill-color:currentColor}
 h1{border-bottom-color:#26335a!important}
 h1::after{background:linear-gradient(90deg,#6d7cff,rgba(160,107,255,0))!important}
+
+/* PC(1000px+): 하단 탭 → 상단 가로 내비. 곡 열람 탭은 PC에서만 보임 */
+#srnav .pconly{display:none}
+@media(min-width:1000px){
+  #srnav{position:fixed;top:0;bottom:auto;left:0;right:0;width:auto;transform:none;height:56px;display:flex;justify-content:center;gap:4px;padding:0 24px;border:0;border-bottom:1px solid #26335a;border-radius:0;background:rgba(11,16,32,.94)}
+  #srnav[hidden]{display:none}
+  #srnav a,#srnav .pconly{display:flex;flex-direction:row;gap:8px;height:100%;padding:0 18px;font-size:15px}
+  #srnav a i{font-size:17px}#srnav a:hover{color:#fff;background:rgba(109,124,255,.1)}
+  #srnav a.on::after{top:auto;bottom:0;width:calc(100% - 24px);border-radius:3px 3px 0 0}
+  body.has-nav{padding-bottom:0!important;padding-top:56px}
+  body.has-nav>header{top:56px!important}
+  body.has-nav .tabs{top:108px!important}
+}

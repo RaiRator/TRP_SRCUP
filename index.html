@@ -3881,8 +3881,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         cp = document.getElementById('customPoolPanel'), goal = document.getElementById('goalSection'), soc = document.querySelector('.social-links'), foot = document.getElementById('footerNote');
     if (!stage || !pool || !fp || !goal) return;
     var meta = stage.querySelector('.meta-row');
-    if (meta) { stage.insertBefore(goal, meta); var after = meta.nextSibling; stage.insertBefore(pool, after); stage.insertBefore(fp, after); if (cp) stage.insertBefore(cp, after); }
-    else { stage.insertBefore(pool, goal); stage.insertBefore(fp, goal); if (cp) stage.insertBefore(cp, goal); }
+    if (meta) { stage.insertBefore(goal, meta); var after = meta.nextSibling; stage.insertBefore(pool, after); stage.insertBefore(fp, after); }
+    else { stage.insertBefore(pool, goal); stage.insertBefore(fp, goal); }
     if (soc && foot) foot.parentNode.insertBefore(soc, foot);
     var bar = document.createElement('button'); bar.type = 'button'; bar.className = 'fp-bar';
     bar.innerHTML = '<span class="fp-n"></span><span class="fp-s"></span><span class="fp-t"></span>';
