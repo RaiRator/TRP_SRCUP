@@ -181,7 +181,7 @@ function headCard() {
     <div class="big"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? '❔ ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></div>
   ${ok ? (nx ? `<div class="nx"><div class="l"><span>${esc(T('다음 등급'))} <b>${esc(nx.nx)}</b> ${esc(T('기준: 평균'))} ${f1(nx.hi)}</span><span>${esc(T('지금'))} <b>${f1(nx.avg)}</b> · <b>+${f1(nx.need)}</b> ${esc(T('필요'))}</span></div><div class="pb"><i style="width:${nx.pct.toFixed(0)}%"></i></div>${tip}</div>` : `<div class="nx mt">${esc(T('최고 등급이에요!'))}</div>`) : ''}
   <div class="cmp"><div>${dtxt}${esc(T('30일 점수 변화'))}</div><div><b>${f1(n.acc)}%</b>${esc(T('평균 정확도'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div></div></section>
-  <div class="lnk"><a href="player.html">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html">${esc(T('내 프로필 꾸미기'))}</a>` : ''}</div>`;
+  <div class="lnk"><a href="player.html">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html">${esc(T('✏️ 프로필·칭호 편집'))}</a>` : ''}</div>`;
 }
 function cmpCard() {
   if (who.mine || !me || me.now.songs < 5 || st.now.songs < 5) return '';
@@ -288,7 +288,7 @@ function showSearch(q0) {
     if (pe) throw pe; myId = pr.id;
     if (window.srSite && await srSite(sb, pr.role, $app)) return;
     if (pr.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
-    const sp = new URLSearchParams(location.search), id = sp.get('id');
+    const sp = new URLSearchParams(location.search); let id = sp.get('id'); if (id === 'me') id = myId;
     if (!id) { showSearch(sp.get('q') || ''); return; }
     try { who = await rpc('player_public', { p_profile: id }); } catch (e) {
       if (/not found/.test(e.message || '')) { $app.className = 'msg'; $app.innerHTML = esc(T('찾을 수 없는 플레이어예요.')) + '<br><a href="player.html">' + esc(T('다른 플레이어 찾기')) + '</a>'; return; }

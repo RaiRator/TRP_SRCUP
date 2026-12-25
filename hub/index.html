@@ -77,7 +77,7 @@ document.getElementById('links').innerHTML = srLinks();
 document.getElementById('t-random').href = SRCUP.sites.random;
 document.getElementById('t-duel').href = SRCUP.sites.duel;
 document.getElementById('t-rank').href = SRCUP.sites.duel + 'rank.html';
-document.getElementById('t-profile').href = SRCUP.sites.duel + 'profile.html';
+document.getElementById('t-profile').href = SRCUP.sites.duel + 'player.html?id=me';
 (function () {
   const b = document.getElementById('t-battle'), m = document.getElementById('sub-battle');
   b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); m.hidden = !open; });

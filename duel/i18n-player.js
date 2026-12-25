@@ -22,5 +22,6 @@ if (window.SRI) SRI.add({
   '능력치': ['Abilities', '能力値'], '상위 50곡 평균': ['Top-50 avg', '上位50曲平均'], '흰 선 = 내 평균': ['white line = my avg', '白線 = 自分の平均'], '축 점수': ['Axis score', '軸スコア'],
   '체급 점수 추이': ['Score trend', 'スコア推移'], '30일 간격': ['every 30 days', '30日間隔'], '최고 기록': ['Best records', '最高記録'], '곡 점수 = 등급 점수 × 정확도': ['song score = grade pts × accuracy', '曲スコア = 等級点 × 精度'],
   '더 보기': ['More', 'もっと見る'], '접기': ['Less', '閉じる'], '오니': ['Oni', '鬼'], '우라': ['Ura', '裏'],
+  '✏️ 프로필·칭호 편집': ['✏️ Edit profile & titles', '✏️ プロフィール・称号を編集'], '내 프로필 보기': ['View my profile', 'マイプロフィールを見る'], '체급 등급·순위·최고 기록은 프로필 화면에서 볼 수 있어요.': ['Grade, rank and best records are on the profile page.', '等級・順位・最高記録はプロフィール画面で見られます。'],
   '👤 프로필 보기': ['👤 View profile', '👤 プロフィールを見る'], '🔍 플레이어 검색': ['🔍 Find players', '🔍 プレイヤー検索']
 });

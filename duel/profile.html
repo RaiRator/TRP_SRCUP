@@ -94,6 +94,7 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 <script src="i18n-duel.js"></script>
 <script src="i18n-site.js"></script>
 <script src="i18n-profile.js"></script>
+<script src="i18n-player.js"></script>
 <script src="config.js"></script>
 <script src="js/site.js"></script>
 <script src="js/avatar.js"></script>
@@ -154,20 +155,7 @@ function radar(n) {
   </svg>${srAv(me, 60, 'rdav')}</div>`;
 }
 function statCard() {
-  if (!st) return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2><p class="sub">${esc(T('스탯 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'))}</p></section>`;
-  const n = st.now, ts = Number(n.total.score), d = ts - Number(st.prev30.total.score), r = st.recent;
-  const ar = d > 0.05 ? `<span class="up">+${fmtN(d)}</span>` : d < -0.05 ? `<span class="dn">-${fmtN(-d)}</span>` : '<span class="mt">±0</span>';
-  const shown = (n.songs < 5 && ts <= 0) ? '-' : fmtN(ts);
-  return `<section class="card stc"><h2>${esc(T('내 스탯'))}</h2>
-    <div class="rdh"><span class="rem">${emblem(n.total.label)}</span><div class="rdt"><span class="rdl">${esc(T('체급'))}</span><b class="rds">${shown}</b></div></div>
-    <div class="rdd">${ar} · ${esc(T('30일 전 대비'))}</div>
-    ${radar(n)}
-    ${n.songs < 5 ? `<p class="mt" style="text-align:center">${esc(T('승인된 기록이 5곡 이상 쌓이면 등급이 표시돼요.'))} (${n.songs}/5)</p>` : ''}
-    <div id="axb-proc"></div><div id="axb-stam"></div><div id="axb-tech"></div>
-    <div class="stats3"><div class="s-acc"><b>${Number(n.acc).toFixed(1)}%</b>${esc(T('정확도력'))}</div><div class="s-cnt"><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div><div class="s-pen"><b>${st.pending}</b>${esc(T('승인 대기'))}</div></div>
-    <div style="margin-top:14px" class="mt">${esc(T('최근 폼 (30일 간격, 체급)'))}</div>${spark(st.series)}
-    <div class="mt">${esc(T('최근 90일 기록만으로 계산하면'))} <b>${fmtN(r.total.score)}</b> ${gl(r.total.label)} · ${esc(T('정확도력'))} ${Number(r.acc).toFixed(1)}%</div>
-    <p class="mt" style="margin-top:8px">${esc(T('운영진이 사진을 확인한 도전 기록만 반영돼요. 각 축은 점수 상위 50곡의 합(최대 5,000)이고, 곡 점수는 곡 등급 × 정확도예요.'))}</p></section>`;
+  return `<a class="card stc" href="player.html?id=me" style="display:block;text-decoration:none;color:inherit"><h2>${esc(T('내 프로필 보기'))} →</h2><p class="sub" style="margin:0">${esc(T('체급 등급·순위·최고 기록은 프로필 화면에서 볼 수 있어요.'))}</p></a>`;
 }
 async function openAxis(k) {
   const box = document.getElementById('axb-' + k); if (!box) return;
