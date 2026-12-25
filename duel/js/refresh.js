@@ -27,7 +27,7 @@ async function refreshRoom() {
     const pname = id => (pl.data.find(p => p.profile_id === id)?.profiles?.display_name) || '?';
     const now = Date.now(), pre = sl.find(s => !s.deadline_at), preview = room.status === 'waiting' && !!pre && room.mode !== 'pick', rounds = sl.filter(s => s.deadline_at);
     const roundOver = s => !!s.deadline_at && (new Date(s.deadline_at).getTime() <= now || players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
-    const oldPath = room.mode === 'pick' || (room.mode === 'random' && players.length <= 2);
+    const oldPath = room.mode === 'pick' || (room.mode === 'random' && players.length === 2);
     const open = sl.filter(s => new Date(s.deadline_at).getTime() > now && !subs.some(x => x.ord === s.ord && x.profile_id === me.id));
 
     let picked = [];
