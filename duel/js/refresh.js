@@ -210,6 +210,7 @@ async function refreshRoom() {
       const early = room.status === 'playing' && rounds.length && !roundOver(rounds[rounds.length - 1]);
       pickTop = `<div class="card"><b>${pre ? '다른 곡으로 바꾸기' : early ? '다음 곡 미리 고르기' : (rounds.length ? '다음 곡 고르기' : '곡 고르기')}</b> ${early ? `<div class="mute">${esc(T('지금 곡이 끝나면 이 곡으로 이어져요.'))}</div>` : ''}<span class="mute">곡 이름으로 검색해 난이도를 누르세요.</span>${pre && room.status === 'playing' ? `<div style="margin-top:8px"><div class="mute" style="font-size:12px">${esc(T('다음 곡 (예약됨)'))}</div>${songCard(pre.song_no, pre.difficulty, '', true)}</div>` : ''}<input id="q" data-keep placeholder="🔍 곡 이름 검색 (일본어·한국어)" style="margin-top:8px"><div id="pk"></div></div>`;
     }
+    if (room.status === 'waiting' && isHost && room.mode !== 'pick') h += `<button class="ghost btn-block" data-autostart="1">⏱ ${esc(T('전원 준비 시 5초 뒤 자동 시작'))}: <b>${autoStartOn() ? T('켜짐') : T('꺼짐')}</b></button>`;
     if (room.status === 'waiting' && amIn && !isHost && canStart) h += `<button id="ready" data-on="${iReady ? 0 : 1}" class="btn-block ${iReady ? 'ghost' : ''}">${iReady ? '준비 취소' : '✅ 준비'}</button>`;
     if (isQueue && room.status !== 'done' && room.status !== 'void') {
       const roundDone = room.status === 'playing' && rounds.length && roundOver(rounds[rounds.length - 1]);
@@ -296,6 +297,7 @@ async function refreshRoom() {
       const rowsR = players.map(p => ({ name: p.profiles?.display_name || '?', host: p.profile_id === room.host_id, ready: p.status === 'ready' }));
       const nav = isHost && room.status === 'waiting' && canStart ? (room.mode === 'random' && !preview && rounds.length === 0 ? { label: T('🎲 곡 뽑기'), rpc: 'draw_song', args: { p_room: roomId, p_ord: sl.length + 1 } } : (preview || (isQueue && queue.length)) ? { label: allReady ? T('▶ 경기 시작') : T('모두 준비해야 시작할 수 있어요'), disabled: !allReady, rpc: 'start_play', args: { p_room: roomId } } : null) : null;
       { const rk2 = preview ? pre.ord + ':' + pre.song_no + pre.difficulty : ''; if (window._revRoom !== roomId) { window._revRoom = roomId; window._revKey = rk2; } else if (rk2 && rk2 !== window._revKey) { window._revKey = rk2; if (room.mode === 'random') drawFx(pre); } else if (!rk2) window._revKey = ''; }
+      window._ASC = { ok: !!(nav && nav.rpc === 'start_play' && !nav.disabled && others.length >= 1 && autoStartOn()), room: roomId };
       emoPoll(roomId);
       fabUpdate({ nav, emo: isSpec && !isHost && (room.status === 'waiting' || room.status === 'playing'), room: room.id, showGear: isHost && room.status === 'waiting', guide: g, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no), key: fc.song_no + fc.difficulty + (fc.picked_by || ''), html: songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '', true) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
         showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, isHost, allReady, canGo, canStart, readyCnt: others.filter(p => p.status === 'ready').length, forceAt: room.force_at ? new Date(room.force_at).getTime() : null, amUnready: amIn && !isHost && !iReady && room.status === 'waiting', readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
@@ -328,3 +330,20 @@ function buildShr(rk, win, songTxt, roomName, imgOf, songBlks) {
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rmshare') && window.srShare && pendRes && pendRes.shr) { srShare.open(pendRes.shr); return; } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#shareres') && window.srShare && window._shr) srShare.open(window._shr); });
+
+// 전원 준비 → 5초 카운트다운 후 방장 화면에서 자동 시작 (방장이 끄거나 준비가 풀리면 취소)
+function autoStartOn() { try { return localStorage.getItem('duelAutoStart') !== '0'; } catch (_) { return true; } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-autostart]'); if (!b) return; try { localStorage.setItem('duelAutoStart', autoStartOn() ? '0' : '1'); } catch (_) {} $app.dataset.sig = ''; refreshRoom(); });
+(function () {
+  let t0 = 0, key = '', busy = false;
+  setInterval(() => {
+    const c = window._ASC;
+    if (!c || !c.ok || busy) { t0 = 0; return; }
+    if (key !== c.room || !t0) { key = c.room; t0 = Date.now(); }
+    const left = 5 - Math.floor((Date.now() - t0) / 1000);
+    const btn = document.querySelector('#songmini .sact button');
+    if (left > 0) { if (btn && !btn.dataset.fc) btn.textContent = T('▶ 경기 시작') + ' (' + left + ')'; return; }
+    busy = true; t0 = 0;
+    sb.rpc('start_play', { p_room: c.room }).then(r => { if (r.error && !/too early|not ready/.test(r.error.message)) fail(r.error); $app.dataset.sig = ''; refreshRoom(); }).finally(() => setTimeout(() => { busy = false; }, 3000));
+  }, 1000);
+})();
