@@ -152,14 +152,15 @@ async function refreshRoom() {
           const mineT = tp.profile_id === me.id, acts = [];
           if (isHost && !mineT) { if (tp.profiles?.is_dummy) acts.push(`<button class="ghost btn-block" data-drm="${tp.profile_id}" data-closepop="1">${esc(T('더미 내보내기'))}</button>`); else acts.push(`<button class="btn-block" data-xfer="${tp.profile_id}" data-closepop="1">👑 ${esc(T('방장 위임'))}</button>`, `<button class="ghost btn-block" data-kick="${tp.profile_id}" data-closepop="1" style="color:#ff7a72">${esc(T('내보내기'))}</button>`); }
           if (mineT && isHost) acts.push(`<button class="btn-block" id="opengear" data-closepop="1">⚙️ ${esc(T('방 설정'))}</button>`, `<button class="ghost btn-block" id="closeroom3" data-closepop="1" style="color:#ff7a72">${esc(T('방 닫기'))}</button>`);
-          if (mineT && amIn && !isHost) acts.push(`<button class="ghost btn-block" data-specgo="1" data-closepop="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="font-size:12px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`);
+          if (isHost && !mineT && !tp.profiles?.is_dummy && (tp.status === 'joined' || tp.status === 'ready')) acts.push(`<button class="ghost btn-block" data-sendspec="${tp.profile_id}" data-closepop="1">👀 ${esc(T('관전으로 보내기'))}</button>`);
+          if (mineT && amIn) acts.push(`<button class="ghost btn-block" data-specgo="1" data-closepop="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="font-size:12px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`);
           if (!tp.profiles?.is_dummy) acts.unshift(`<button class="ghost btn-block" data-prof="${tp.profile_id}">${esc(T('👤 프로필 보기'))}</button>`);
           cardPopTarget = acts.length ? `<div class="rmodal" id="cardpop"><div class="rbox" style="text-align:center">${pcard(tp, true)}<div style="font-weight:800;font-size:18px;margin:10px 0 2px">${esc((tp.profiles?.display_name || '').replace(/^🤖\s*/, ''))}</div>${tlist(tp).length ? `<div class="ttlrow">${tlist(tp).map(t => SRTITLES.banner(t, T)).join('')}</div>` : ''}<div class="mute" style="margin-bottom:12px">${esc(T('{0}번 자리', tp.seat))}${tp.profile_id === room.host_id ? ' · ' + esc(T('방장')) : ''}</div><div style="display:grid;gap:8px">${acts.join('')}</div><button class="ghost btn-block" id="cardclose" style="margin-top:10px">${esc(T('닫기'))}</button></div></div>` : null;
         } else cardSel = null;
       }
     }
 
-    if (amIn && !isSpec && !isHost && room.status === 'waiting') h += `<button class="ghost btn-block" data-specgo="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="text-align:center;font-size:13px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`;
+    if (amIn && !isSpec && room.status === 'waiting') h += `<button class="ghost btn-block" data-specgo="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="text-align:center;font-size:13px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`;
     if (isSpec && room.status === 'waiting') h += pcBlock() ? `<div class="mute" style="text-align:center">${esc(T('PC에서는 관전만 할 수 있어요.'))}</div>` : '<button id="unspec" class="btn-block">🎮 플레이어로 참가</button>';
     if (!amIn && !isSpec && room.status === 'waiting') h += pcBlock() ? `<button id="rejoin" class="btn-block" data-spec="1" data-locked="${room.locked ? 1 : 0}">👀 ${esc(T('관전하기'))}</button>` : `<button id="rejoin" class="btn-block" data-locked="${room.locked ? 1 : 0}">이 방에 참가</button>`;
     if (!isHost && amIn) {

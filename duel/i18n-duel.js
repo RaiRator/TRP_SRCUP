@@ -63,6 +63,7 @@ if (window.SRI) SRI.add({
   '← 로비': ['← Lobby', '← ロビー'], '← 나가기': ['← Leave', '← 退出'], '나가기': ['Leave', '退出'],
   '방 코드 {0}': ['Room code {0}', 'ルームコード {0}'], '방장 {0}': ['Host {0}', 'ホスト {0}'], '방장': ['Host', 'ホスト'],
   '참가자': ['Players', '参加者'],
+  '관전으로 보내기': ['Send to spectators', '観戦に移す'],
   '방장 위임': ['Make host', 'ホストを譲る'], '내보내기': ['Kick', '退出させる'], '방장 변경': ['Host changed', 'ホスト変更'],
   '방장을 넘길까요?': ['Hand over host to this player?', 'ホストを譲りますか?'],
   '나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?': ['If you leave, the player in the next seat down becomes host. Leave?', '退出すると、次の番号の参加者がホストになります。退出しますか?'],
