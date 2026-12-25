@@ -117,6 +117,7 @@ function wire(room, sl) {
       const g = RF.grades && RF.grades[String(lv)]; if ([8, 9, 10].includes(lv) && Array.isArray(g) && g.length && !g.includes(s[d + '_rank'] || '등급없음')) return false;
       if (Array.isArray(RF.cats) && RF.cats.length && !(s.cats || []).some(x => RF.cats.includes(x))) return false;
       if (Array.isArray(RF.plat) && RF.plat.length && !RF.plat.every(k => (s.platforms || []).includes(k))) return false;
+      if (RF.ag && window.SRG) { const gr = SRG.get(s.song_no, d), A = RF.ag; if (['proc', 'stam', 'tech'].some(k => Array.isArray(A[k]) && A[k].length)) { if (!gr) return false; for (const k of ['proc', 'stam', 'tech']) if (Array.isArray(A[k]) && A[k].length && !A[k].includes(gr[k])) return false; } }
       return true;
     };
     const okPlat = s => [...PK.plat].every(k => (s.platforms || []).includes(k)) && ['oni', 'ura'].some(d => roomOk(s, d));

@@ -1165,6 +1165,9 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       <span class="filter-label" id="filterGrade10Label">10렙 서열등급</span>
       <div class="filter-cat-toggle" id="filterGrade10Toggle"></div>
     </div>
+    <div class="filter-row" id="filterAgProcRow"><span class="filter-label" id="filterAgProcLabel">처리 등급</span><div class="filter-cat-toggle" id="filterAgProcToggle"></div></div>
+    <div class="filter-row" id="filterAgStamRow"><span class="filter-label" id="filterAgStamLabel">체력 등급</span><div class="filter-cat-toggle" id="filterAgStamToggle"></div></div>
+    <div class="filter-row" id="filterAgTechRow"><span class="filter-label" id="filterAgTechLabel">테크 등급</span><div class="filter-cat-toggle" id="filterAgTechToggle"></div></div>
     <div class="filter-row">
       <span class="filter-label" id="filterCategoryLabel">카테고리</span>
       <div class="filter-cat-toggle" id="filterCatToggle"></div>
@@ -1467,6 +1470,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_status_grade8: (n) => `8렙등급 ${n}개`,
       filter_status_grade9: (n) => `9렙등급 ${n}개`,
       filter_status_grade10: (n) => `10렙등급 ${n}개`,
+      filter_ag_proc: '처리 등급', filter_ag_stam: '체력 등급', filter_ag_tech: '테크 등급', filter_status_ag: (n) => `랭크표 ${n}개`,
       filter_status_category: (n) => `카테고리 ${n}개 선택`,
       situation_same: '이 단위에 정확히 맞는 난이도',
       situation_easier: '이 단위보다 쉬운 곡',
@@ -1602,6 +1606,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_status_grade8: (n) => `${n} Lv.8 rank(s)`,
       filter_status_grade9: (n) => `${n} Lv.9 rank(s)`,
       filter_status_grade10: (n) => `${n} Lv.10 rank(s)`,
+      filter_ag_proc: 'Handling grade', filter_ag_stam: 'Stamina grade', filter_ag_tech: 'Tech grade', filter_status_ag: (n) => `${n} grade(s)`,
       filter_status_category: (n) => `${n} categor${n === 1 ? 'y' : 'ies'} selected`,
       situation_same: 'A difficulty that exactly matches this rank',
       situation_easier: 'A song easier than this rank',
@@ -1737,6 +1742,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_status_grade8: (n) => `8レベル等級 ${n}個`,
       filter_status_grade9: (n) => `9レベル等級 ${n}個`,
       filter_status_grade10: (n) => `10レベル等級 ${n}個`,
+      filter_ag_proc: '処理 等級', filter_ag_stam: '体力 等級', filter_ag_tech: 'テクニック 等級', filter_status_ag: (n) => `ランク表 ${n}個`,
       filter_status_category: (n) => `カテゴリ ${n}個選択`,
       situation_same: 'この段位にちょうど合う難易度',
       situation_easier: 'この段位より簡単な曲',
@@ -1842,6 +1848,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     if (els.filterGrade8Label) els.filterGrade8Label.textContent = t('filter_grade8');
     if (els.filterGrade9Label) els.filterGrade9Label.textContent = t('filter_grade9');
     if (els.filterGrade10Label) els.filterGrade10Label.textContent = t('filter_grade10');
+    ['Proc', 'Stam', 'Tech'].forEach((k) => { const el = document.getElementById('filterAg' + k + 'Label'); if (el) el.textContent = t('filter_ag_' + k.toLowerCase()); });
     if (els.filterCategoryLabel) els.filterCategoryLabel.textContent = t('filter_category');
     if (els.filterPlatformLabel) els.filterPlatformLabel.textContent = t('filter_platform');
     if (els.filterResetBtn) els.filterResetBtn.textContent = t('btn_filter_reset');
@@ -1905,10 +1912,12 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     if (typeof buildGrade8Toggle === 'function') buildGrade8Toggle();
     if (typeof buildGrade9Toggle === 'function') buildGrade9Toggle();
     if (typeof buildGrade10Toggle === 'function') buildGrade10Toggle();
+    if (typeof buildAgToggles === 'function') buildAgToggles();
     if (typeof syncCategoryButtonsUi === 'function') syncCategoryButtonsUi();
     if (typeof syncGrade8ButtonsUi === 'function') syncGrade8ButtonsUi();
     if (typeof syncGrade9ButtonsUi === 'function') syncGrade9ButtonsUi();
     if (typeof syncGrade10ButtonsUi === 'function') syncGrade10ButtonsUi();
+    if (typeof syncAgButtonsUi === 'function') syncAgButtonsUi();
     if (typeof renderFilterStatus === 'function') renderFilterStatus();
     if (typeof renderCustomPoolStatus === 'function') renderCustomPoolStatus();
     if (typeof renderExcludeStatus === 'function') renderExcludeStatus();
@@ -2051,6 +2060,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     grades8: new Set(),   // 비어있으면 8렙 전체(등급 무관) 허용
     grades9: new Set(),   // 비어있으면 9렙 전체(등급 무관) 허용
     grades10: new Set(),  // 비어있으면 10렙 전체(등급 무관) 허용
+    ag: { proc: new Set(), stam: new Set(), tech: new Set() }, // 랭크표(처리·체력·테크 곡 등급) 필터. 비어 있으면 제한 없음
     categories: new Set(),
     platforms: new Set(['NAC']), // 기본: 아케이드. 여러 개 고르면 모두에 수록된(겹치는) 곡만. 비우면 환경 무관. 'NAC' | 'DF' | 'NS2'
   };
@@ -2063,6 +2073,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         grades8: Array.from(filterState.grades8),
         grades9: Array.from(filterState.grades9),
         grades10: Array.from(filterState.grades10),
+        ag: { proc: Array.from(filterState.ag.proc), stam: Array.from(filterState.ag.stam), tech: Array.from(filterState.ag.tech) },
         categories: Array.from(filterState.categories),
         platforms: Array.from(filterState.platforms),
       }));
@@ -2827,7 +2838,9 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     const titleEn = (row[11] || '').toString().trim();
     const platforms = platformsFromRaw(row[12]);
     const songNo = parseInt((row[1] || '').toString().trim(), 10) || 0;
-    return { songNo, titleJp, titleKr, titleEn, platforms, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank };
+    const gOf = (i) => { const o = {}; ['proc', 'stam', 'tech'].forEach((k, j) => { o[k] = (row[i + j] || '').toString().trim(); }); return o; };
+    const oniG = gOf(14), uraG = gOf(18); // O~Q: 오니 처리·체력·테크, S~U: 우라
+    return { songNo, titleJp, titleKr, titleEn, platforms, category, categories, oniLevel, uraLevel, hardLevel, hasUra, oniRank, uraRank, oniG, uraG };
   }
 
   async function fetchSongsFromSheet(sheetId, gid) {
@@ -2852,9 +2865,12 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
   // - 레벨이 filterState.levels에 없으면 무조건 탈락.
   // - 레벨이 9면 grades9, 10이면 grades10 집합을 추가로 검사한다(비어있으면 그 레벨 전체 허용).
   // - 등급 정보가 없는 곡(rank === '')은, 그 레벨의 등급 집합에 '등급없음'이 포함되어 있어야 통과.
-  function matchesDifficultyFilter(level, rank) {
+  function matchesDifficultyFilter(level, rank, g) {
     const n = Number(level);
     if (!filterState.levels.has(n)) return false;
+    for (const k of ['proc', 'stam', 'tech']) {
+      if (filterState.ag[k].size > 0 && !(g && filterState.ag[k].has(g[k]))) return false; // 등급이 없는 곡은 제외
+    }
     if (n === 8) {
       if (filterState.grades8.size === 0) return true;
       const key = rank || '등급없음';
@@ -2878,10 +2894,10 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       const n = Number(song.hardLevel);
       return song.hardLevel !== '' && filterState.levels.has(n);
     }
-    const oniOk = song.oniLevel !== '' && matchesDifficultyFilter(song.oniLevel, song.oniRank);
+    const oniOk = song.oniLevel !== '' && matchesDifficultyFilter(song.oniLevel, song.oniRank, song.oniG);
     if (oniOk) return true;
     if (song.hasUra && song.uraLevel !== '') {
-      return matchesDifficultyFilter(song.uraLevel, song.uraRank);
+      return matchesDifficultyFilter(song.uraLevel, song.uraRank, song.uraG);
     }
     return false;
   }
@@ -2953,8 +2969,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     }
     // oniura 모드: 우라가 있으면 오니/우라 중 랜덤 택1, 없으면 오니.
     // 단, 필터가 걸려있으면 필터를 만족하는 난이도만 후보로 삼는다.
-    const oniInRange = song.oniLevel !== '' && matchesDifficultyFilter(song.oniLevel, song.oniRank);
-    const uraInRange = song.hasUra && song.uraLevel !== '' && matchesDifficultyFilter(song.uraLevel, song.uraRank);
+    const oniInRange = song.oniLevel !== '' && matchesDifficultyFilter(song.oniLevel, song.oniRank, song.oniG);
+    const uraInRange = song.hasUra && song.uraLevel !== '' && matchesDifficultyFilter(song.uraLevel, song.uraRank, song.uraG);
 
     if (oniInRange && uraInRange) {
       const useUra = Math.random() < 0.5;
@@ -3419,6 +3435,28 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     });
   }
 
+  const AG_KEYS = ['SS', 'S+', 'S', 'A+', 'A', 'B+', 'B', 'C', 'D', 'E', 'F'];
+  function buildAgToggles() {
+    [['proc', 'Proc'], ['stam', 'Stam'], ['tech', 'Tech']].forEach(([k, K]) => {
+      const box = document.getElementById('filterAg' + K + 'Toggle'); if (!box) return;
+      box.innerHTML = AG_KEYS.map((g) => `<button type="button" class="filter-cat-btn" data-ag="${g}">${escapeHtml(g)}</button>`).join('');
+      box.querySelectorAll('.filter-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.ag;
+          if (filterState.ag[k].has(key)) filterState.ag[k].delete(key); else filterState.ag[k].add(key);
+          btn.classList.toggle('active', filterState.ag[k].has(key));
+          applyFilterChange();
+        });
+      });
+    });
+  }
+  function syncAgButtonsUi() {
+    [['proc', 'Proc'], ['stam', 'Stam'], ['tech', 'Tech']].forEach(([k, K]) => {
+      const box = document.getElementById('filterAg' + K + 'Toggle'); if (!box) return;
+      box.querySelectorAll('.filter-cat-btn').forEach((btn) => btn.classList.toggle('active', filterState.ag[k].has(btn.dataset.ag)));
+    });
+  }
+
   function syncGrade8ButtonsUi() {
     els.filterGrade8Toggle.querySelectorAll('.filter-cat-btn').forEach((btn) => {
       btn.classList.toggle('active', filterState.grades8.has(btn.dataset.grade8));
@@ -3492,6 +3530,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     if (filterState.grades8.size > 0) parts.push(t('filter_status_grade8', filterState.grades8.size));
     if (filterState.grades9.size > 0) parts.push(t('filter_status_grade9', filterState.grades9.size));
     if (filterState.grades10.size > 0) parts.push(t('filter_status_grade10', filterState.grades10.size));
+    { const agN = filterState.ag.proc.size + filterState.ag.stam.size + filterState.ag.tech.size; if (agN > 0 && currentPoolMode !== 'hard') parts.push(t('filter_status_ag', agN)); }
     if (filterState.categories.size > 0) parts.push(t('filter_status_category', filterState.categories.size));
     if (filterState.platforms.size > 0) parts.push(Array.from(filterState.platforms).map((k) => t('platform_' + k)).join('/'));
     els.filterStatus.textContent = parts.join(' · ');
@@ -3520,6 +3559,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     filterState.grades8.clear();
     filterState.grades9.clear();
     filterState.grades10.clear();
+    filterState.ag.proc.clear(); filterState.ag.stam.clear(); filterState.ag.tech.clear();
     filterState.categories.clear();
     filterState.platforms.clear();
     filterState.platforms.add('NAC');
@@ -3529,6 +3569,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     syncGrade8ButtonsUi();
     syncGrade9ButtonsUi();
     syncGrade10ButtonsUi();
+    syncAgButtonsUi();
     applyFilterChange();
   }
 
@@ -3811,6 +3852,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     buildGrade8Toggle();
     buildGrade9Toggle();
     buildGrade10Toggle();
+    buildAgToggles();
     const savedFilter = loadFilterState();
     const maxLevel = currentPoolMode === 'hard' ? 8 : 10;
     if (savedFilter) {
@@ -3818,6 +3860,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filterState.grades8 = new Set(savedFilter.grades8 || []);
       filterState.grades9 = new Set(savedFilter.grades9 || []);
       filterState.grades10 = new Set(savedFilter.grades10 || []);
+      filterState.ag = { proc: new Set((savedFilter.ag && savedFilter.ag.proc) || []), stam: new Set((savedFilter.ag && savedFilter.ag.stam) || []), tech: new Set((savedFilter.ag && savedFilter.ag.tech) || []) };
       filterState.categories = new Set(savedFilter.categories || []);
       filterState.platforms = new Set(savedFilter.platforms || ['NAC']);
     } else {
@@ -3829,6 +3872,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     syncGrade8ButtonsUi();
     syncGrade9ButtonsUi();
     syncGrade10ButtonsUi();
+    syncAgButtonsUi();
     renderFilterStatus();
 
     const savedCustomPool = loadCustomPoolState();
