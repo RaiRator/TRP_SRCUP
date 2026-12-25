@@ -32,7 +32,7 @@ let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(loc
 
 async function loadSongs() {
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category').order('song_no').range(from, from + 999);
+    const { data, error } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura,category,oni_rank,ura_rank,platforms').order('song_no').range(from, from + 999);
     if (error) throw error;
     data.forEach(s => songs.set(s.song_no, s));
     if (data.length < 1000) break;

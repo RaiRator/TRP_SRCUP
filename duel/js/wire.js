@@ -100,16 +100,50 @@ function wire(room, sl) {
   };
   const qi = q('#q');
   if (qi) {
+    // 곡 고르기: 수록 환경 필터(없는 곡 방지) + 이름 검색 + 서열표 둘러보기
+    const PLAT = [['NAC', '아케이드'], ['DF', '콘솔 (동더풀)'], ['NS2', '스위치2']], RK = ['졸업+', '졸업', '최상+', '최상', '상', '중상', '중', '중하', '하', '개인차', '등급없음'];
+    if (!window.PK) {
+      let pl = null; try { pl = JSON.parse(localStorage.getItem('duelPickPlat')); } catch (_) {}
+      const rf = room.config && room.config.filter && room.config.filter.plat;
+      window.PK = { plat: new Set(Array.isArray(rf) && rf.length ? rf : Array.isArray(pl) ? pl : ['NAC']), lv: 0, diff: 'any', view: 'search', sc: 0 };
+    }
+    const PK = window.PK, box = q('#pk'), isRk = () => PK.view === 'rank';
+    const okPlat = s => [...PK.plat].every(k => (s.platforms || []).includes(k));
+    const nm = s => SRI_KO ? (s.title_ko || s.title) : (SRI_LANG() === 'en' ? (s.title_en || s.title) : s.title);
+    const rkT = k => { const m = { '하': ['Low', '下'], '중하': ['Mid-Low', '中下'], '중': ['Mid', '中'], '중상': ['Mid-High', '中上'], '상': ['High', '上'], '최상': ['Top', '最上'], '최상+': ['Top+', '最上+'], '졸업': ['Graduate', '卒業'], '졸업+': ['Graduate+', '卒業+'], '개인차': ['Varies', '個人差'], '등급없음': ['No rank', '等級なし'] }[k]; return !m || SRI_LANG() === 'ko' ? k : (SRI_LANG() === 'en' ? m[0] : m[1]); };
+    const ch = (k, v, on, label) => `<button type="button" class="pkch${on ? ' on' : ''}" data-pc="${k}" data-v="${v}">${esc(label)}</button>`;
+    const btns = s => ['oni', 'ura'].filter(d => s[d] && (PK.diff === 'any' || PK.diff === d) && (!PK.lv || s[d] === PK.lv)).map(d => `<button class="ghost" data-pk="${s.song_no}" data-d="${d}">${esc(T(d === 'ura' ? '우라' : '오니'))} ${s[d]}</button>`).join('');
+    const row = s => `<div class="row"><span>${esc(nm(s))}${SRI_KO && s.title_ko ? `<span class="mute"> ${esc(s.title)}</span>` : ''}</span><span style="display:flex;gap:6px;flex:none">${btns(s)}</span></div>`;
     const draw = () => {
-      const t = qi.value.trim().toLowerCase(), box = q('#pk'); if (!box) return;
-      if (t.length < 1) { box.className = ''; box.innerHTML = '<p class="mute">곡 이름을 검색하세요.</p>'; return; }
-      const res = [...songs.values()].filter(s => (s.title || '').toLowerCase().includes(t) || (SRI_KO && (s.title_ko || '').toLowerCase().includes(t)) || (SRI_LANG() === 'en' && (s.title_en || '').toLowerCase().includes(t))).slice(0, 15);
-      if (box.className !== 'sheet') { box.className = 'sheet'; setTimeout(() => qi.scrollIntoView({ block: 'start' }), 30); }
-      box.innerHTML = '<div class="row"><b>' + esc(T('검색 결과')) + '</b><button class="ghost" id="pkx" style="min-height:36px">' + esc(T('닫기')) + '</button></div>' + (res.length ? res.map(s => `<div class="row"><span>${esc(SRI_KO ? (s.title_ko || s.title) : s.title)}${SRI_KO && s.title_ko ? `<span class="mute"> ${esc(s.title)}</span>` : ''}</span><span style="display:flex;gap:6px">${s.oni ? `<button class="ghost" data-pk="${s.song_no}" data-d="oni">${esc(T('오니'))} ${s.oni}</button>` : ''}${s.ura ? `<button class="ghost" data-pk="${s.song_no}" data-d="ura">${esc(T('우라'))} ${s.ura}</button>` : ''}</span></div>`).join('') : '<p class="mute">' + esc(T('검색 결과가 없습니다.')) + '</p>');
-      const x = box.querySelector('#pkx'); if (x) x.onclick = () => { qi.value = ''; draw(); };
-      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { qi.value = ''; draw(); rpc(room.mode === 'queue' ? 'queue_add' : room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }); });
+      if (!box) return;
+      const term = qi.value.trim().toLowerCase(), all = [...songs.values()].filter(okPlat);
+      const lvs = isRk() ? [10, 9, 8, 7] : [10, 9, 8, 7, 6, 5];
+      if (isRk() && !PK.lv) PK.lv = 10;
+      let body = '';
+      if (isRk()) {
+        const by = new Map(); all.forEach(s => ['oni', 'ura'].forEach(d => { if (s[d] === PK.lv && (PK.diff === 'any' || PK.diff === d)) { const k = s[d + '_rank'] || '등급없음'; (by.get(k) || by.set(k, []).get(k)).push([s, d]); } }));
+        const ks = [...by.keys()].sort((x, y) => { const i = RK.indexOf(x), j = RK.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+        body = ks.length ? ks.map(k => `<div class="pkgrp"><b>${esc(rkT(k))}</b> <span class="mute">${by.get(k).length}</span></div>` + by.get(k).sort((x, y) => nm(x[0]).localeCompare(nm(y[0]), SRI_LANG())).map(([s, d]) => `<div class="row"><span>${esc(nm(s))}</span><span style="flex:none"><button class="ghost" data-pk="${s.song_no}" data-d="${d}">${esc(T(d === 'ura' ? '우라' : '오니'))} ${s[d]}</button></span></div>`).join('')).join('') : `<p class="mute">${esc(T('이 조건에 맞는 곡이 없어요.'))}</p>`;
+      } else if (term) {
+        const res = all.filter(s => (s.title || '').toLowerCase().includes(term) || (SRI_KO && (s.title_ko || '').toLowerCase().includes(term)) || (SRI_LANG() === 'en' && (s.title_en || '').toLowerCase().includes(term)) || (!SRI_KO && (s.title_ko || '').toLowerCase().includes(term))).filter(s => btns(s));
+        body = res.length ? res.slice(0, 40).map(row).join('') + (res.length > 40 ? `<p class="mute">${esc(T('{0}곡 중 40곡만 보여요. 더 검색해 보세요.', res.length))}</p>` : '') : `<p class="mute">${esc(T('이 조건에 맞는 곡이 없어요.'))}${PK.plat.size ? ' ' + esc(T('(수록 환경 필터가 켜져 있어요)')) : ''}</p>`;
+      } else body = `<p class="mute">${esc(T('곡 이름을 검색하거나 서열표로 골라 보세요.'))}</p>`;
+      box.className = 'sheet';
+      box.innerHTML = `<div class="pkbar"><div class="pkrow"><span class="pkl">${esc(T('수록 환경'))}</span>${PLAT.map(([k, n]) => ch('plat', k, PK.plat.has(k), T(n))).join('')}</div>
+        <div class="pkrow"><span class="pkl">${esc(T('보기'))}</span>${ch('view', 'search', !isRk(), T('검색'))}${ch('view', 'rank', isRk(), T('서열표'))}</div>
+        <div class="pkrow"><span class="pkl">${esc(T('난이도'))}</span>${ch('diff', 'any', PK.diff === 'any', T('전체'))}${ch('diff', 'oni', PK.diff === 'oni', T('오니'))}${ch('diff', 'ura', PK.diff === 'ura', T('우라'))}</div>
+        <div class="pkrow"><span class="pkl">${esc(T('레벨'))}</span>${isRk() ? '' : ch('lv', 0, !PK.lv, T('전체'))}${lvs.map(n => ch('lv', n, PK.lv === n, '★' + n)).join('')}</div></div><div class="pkbody">${body}</div>`;
+      const bd = box.querySelector('.pkbody'); if (bd) { bd.scrollTop = PK.sc || 0; bd.onscroll = () => { PK.sc = bd.scrollTop; }; }
+      box.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => {
+        const k = b.dataset.pc, v = b.dataset.v; PK.sc = 0;
+        if (k === 'plat') { PK.plat.has(v) ? PK.plat.delete(v) : PK.plat.add(v); try { localStorage.setItem('duelPickPlat', JSON.stringify([...PK.plat])); } catch (_) {} }
+        else if (k === 'view') { PK.view = v; if (v === 'rank' && !PK.lv) PK.lv = 10; }
+        else if (k === 'diff') PK.diff = v; else if (k === 'lv') PK.lv = Number(v);
+        draw();
+      });
+      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!isRk()) qi.value = ''; draw(); rpc(room.mode === 'queue' ? 'queue_add' : room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }); });
     };
-    qi.oninput = draw; draw();
+    qi.oninput = () => { if (isRk() && qi.value.trim()) PK.view = 'search'; PK.sc = 0; draw(); }; draw();
   }
 }
 setInterval(tick, 1000);
