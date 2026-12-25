@@ -156,12 +156,12 @@ function lbHtml() {
   const last = Math.max(1, Math.ceil(board.total / board.size)), rows = board.rows, f = page === 1 ? rows[0] : null, rest = page === 1 ? rows.slice(1) : rows;
   const cnt = (s, cls, lab) => `<div class="cn ${cls}"><small>${esc(T(lab))}</small><b>${s ?? '–'}</b></div>`;
   const card = (f, lab, cls) => { const s = stats(f);
-    return `<button class="top1 ${cls}" data-id="${esc(f.id)}"><div class="t1l"><span class="k">${lab || '#' + f.rank}</span>${srAv(f, 56)}<span class="nm"><b>${esc(f.name)}</b><small>${cls === 'mine1' ? `<span class="pin">${esc(T('내 기록'))}</span>` : ''}${esc(fmtD(f.at))} ${srcChip(f.src)}</small></span></div>
+    return `<button class="top1 ${cls}" data-id="${esc(f.id)}"><div class="t1l"><span class="k">${lab || '#' + f.rank}</span>${srAv(f, 56)}<span class="nm"><b>${esc(f.name)}</b><small>${cls === 'mine1' || (cls === 'first' && f.id === myId) ? `<span class="pin">${esc(T('내 기록'))}</span>` : ''}${esc(fmtD(f.at))} ${srcChip(f.src)}</small></span></div>
       <div class="t1r"><div class="cn big"><small>${esc(T('정확도'))}</small><b>${Number(f.acc).toFixed(2)}%</b></div>${cnt(s.good, 'g', '량')}${cnt(s.ok, 'o', '가')}${cnt(s.ng, 'm', '불가')}
       <div class="cn pp"><small>${esc(T('곡 점수'))}</small><b>${s.sc.join(' · ')}</b></div></div></button>`; };
   const top = f ? card(f, '', 'first') : '';
   const noMe = !board.me ? `<div class="mt" style="color:var(--dim);font-size:14px;margin-top:2px">${esc(T('아직 기록이 없어요. 랜덤 선곡의 기록 도전으로 제출하면 여기 올라가요.'))}</div>` : '';
-  const mine = board.me && myP ? card(Object.assign({}, myP, board.me, { id: myId }), '#' + board.me.rank, 'mine1') : '';
+  const mine = board.me && myP && !(f && f.id === myId) ? card(Object.assign({}, myP, board.me, { id: myId }), '#' + board.me.rank, 'mine1') : '';
   const row = x => {
     const s = stats(x);
     return `<button class="lr${x.rank <= 3 ? ' t' + x.rank : ''}${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span><span class="p">${srAv(x, 30)}<span class="pn"><b>${esc(x.name)}</b><small class="sub">${s.good ?? '–'} / ${s.ok ?? '–'} / ${s.ng ?? '–'}</small></span></span>
@@ -169,7 +169,7 @@ function lbHtml() {
       <span class="n x sp">${s.sc[0]}</span><span class="n x sp">${s.sc[1]}</span><span class="n x sp">${s.sc[2]}</span><span class="n d x">${esc(fmtD(x.at))}</span><span class="n x so">${srcChip(x.src)}</span></button>`;
   };
   const head = `<div class="lh"><span>${esc(T('순위'))}</span><span>${esc(T('플레이어'))}</span><span>${esc(T('정확도'))}</span><span class="x g">${esc(T('량'))}</span><span class="x o">${esc(T('가'))}</span><span class="x m">${esc(T('불가'))}</span><span class="x">${esc(T('처리'))}</span><span class="x">${esc(T('체력'))}</span><span class="x">${esc(T('테크'))}</span><span class="x">${esc(T('날짜'))}</span><span class="x">${esc(T('출처'))}</span></div>`;
-  return top + (mine || noMe) + (rest.length ? `<div style="margin-top:12px">${head}${rest.map(row).join('')}</div>` : '') + pager(page, last);
+  return top + (mine || (f && f.id === myId ? '' : noMe)) + (rest.length ? `<div style="margin-top:12px">${head}${rest.map(row).join('')}</div>` : '') + pager(page, last);
 }
 function draw() {
   const [cat, col] = catOf(song.category), lv = song[diff], g = SRG.get(song.song_no, diff), nm = nameOf(song);
