@@ -218,7 +218,7 @@ const tmo = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeo
     const [pr, frr, ttr] = await tmo(Promise.all([
       sb.from('profiles').select('id,display_name,status,role,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(),
       sb.rpc('my_frames'), sb.rpc('my_titles')]), 15000, '서버');
-    sb.rpc('player_public', { p_profile: me.id }).then(x => { st = x.error ? null : x.data; if (me && !document.getElementById('bar').hidden) draw(); }).catch(() => {});
+    sb.rpc('player_public', { p_profile: session.user.id }).then(x => { st = x.error ? null : x.data; if (me && !document.getElementById('bar').hidden) draw(); }).catch(() => {});
     if (pr.error) throw pr.error; me = pr.data;
     if (window.srSite && await srSite(sb, me.role, $app)) return;
     if (me.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
