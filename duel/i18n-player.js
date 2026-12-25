@@ -13,5 +13,14 @@ if (window.SRI) SRI.add({
   '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신돼요. (상위 50)': ['Players with 5+ approved songs. Updated every 10 min. (Top 50)', '承認済み記録が5曲以上の人のみ。10分ごとに更新。(上位50)'],
   '랭크 매치 배치를 마친 사람만 올라가요. (상위 50)': ['Only players who finished placement. (Top 50)', '配置を終えた人のみ。(上位50)'],
   '아직 순위가 없어요.': ['No rankings yet.', 'まだ順位がありません。'],
+  '체급 등급': ['Grade', '体級'], '상위 곡 평균': ['Top-song avg', '上位曲平均'], '점': ['pts', '点'], '5곡 이상 필요': ['Needs 5+ songs', '5曲以上必要'],
+  '체급 순위': ['Rank', '順位'], '명 중': [' players', '人中'], '순위 미등록': ['Unranked', '順位未登録'], '다음 등급': ['Next grade', '次の等級'],
+  '기준: 평균': ['needs avg', '基準: 平均'], '지금': ['Now', '現在'], '필요': ['to go', '必要'], '최고 등급이에요!': ['Top grade!', '最高等級です！'],
+  '30일 점수 변화': ['30-day change', '30日間の変化'], '평균 정확도': ['Avg accuracy', '平均精度'], '기록 곡 수': ['Songs', '記録曲数'],
+  '{ax} 축 평균이 가장 낮아요 ({v}). 이 축 점수가 높은 곡을 더 치면 가장 빨리 올라요.': ['Your {ax} average is lowest ({v}). Playing more songs with high {ax} scores raises it fastest.', '{ax}の平均が一番低いです({v})。この軸のスコアが高い曲を叩くと最も早く上がります。'],
+  '나와 비교': ['vs. me', '自分と比較'], '내 체급': ['My grade', '自分の等級'], '평균': ['avg', '平均'], '내가 앞섬': ['I lead', '自分が上'], '상대가 앞섬': ['They lead', '相手が上'], '비슷함': ['Even', '同程度'],
+  '능력치': ['Abilities', '能力値'], '상위 50곡 평균': ['Top-50 avg', '上位50曲平均'], '흰 선 = 내 평균': ['white line = my avg', '白線 = 自分の平均'], '축 점수': ['Axis score', '軸スコア'],
+  '체급 점수 추이': ['Score trend', 'スコア推移'], '30일 간격': ['every 30 days', '30日間隔'], '최고 기록': ['Best records', '最高記録'], '곡 점수 = 등급 점수 × 정확도': ['song score = grade pts × accuracy', '曲スコア = 等級点 × 精度'],
+  '더 보기': ['More', 'もっと見る'], '접기': ['Less', '閉じる'], '오니': ['Oni', '鬼'], '우라': ['Ura', '裏'],
   '👤 프로필 보기': ['👤 View profile', '👤 プロフィールを見る'], '🔍 플레이어 검색': ['🔍 Find players', '🔍 プレイヤー検索']
 });

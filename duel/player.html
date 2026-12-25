@@ -83,6 +83,22 @@ button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .rs span.r b{flex:none;font-size:15px;color:var(--tx)}.rs span.r{display:flex;align-items:center;gap:6px}
 .pnote{margin:6px 0 14px;font-size:12px;color:var(--dim);text-align:center}
 .eq.ro{border-style:solid;min-height:0}
+.hd{background:linear-gradient(120deg,rgba(255,211,77,.14),rgba(160,107,255,.12) 60%,transparent);padding:18px 16px 0;overflow:hidden}
+.top{display:flex;gap:14px;align-items:center}.hd .pfav{margin:0}.top .nm{flex:1;min-width:0}.top h1{margin:0;font-size:24px;line-height:1.25;overflow-wrap:anywhere}.top h1 .devtag{margin:0 0 0 8px;vertical-align:middle}
+.eqr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eqr .ttl{padding:4px 10px;font-size:13px}
+.main3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;margin-top:14px}
+.big{background:rgba(11,16,32,.55);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;min-width:0}.big small{display:block;color:var(--dim);font-size:13px}.big b{display:block;font-size:26px;font-weight:900;line-height:1.25}.big b.rk{font-size:19px;line-height:1.6}.big.g b{font-size:36px;color:transparent}.big span{display:block;font-size:13px;color:var(--dim)}
+.nx{margin-top:14px;font-size:14px}.nx .l{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--dim);font-size:13px}.nx b{color:var(--tx)}.pb{height:9px;border-radius:9px;background:var(--panel2);margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);margin:14px -16px 0;border-top:1px solid var(--bd)}.cmp div{padding:11px 6px;text-align:center;border-right:1px solid var(--bd);font-size:13px;color:var(--dim)}.cmp div:last-child{border:0}.cmp b{display:block;font-size:18px;color:var(--tx)}.cmp b.up{color:var(--ok)}.cmp b.dn{color:var(--red)}
+.lnk{margin:-4px 2px 14px;font-size:13px;font-weight:700;color:var(--dim)}.lnk a{color:#9fb0ff;text-decoration:none}
+.card h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 0 10px}.card h2 small{font-weight:600;color:var(--dim);font-size:13px}
+.b{padding:0}.axr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin:12px 0;font-size:14px}.axr .n{font-weight:800}.axr .tr{height:12px;border-radius:9px;background:var(--panel2);position:relative}.axr .tr i{display:block;height:100%;border-radius:9px}.axr .tr u{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}.axr .v{text-align:right;min-width:92px;white-space:nowrap}
+.ax2{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}.ax2 .n{font-weight:800}.ax2 .up{color:var(--ok)}.ax2 .dn{color:var(--red)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(38,51,90,.6)}.row:last-child{border:0}.row .rn{width:22px;text-align:center;font-weight:900;color:var(--dim)}.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small{color:var(--dim);font-size:13px}.row .r{display:flex;align-items:center;gap:8px}.row .r b{font-size:16px;min-width:40px;text-align:right}
+.more{all:unset;display:block;width:100%;text-align:center;padding:10px;color:var(--dim);font-size:13px;cursor:pointer}
+.gl{border-radius:8px;font-size:14px}.up{color:var(--ok)}.dn{color:var(--red)}
+.cols{display:grid;grid-template-columns:1fr;gap:0}@media(min-width:820px){.cols{grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:560px){.main3{grid-template-columns:1fr 1fr}.big.g{grid-column:1/3}.top h1{font-size:21px}}
 </style><script>
 // 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
 (function () {
@@ -126,81 +142,97 @@ let who = null, st = null;
 const AXN = { proc: '처리', stam: '체력', tech: '테크' }, fmtN = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 const gl = l => `<span class="gl ${l ? 'g-' + esc(l) : 'g-none'}">${l ? esc(l) : '–'}</span>`;
 const GCOL = { SS: ['#ffe08a', '#ff9bd0'], 'S+': ['#ffe08a', '#ffc94d'], 'A+': ['#ffa488', '#ff7a8a'], 'B+': ['#b99cff', '#8f7df5'], S: ['#ffd34d', '#ffb020'], A: ['#ff8a65', '#ff5d73'], B: ['#a78bfa', '#7c6cf0'], C: ['#60a5fa', '#38bdf8'], D: ['#6b8fd6', '#5a86c9'], E: ['#7a86a8', '#6a789c'], F: ['#7b8296', '#6b7286'] };
-// 체급 엠블럼 (등급 색 방패 + 등급 글자)
-function emblem(label) {
-  const c = GCOL[label] || ['#5b6a94', '#3b4770'];
-  return `<svg viewBox="0 0 48 52" width="44" height="48" aria-hidden="true"><defs><linearGradient id="emg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="M24 2 L44 10 V26 C44 38 35 46 24 50 C13 46 4 38 4 26 V10 Z" fill="#0f1730" stroke="url(#emg)" stroke-width="3"/><path d="M24 9 L38 15 V26 C38 34 32 40 24 43 C16 40 10 34 10 26 V15 Z" fill="url(#emg)" fill-opacity=".22"/><text x="24" y="31" text-anchor="middle" font-size="${String(label || '–').length > 1 ? 13 : 16}" font-weight="900" fill="url(#emg)">${esc(label || '–')}</text></svg>`;
-}
-// 최근 폼: 시안→퍼플 선 + 은은한 면적
+const GP = { SS: 100, 'S+': 97.5, S: 95, 'A+': 92.5, A: 90, 'B+': 87.5, B: 85, C: 80, D: 75, E: 70, F: 65 }, ORDER = ['SS', 'S+', 'S', 'A+', 'A', 'B+', 'B', 'C', 'D', 'E', 'F'];
+const thr = g => GP[g] * 0.95, f1 = x => Number(x || 0).toFixed(1);
+const gcss = l => { const c = GCOL[l] || ['#5b6a94', '#3b4770']; return `linear-gradient(135deg,${c[0]},${c[1]})`; };
+const glB = l => `<span class="gl" style="background:${gcss(l)}">${l ? esc(l) : '–'}</span>`;
+const rep = (s, o) => Object.keys(o).reduce((a, k) => a.split('{' + k + '}').join(o[k]), s);
+// 추이: 시안→퍼플 선 + 은은한 면적 (체급 점수)
 function spark(series) {
   const v = (series || []).map(x => Number(x.total) || 0); if (!v.length) return '';
-  const mx = Math.max(...v, 1), mn = Math.min(...v), W = 300, H = 60, rng = Math.max(mx - mn, mx * 0.02, 1);
-  const pts = v.map((y, i) => [v.length > 1 ? (i / (v.length - 1)) * W : W, H - 8 - ((y - mn) / rng) * (H - 16)]);
-  const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), last = pts[pts.length - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" aria-label="trend"><defs><linearGradient id="spl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient><linearGradient id="spa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".30"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#spa)"/><polyline fill="none" stroke="url(#spl)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${line}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#a855f7"/></svg>`;
+  const mx = Math.max(...v, 1), mn = Math.min(...v), W = 300, H = 90, rng = Math.max(mx - mn, mx * 0.02, 1);
+  const pts = v.map((y, i) => [8 + (v.length > 1 ? (i / (v.length - 1)) * (W - 16) : W - 16), H - 12 - ((y - mn) / rng) * (H - 24)]);
+  const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-label="trend"><defs><linearGradient id="spl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><polyline fill="none" stroke="url(#spl)" stroke-width="2.5" stroke-linejoin="round" points="${line}"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#6d7cff"/>`).join('')}</svg>`;
 }
-// 4각형(다이아몬드) 레이더: 상 처리 / 우 체력 / 하 테크 / 좌 정확도력. 중앙은 아바타(HTML)가 덮음
-function radar(n) {
-  const CX = 170, CY = 170, R = 88, cl = x => Math.max(0, Math.min(1, Number(x) || 0));
-  const p = { proc: cl(n.proc.score / 5000), stam: cl(n.stam.score / 5000), tech: cl(n.tech.score / 5000), acc: cl(Number(n.acc) / 100) };
-  const rad = q => q <= 0 ? 14 : Math.max(R * q, 38);      // 0이면 아바타 안쪽에 최소 크기, 그 외엔 아바타 밖으로
-  const V = { proc: [CX, CY - rad(p.proc)], stam: [CX + rad(p.stam), CY], tech: [CX, CY + rad(p.tech)], acc: [CX - rad(p.acc), CY] };
-  const poly = [V.proc, V.stam, V.tech, V.acc].map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ');
-  const grid = [.25, .5, .75, 1].map(lv => { const g = R * lv; return `<polygon points="${CX},${CY - g} ${CX + g},${CY} ${CX},${CY + g} ${CX - g},${CY}" fill="none" stroke="#2c3a66" stroke-opacity="${lv === 1 ? .9 : .55}" stroke-width="1"/>`; }).join('');
-  const lab = (k, name, val, x, y, anchor, extra) => `<g ${['proc', 'stam', 'tech'].includes(k) ? `data-ax="${k}" class="rdax" role="button" tabindex="0"` : ''}><rect x="${anchor === 'middle' ? x - 46 : anchor === 'end' ? x - 80 : x - 4}" y="${y - 20}" width="${anchor === 'middle' ? 92 : 84}" height="46" fill="transparent"/><text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="#9aa6c8">${esc(name)}</text><text x="${x}" y="${y + 20}" text-anchor="${anchor}" font-size="18" font-weight="900" fill="#f1f5ff">${val}${extra || ''}</text></g>`;
-  const gr = k => n[k].label ? `<tspan font-size="11" font-weight="800" fill="#8d97b5" dx="4">${esc(n[k].label)}</tspan>` : '';
-  const dots = Object.values(V).map(a => `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="6" fill="#a855f7" fill-opacity=".35" filter="url(#rdg)"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#6d7cff" stroke-width="1.5"/>`).join('');
-  return `<div class="rdw"><svg viewBox="0 0 340 340" width="100%" role="img" aria-label="stat radar"><defs>
-    <linearGradient id="rdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
-    <filter id="rdg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    ${grid}<line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" stroke="#2c3a66" stroke-opacity=".7"/><line x1="${CX - R}" y1="${CY}" x2="${CX + R}" y2="${CY}" stroke="#2c3a66" stroke-opacity=".7"/>
-    <polygon points="${poly}" fill="url(#rdf)" fill-opacity=".30" stroke="url(#rdf)" stroke-width="2.4" stroke-linejoin="round"/>${dots}
-    ${lab('proc', T('처리'), fmtN(n.proc.score), CX, 48, 'middle', gr('proc'))}
-    ${lab('stam', T('체력'), fmtN(n.stam.score), CX + R + 14, CY - 6, 'start', gr('stam'))}
-    ${lab('tech', T('테크'), fmtN(n.tech.score), CX, 284, 'middle', gr('tech'))}
-    ${lab('acc', T('정확도력'), Number(n.acc).toFixed(1) + '%', CX - R - 14, CY - 6, 'end', '')}
-  </svg>${srAv(who, 60, 'rdav')}</div>`;
+let me = null, posI = null, recCache = {}, recAx = 'proc', recAll = false;
+function nextInfo(n) {
+  const l = n.total.label, avg = Number(n.total.avg) || 0, i = ORDER.indexOf(l);
+  if (l === 'SS') return null;
+  const nx = i < 0 ? 'F' : ORDER[i - 1] || null; if (!nx) return null;
+  const lo = i < 0 ? 0 : thr(l), hi = thr(nx);
+  return { nx, hi, avg, need: Math.max(0, hi - avg), pct: Math.max(0, Math.min(100, (avg - lo) / (hi - lo) * 100)) };
 }
-function playerCard() {
-  const n = st.now, ts = Number(n.total.score), d = ts - Number(st.prev30.total.score), r = st.recent;
-  const ar = d > 0.05 ? `<span class="up">+${fmtN(d)}</span>` : d < -0.05 ? `<span class="dn">-${fmtN(-d)}</span>` : '<span class="mt">±0</span>';
-  const shown = (n.songs < 5 && ts <= 0) ? '-' : fmtN(ts);
-  return `<section class="card stc"><h2>${esc(T('스탯'))}</h2>
-    <div class="rdh"><span class="rem">${emblem(n.total.label)}</span><div class="rdt"><span class="rdl">${esc(T('체급'))}</span><b class="rds">${shown}</b></div></div>
-    <div class="rdd">${ar} · ${esc(T('30일 전 대비'))}</div>
-    ${radar(n)}
-    ${n.songs < 5 ? `<p class="mt" style="text-align:center">${esc(T('승인된 기록이 5곡 이상 쌓이면 등급이 표시돼요.'))} (${n.songs}/5)</p>` : ''}
-    <div id="axb-proc"></div><div id="axb-stam"></div><div id="axb-tech"></div>
-    <div class="stats3"><div class="s-acc"><b>${Number(n.acc).toFixed(1)}%</b>${esc(T('정확도력'))}</div><div class="s-cnt"><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div></div>
-    <div style="margin-top:14px" class="mt">${esc(T('최근 폼 (30일 간격, 체급)'))}</div>${spark(st.series)}
-    <div class="mt">${esc(T('최근 90일 기록만으로 계산하면'))} <b>${fmtN(r.total.score)}</b> ${gl(r.total.label)} · ${esc(T('정확도력'))} ${Number(r.acc).toFixed(1)}%</div></section>`;
+function headCard() {
+  const n = st.now, k = who.rank, ok = n.songs >= 5, pos = posI && posI.total, N = posI ? posI.n : 0, placing = k.games < 5, t = tierOf(k.rating), fmt = x => Number(x ?? 0).toLocaleString(SRI.loc);
+  const d = Number(n.total.score) - Number(st.prev30.total.score);
+  const dtxt = d > 0.05 ? `<b class="up">+${fmtN(d)}</b>` : d < -0.05 ? `<b class="dn">-${fmtN(-d)}</b>` : '<b>±0</b>';
+  const eq = (who.titles || []).map(id => window.SRTITLES.byId(id)).filter(Boolean);
+  const nx = ok ? nextInfo(n) : null;
+  let tip = '';
+  if (who.mine && ok) {
+    const ax = ['proc', 'stam', 'tech'].filter(a => n[a].n > 0).sort((a, b) => n[a].avg - n[b].avg)[0];
+    if (ax) tip = `<div class="mt" style="margin-top:8px">💡 ${esc(rep(T('{ax} 축 평균이 가장 낮아요 ({v}). 이 축 점수가 높은 곡을 더 치면 가장 빨리 올라요.'), { ax: T(AXN[ax]), v: f1(n[ax].avg) }))}</div>`;
+  }
+  return `<section class="card hd"><div class="top">${srAv(who, 84, 'pfav')}<div class="nm"><h1>${esc(who.name)}${who.mine ? `<em class="devtag">${esc(T('나'))}</em>` : ''}</h1>${eq.length ? `<div class="eqr">${eq.map(x => chip(x, T, '', 'span', '')).join('')}</div>` : ''}</div></div>
+  <div class="main3">
+    <div class="big g"><small>${esc(T('체급 등급'))}</small><b style="background:${gcss(n.total.label)};-webkit-background-clip:text;background-clip:text">${ok && n.total.label ? esc(n.total.label) : '–'}</b><span>${ok ? esc(T('상위 곡 평균')) + ' ' + f1(n.total.avg) + esc(T('점')) : esc(T('5곡 이상 필요')) + ' (' + n.songs + '/5)'}</span></div>
+    <div class="big"><small>${esc(T('체급 순위'))}</small><b>${pos ? '#' + pos : '–'}</b><span>${pos ? N + esc(T('명 중')) + ' · ' : ''}${ok ? fmtN(n.total.score) + esc(T('점')) : esc(T('순위 미등록'))}</span></div>
+    <div class="big"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? '❔ ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></div>
+  ${ok ? (nx ? `<div class="nx"><div class="l"><span>${esc(T('다음 등급'))} <b>${esc(nx.nx)}</b> ${esc(T('기준: 평균'))} ${f1(nx.hi)}</span><span>${esc(T('지금'))} <b>${f1(nx.avg)}</b> · <b>+${f1(nx.need)}</b> ${esc(T('필요'))}</span></div><div class="pb"><i style="width:${nx.pct.toFixed(0)}%"></i></div>${tip}</div>` : `<div class="nx mt">${esc(T('최고 등급이에요!'))}</div>`) : ''}
+  <div class="cmp"><div>${dtxt}${esc(T('30일 점수 변화'))}</div><div><b>${f1(n.acc)}%</b>${esc(T('평균 정확도'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div></div></section>
+  <div class="lnk"><a href="player.html">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html">${esc(T('내 프로필 꾸미기'))}</a>` : ''}</div>`;
 }
-function rankCard() {
-  const k = who.rank, placing = k.games < 5, t = tierOf(k.rating), fmt = x => Number(x ?? 0).toLocaleString(SRI.loc);
-  return `<section class="card" style="border-color:${placing ? 'var(--bd)' : tcol(k.rating) + '88'}"><h2>${esc(T('체급 랭크'))}</h2>
-    <div class="rkh"><span class="rkb">${placing ? '❔' : t[2]}</span><div class="rkn">${placing ? esc(T('배치 중')) + ' (' + k.games + '/5)' : esc(T(t[1]))}<small>${placing ? '' : fmt(k.rating) + ' · ' + (k.pos ? k.pos + esc(T('위')) : '')}</small></div></div>
-    <div class="rkg"><div><b>${k.w}</b>${esc(T('승'))}</div><div><b>${k.d}</b>${esc(T('무'))}</div><div><b>${k.l}</b>${esc(T('패'))}</div><div><b>${k.peak ? fmt(k.peak) : '-'}</b>${esc(T('최고 점수'))}</div></div>
-    <p class="mt" style="margin:10px 0 0">${esc(T('이번 시즌 전적이에요.'))}</p></section>`;
+function cmpCard() {
+  if (who.mine || !me || me.now.songs < 5 || st.now.songs < 5) return '';
+  const rows = ['proc', 'stam', 'tech'].map(a => {
+    const d = Number(me.now[a].avg) - Number(st.now[a].avg), c = d > 0.5 ? 'up' : d < -0.5 ? 'dn' : '', w = d > 0.5 ? T('내가 앞섬') : d < -0.5 ? T('상대가 앞섬') : T('비슷함');
+    return `<div class="ax2"><span class="n">${esc(T(AXN[a]))}</span><span class="mt">${esc(w)}</span><b class="${c}">${esc(T('평균'))} ${d > 0 ? '+' : ''}${f1(d)}</b></div>`;
+  }).join('');
+  return `<section class="card" style="border-color:var(--ac)"><h2>${esc(T('나와 비교'))} <small>${esc(T('내 체급'))} ${esc(me.now.total.label || '–')} · ${esc(T('평균'))} ${f1(me.now.total.avg)}${esc(T('점'))}</small></h2><div class="b">${rows}</div></section>`;
 }
-async function openAxis(k) {
-  const box = document.getElementById('axb-' + k); if (!box) return;
-  if (box.dataset.open === '1') { box.dataset.open = ''; box.innerHTML = ''; return; }
-  box.dataset.open = '1'; box.innerHTML = '<div class="mt" style="margin-top:8px">…</div>';
-  try {
-    const l = await rpc('player_axis', { p_profile: who.id, p_axis: k, p_limit: 20 });
-    box.innerHTML = `<div class="axh">${esc(T(AXN[k]))} · ${esc(T('상위 곡'))}</div>` + (l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span></li>`).join('')}</ul>` : `<div class="mt">${esc(T('아직 기록이 없어요.'))}</div>`);
-  } catch (e) { box.innerHTML = `<div class="mt">${esc(e.message || e)}</div>`; }
+function abilityCard() {
+  const n = st.now, cmp = !who.mine && me && me.now.songs >= 5;
+  const rows = ['proc', 'stam', 'tech'].map(a => {
+    const x = n[a], c = GCOL[x.label] || ['#5b6a94', '#3b4770'], avg = Number(x.avg) || 0;
+    return `<div class="axr"><span class="n">${esc(T(AXN[a]))}</span><div class="tr"><i style="width:${Math.min(100, avg).toFixed(1)}%;background:linear-gradient(90deg,${c[0]},${c[1]})"></i>${cmp ? `<u style="left:${Math.min(100, Number(me.now[a].avg) || 0).toFixed(1)}%"></u>` : ''}</div><span class="v">${x.n ? glB(x.label) + ' <b>' + f1(avg) + '</b>' : '<span class="mt">–</span>'}</span></div>`;
+  }).join('');
+  return `<section class="card"><h2>${esc(T('능력치'))} <small>${esc(T('상위 50곡 평균'))}${cmp ? ' · ' + esc(T('흰 선 = 내 평균')) : ''}</small></h2><div class="b">${rows}
+    <div class="mt" style="margin-top:6px">${esc(T('축 점수'))}: ${['proc', 'stam', 'tech'].map(a => esc(T(AXN[a])) + ' ' + fmtN(n[a].score)).join(' · ')}</div></div></section>`;
+}
+function trendCard() {
+  const s = st.series || []; if (s.length < 2) return '';
+  const a = Number(s[0].total) || 0, z = Number(s[s.length - 1].total) || 0;
+  return `<section class="card"><h2>${esc(T('체급 점수 추이'))} <small>${esc(T('30일 간격'))}</small></h2><div class="b">${spark(s)}<div class="mt" style="display:flex;justify-content:space-between"><span>${fmtN(a)}${esc(T('점'))}</span><span>${esc(T('지금'))} ${fmtN(z)}${esc(T('점'))}</span></div></div></section>`;
+}
+function recBody() {
+  const l = recCache[recAx];
+  if (!l) return '<div class="mt">…</div>';
+  if (!l.length) return `<div class="mt">${esc(T('아직 기록이 없어요.'))}</div>`;
+  const sh = recAll ? l : l.slice(0, 5);
+  return sh.map((x, i) => `<div class="row"><span class="rn">${i + 1}</span><div class="t"><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><small>${esc(T(x.diff === 'ura' ? '우라' : '오니'))} · ${f1(x.acc)}%</small></div><div class="r">${glB(x.grade)}<b>${f1(x.score)}</b></div></div>`).join('')
+    + (l.length > 5 ? `<button class="more" id="more">${esc(T(recAll ? '접기' : '더 보기'))} ${recAll ? '▴' : '▾'}</button>` : '');
+}
+function recCard() {
+  return `<section class="card"><h2>${esc(T('최고 기록'))} <small>${esc(T('곡 점수 = 등급 점수 × 정확도'))}</small></h2>
+    <div class="tabs">${['proc', 'stam', 'tech'].map(a => `<button class="tb${a === recAx ? ' on' : ''}" data-ra="${a}">${esc(T(AXN[a]))}</button>`).join('')}</div><div class="b" id="recb">${recBody()}</div></section>`;
+}
+async function loadRec() {
+  const box = document.getElementById('recb'); if (!box) return;
+  if (!recCache[recAx]) {
+    box.innerHTML = recBody(); const ax = recAx;
+    try { recCache[ax] = await rpc('player_axis', { p_profile: who.id, p_axis: ax, p_limit: 20 }); } catch (e) { box.innerHTML = `<div class="mt">${esc(e.message || e)}</div>`; return; }
+    if (ax !== recAx) return;
+  }
+  box.innerHTML = recBody(); const m = document.getElementById('more'); if (m) m.onclick = () => { recAll = !recAll; loadRec(); };
 }
 function showPlayer() {
-  const eq = (who.titles || []).map(id => window.SRTITLES.byId(id)).filter(Boolean);
-  $ttl.textContent = who.name;
-  $app.className = '';
-  $app.innerHTML = `<section class="card"><div class="me">${srAv(who, 64, 'pfav')}<div class="nm"><b>${esc(who.name)}</b>${who.mine ? `<em class="devtag">${esc(T('나'))}</em>` : ''}</div></div>
-    ${eq.length ? `<div class="eqh">${esc(T('장착된 명예 칭호'))}</div><div class="eq ro">${eq.map(t => chip(t, T, 'on', 'span', '')).join('')}</div>` : ''}
-    <div style="margin-top:12px"><a href="player.html" style="color:#9fb0ff;font-size:13px;font-weight:700;text-decoration:none">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html" style="color:#9fb0ff;font-size:13px;font-weight:700;text-decoration:none">${esc(T('내 프로필 꾸미기'))}</a>` : ''}</div></section>
-  ${rankCard()}${playerCard()}
-  <p class="pnote">${esc(T('공개되는 정보만 보여요. 제출한 사진과 상세 기록은 공개되지 않아요.'))}</p>`;
-  $app.querySelectorAll('.rdax').forEach(g => { g.onclick = () => openAxis(g.dataset.ax); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAxis(g.dataset.ax); } }; });
+  $ttl.textContent = who.name; $app.className = ''; document.querySelector('main').style.maxWidth = '960px';
+  const hasData = st.now.songs > 0;
+  $app.innerHTML = headCard() + cmpCard() + (hasData ? `<div class="cols"><div>${abilityCard()}${trendCard()}</div><div>${recCard()}</div></div>` : `<p class="mt" style="text-align:center">${esc(T('아직 기록이 없어요.'))}</p>`)
+    + `<p class="pnote">${esc(T('공개되는 정보만 보여요. 제출한 사진과 상세 기록은 공개되지 않아요.'))}</p>`;
+  $app.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { recAx = b.dataset.ra; recAll = false; $app.querySelectorAll('[data-ra]').forEach(x => x.classList.toggle('on', x === b)); loadRec(); });
+  if (hasData) loadRec();
 }
 let sTok = 0, myId = null, tab = 'total';
 const TABS = [['total', '체급 종합'], ['proc', '처리'], ['stam', '체력'], ['tech', '테크'], ['rank', '랭크 매치'], ['find', '검색']];
@@ -262,7 +294,9 @@ function showSearch(q0) {
       if (/not found/.test(e.message || '')) { $app.className = 'msg'; $app.innerHTML = esc(T('찾을 수 없는 플레이어예요.')) + '<br><a href="player.html">' + esc(T('다른 플레이어 찾기')) + '</a>'; return; }
       throw e;
     }
-    st = who; showPlayer();
+    st = who;
+    const [pp, mm] = await Promise.all([rpc('player_pos', { p_profile: id }).catch(() => null), who.mine ? null : rpc('player_public', { p_profile: myId }).catch(() => null)]);
+    posI = pp; me = mm; showPlayer();
   } catch (e) { $app.className = 'msg'; $app.textContent = T('불러오지 못했어요. patch79.sql 이 적용됐는지 확인해 주세요.') + ' ' + (e.message || e); }
 })();
 </script></body></html>
