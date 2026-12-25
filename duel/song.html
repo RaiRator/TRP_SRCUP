@@ -75,20 +75,27 @@ main{max-width:980px}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .info>div{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.info small{display:block;color:var(--dim);font-size:13px}.info b{font-size:16px}
 .sec{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}.sec h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sec h3 small{color:var(--dim);font-size:13px;font-weight:600}
-.top1{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:linear-gradient(120deg,rgba(255,213,74,.14),rgba(109,124,255,.1));border:1px solid rgba(255,213,74,.4);margin-bottom:10px;cursor:pointer;text-align:left;width:100%;color:var(--tx);font:inherit}
-.top1 .k{font-size:30px;font-weight:900;color:#ffd54a}.top1 .nm{flex:1;min-width:0}.top1 .nm b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top1 .nm small{color:var(--dim);font-size:13px}
-.top1 .ac{text-align:right}.top1 .ac b{font-size:26px;font-weight:900}.top1 .ac small{display:block;color:var(--dim);font-size:13px}
-.lh,.lr{display:grid;grid-template-columns:44px minmax(0,1fr) 84px 54px 54px 90px;gap:8px;align-items:center;padding:0 10px}
-.lh{height:32px;color:var(--dim);font-size:13px;font-weight:800;border-bottom:1px solid var(--bd)}.lh span:nth-child(n+3){text-align:right}
-.lr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 84px 54px 54px 90px;gap:8px;align-items:center;padding:0 10px;min-height:46px;width:100%;border-bottom:1px solid rgba(38,51,90,.55);cursor:pointer;font-size:14px}
+.top1{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,rgba(255,213,74,.14),rgba(109,124,255,.1));border:1px solid rgba(255,213,74,.4);margin-bottom:12px;cursor:pointer;text-align:left;width:100%;color:var(--tx);font:inherit}
+.mylab{margin:16px 2px 6px;color:var(--dim);font-size:13px;font-weight:800}.mylab b{color:#fff}
+.pin{display:inline-block;padding:0 8px;border-radius:6px;background:#3d8fc4;color:#fff;font-size:11px;font-weight:800;line-height:18px}
+.top1.mine1{background:linear-gradient(120deg,rgba(109,124,255,.2),rgba(160,107,255,.1));border-color:rgba(109,124,255,.55);margin-bottom:0}.noMe{margin:0 0 10px}.top1.mine1 .k{color:#a9b4ff}
+.t1l{display:flex;align-items:center;gap:12px;min-width:0}.top1 .k{font-size:30px;font-weight:900;color:#ffd54a}.top1 .nm{min-width:0}.top1 .nm b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top1 .nm small{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:2px}
+.t1r{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+.cn small{display:block;color:var(--dim);font-size:12px;font-weight:800;letter-spacing:.02em}.cn b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.cn.big b{font-size:28px;font-weight:900}
+.cn.g b,.n.g,.lh .g{color:#4fc3ff}.cn.o b,.n.o,.lh .o{color:#8ae65c}.cn.m b,.n.m,.lh .m{color:#ff6b6b}.cn.pp b{font-size:15px;color:#c9d3f2}
+.sc{display:inline-block;padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#fff;font-size:11px;font-weight:800;line-height:18px;white-space:nowrap}
+.lh,.lr{display:grid;grid-template-columns:42px minmax(0,1fr) 76px 52px 44px 48px 52px 52px 52px 52px 96px;gap:8px;align-items:center;padding:0 10px}
+.lh{height:32px;color:var(--dim);font-size:12px;font-weight:800;border-bottom:1px solid var(--bd)}.lh span:nth-child(n+3){text-align:right}.lh span:last-child{text-align:left}
+.lr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:42px minmax(0,1fr) 76px 52px 44px 48px 52px 52px 52px 52px 96px;gap:8px;align-items:center;padding:0 10px;min-height:48px;width:100%;border-bottom:1px solid rgba(38,51,90,.55);cursor:pointer;font-size:14px}
 .lr:nth-child(even){background:rgba(24,34,61,.5)}.lr:hover{background:rgba(109,124,255,.12)}.lr.me2{background:rgba(109,124,255,.22);box-shadow:inset 3px 0 0 var(--ac)}
 .lr .k{font-weight:900;color:#c9d3f2}.lr.t2 .k{color:#cfd8e6}.lr.t3 .k{color:#e0a070}
-.lr .p{display:flex;align-items:center;gap:8px;min-width:0}.lr .p b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lr .n{text-align:right;font-variant-numeric:tabular-nums;color:#c9d3f2}.lr .n.key{font-weight:900;color:#fff}.lr .n.d{color:var(--dim);font-size:13px}
+.lr .p{display:flex;align-items:center;gap:8px;min-width:0}.lr .pn{min-width:0;display:block}.lr .pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lr .sub{display:none;color:var(--dim);font-size:12px}
+.lr .n{text-align:right;font-variant-numeric:tabular-nums;color:#c9d3f2}.lr .n.key{font-weight:900;color:#fff}.lr .n.d{color:var(--dim);font-size:13px}.lr .n.sp{color:#aab3cc;font-size:13px}.lr .so{text-align:left}
 .pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 0}.pgr button{min-width:38px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--bd);background:var(--panel2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}.pgr button.on{background:var(--ac);border-color:var(--ac)}.pgr button:disabled{opacity:.35}.pgr i{color:var(--dim);font-style:normal;align-self:center}
 .mine{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.mine .big{font-size:28px;font-weight:900}.mine small{display:block;color:var(--dim);font-size:13px}
-@media(max-width:640px){.hero h2{font-size:21px}.g3 b{font-size:26px}.lh,.lr{grid-template-columns:34px minmax(0,1fr) 72px 56px;gap:6px;padding:0 6px}.lh span:nth-child(5),.lr .n.x:nth-child(5){display:none}.top1{padding:10px;gap:10px}.top1 .k{font-size:24px}.top1 .ac b{font-size:21px}}
-</style><link rel="stylesheet" href="../hub/tokens.css?v=20261225i">
+@media(max-width:900px){.lh,.lr{grid-template-columns:34px minmax(0,1fr) 72px;gap:6px;padding:0 6px}.lh .x,.lr .x{display:none}.lr .sub{display:block}.top1{flex-direction:column;align-items:stretch;gap:10px;padding:12px}.t1r{justify-content:space-between;gap:10px}.top1 .k{font-size:24px}.cn.big b{font-size:23px}}
+@media(max-width:640px){.hero h2{font-size:21px}.g3 b{font-size:26px}}
+</style><link rel="stylesheet" href="../hub/tokens.css?v=20261225j">
 </head><body>
 <header><a class="bk" href="javascript:history.length>1?history.back():location.href='songs.html'" aria-label="뒤로">←</a><h1 id="ttl">곡 정보</h1><div class="rt"><a id="lg" href="../hub/" aria-label="SRCUP 허브" style="display:inline-flex;align-items:center;text-decoration:none"></a><span id="sw"></span></div></header>
 <main><div id="err"></div><div id="app" class="msg">불러오는 중…</div></main>
@@ -103,7 +110,7 @@ main{max-width:980px}
 <script src="js/grades.js"></script>
 <script>
 if (window.SRI) SRI.add({
-  '곡 정보': ['Song info', '曲情報'], '수록 환경': ['Platforms', '収録環境'], '카테고리': ['Category', 'カテゴリ'], '노트 수': ['Notes', 'ノーツ数'], '서열': ['Tier', '序列'],
+  '곡 정보': ['Song info', '曲情報'], '량': ['Great', '良'], '가': ['OK', '可'], '불가': ['Miss', '不可'], '출처': ['Source', '出所'], '곡 점수': ['Song score', '曲スコア'], '기록 도전': ['Record challenge', '記録チャレンジ'], '랭크 매치': ['Rank match', 'ランクマッチ'], '수록 환경': ['Platforms', '収録環境'], '카테고리': ['Category', 'カテゴリ'], '노트 수': ['Notes', 'ノーツ数'], '서열': ['Tier', '序列'],
   '곡 등급': ['Song grades', '曲グレード'], '리더보드': ['Leaderboard', 'リーダーボード'], '내 기록': ['My record', '自分の記録'], '순위': ['Rank', '順位'], '플레이어': ['Player', 'プレイヤー'],
   '정확도': ['Accuracy', '精度'], '기록한 사람': ['players', '人'], '아직 이 곡의 기록이 없어요.': ['No records for this song yet.', 'この曲の記録はまだありません。'],
   '이전': ['Prev', '前へ'], '다음': ['Next', '次へ'], '내 순위로': ['My rank', '自分の順位へ'], '날짜': ['Date', '日付'],
@@ -127,7 +134,7 @@ const PLN = { NAC: '아케이드', DF: '콘솔', NS2: 'Switch2' };
 const AXN = { proc: '처리', stam: '체력', tech: '테크' };
 const lang = () => (window.SRI && SRI.lang) || 'ko';
 const nameOf = r => lang() === 'ko' ? (r.title_ko || r.title) : lang() === 'en' ? (r.title_en || r.title) : r.title;
-let song = null, diff = 'oni', page = 1, board = null, myId = null;
+let song = null, diff = 'oni', page = 1, board = null, myId = null, myP = null;
 function pager(pg, last) {
   if (last <= 1) return '';
   const a = [...new Set([1, last, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(x => x >= 1 && x <= last))].sort((x, y) => x - y); let h = `<button data-pg="${pg - 1}" ${pg <= 1 ? 'disabled' : ''}>‹ ${esc(T('이전'))}</button>`, pv = 0;
@@ -136,14 +143,33 @@ function pager(pg, last) {
 }
 const fmtD = t => { try { return new Date(t).toLocaleDateString(SRI.loc || undefined, { month: 'numeric', day: 'numeric' }); } catch (_) { return ''; } };
 const dtxt = x => (x.miss ?? '–') + ' / ' + (x.bad ?? '–');
+const GP = { F: 65, E: 70, D: 75, C: 80, B: 85, 'B+': 87.5, A: 90, 'A+': 92.5, S: 95, 'S+': 97.5, SS: 100 };
+const SRCN = { drill: ['기록 도전', '#3ec8d8'], rank: ['랭크 매치', '#ff6a4d'], room: ['사설방', '#a06bff'] };
+function stats(x) {
+  const n = board.notes, has = x.miss != null && x.bad != null && n;
+  return { good: has ? n - x.miss - x.bad : null, ok: has ? x.miss : null, ng: has ? x.bad : null, sc: ['proc', 'stam', 'tech'].map(k => board.g && GP[board.g[k]] != null ? (GP[board.g[k]] * Number(x.acc) / 100).toFixed(1) : '–') };
+}
+const srcChip = s => { const o = SRCN[s]; return o ? `<span class="sc" style="--c:${o[1]}">${esc(T(o[0]))}</span>` : ''; };
 function lbHtml() {
   if (!board) return '<div class="msg" style="padding:20px 0">…</div>';
   if (!board.rows.length) return `<div class="mt" style="color:var(--dim);padding:12px 0">${esc(T('아직 이 곡의 기록이 없어요.'))}</div>`;
   const last = Math.max(1, Math.ceil(board.total / board.size)), rows = board.rows, f = page === 1 ? rows[0] : null, rest = page === 1 ? rows.slice(1) : rows;
-  const top = f ? `<button class="top1" data-id="${esc(f.id)}"><span class="k">#1</span>${srAv(f, 52)}<span class="nm"><b>${esc(f.name)}</b><small>${esc(fmtD(f.at))}</small></span><span class="ac"><b>${Number(f.acc).toFixed(2)}%</b><small>${esc(T('가/불가'))} ${dtxt(f)}</small></span></button>` : '';
-  const row = x => `<button class="lr${x.rank <= 3 ? ' t' + x.rank : ''}${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span><span class="p">${srAv(x, 30)}<b>${esc(x.name)}</b></span><span class="n key">${Number(x.acc).toFixed(2)}%</span><span class="n x d">${dtxt(x)}</span><span class="n x d">${esc(fmtD(x.at))}</span></button>`;
-  const head = `<div class="lh"><span>${esc(T('순위'))}</span><span>${esc(T('플레이어'))}</span><span>${esc(T('정확도'))}</span><span>${esc(T('가/불가'))}</span><span>${esc(T('날짜'))}</span></div>`;
-  return top + (rest.length ? `<div>${head}${rest.map(row).join('')}</div>` : '') + pager(page, last);
+  const cnt = (s, cls, lab) => `<div class="cn ${cls}"><small>${esc(T(lab))}</small><b>${s ?? '–'}</b></div>`;
+  const card = (f, lab, cls) => { const s = stats(f);
+    return `<button class="top1 ${cls}" data-id="${esc(f.id)}"><div class="t1l"><span class="k">${lab || '#' + f.rank}</span>${srAv(f, 56)}<span class="nm"><b>${esc(f.name)}</b><small>${cls === 'mine1' ? `<span class="pin">${esc(T('내 기록'))}</span>` : ''}${esc(fmtD(f.at))} ${srcChip(f.src)}</small></span></div>
+      <div class="t1r"><div class="cn big"><small>${esc(T('정확도'))}</small><b>${Number(f.acc).toFixed(2)}%</b></div>${cnt(s.good, 'g', '량')}${cnt(s.ok, 'o', '가')}${cnt(s.ng, 'm', '불가')}
+      <div class="cn pp"><small>${esc(T('곡 점수'))}</small><b>${s.sc.join(' · ')}</b></div></div></button>`; };
+  const top = f ? card(f, '', 'first') : '';
+  const noMe = !board.me ? `<div class="mt" style="color:var(--dim);font-size:14px;margin-top:2px">${esc(T('아직 기록이 없어요. 랜덤 선곡의 기록 도전으로 제출하면 여기 올라가요.'))}</div>` : '';
+  const mine = board.me && myP ? card(Object.assign({}, myP, board.me, { id: myId }), '#' + board.me.rank, 'mine1') : '';
+  const row = x => {
+    const s = stats(x);
+    return `<button class="lr${x.rank <= 3 ? ' t' + x.rank : ''}${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span><span class="p">${srAv(x, 30)}<span class="pn"><b>${esc(x.name)}</b><small class="sub">${s.good ?? '–'} / ${s.ok ?? '–'} / ${s.ng ?? '–'}</small></span></span>
+      <span class="n key">${Number(x.acc).toFixed(2)}%</span><span class="n g x">${s.good ?? '–'}</span><span class="n o x">${s.ok ?? '–'}</span><span class="n m x">${s.ng ?? '–'}</span>
+      <span class="n x sp">${s.sc[0]}</span><span class="n x sp">${s.sc[1]}</span><span class="n x sp">${s.sc[2]}</span><span class="n d x">${esc(fmtD(x.at))}</span><span class="n x so">${srcChip(x.src)}</span></button>`;
+  };
+  const head = `<div class="lh"><span>${esc(T('순위'))}</span><span>${esc(T('플레이어'))}</span><span>${esc(T('정확도'))}</span><span class="x g">${esc(T('량'))}</span><span class="x o">${esc(T('가'))}</span><span class="x m">${esc(T('불가'))}</span><span class="x">${esc(T('처리'))}</span><span class="x">${esc(T('체력'))}</span><span class="x">${esc(T('테크'))}</span><span class="x">${esc(T('날짜'))}</span><span class="x">${esc(T('출처'))}</span></div>`;
+  return top + (mine || noMe) + (rest.length ? `<div style="margin-top:12px">${head}${rest.map(row).join('')}</div>` : '') + pager(page, last);
 }
 function draw() {
   const [cat, col] = catOf(song.category), lv = song[diff], g = SRG.get(song.song_no, diff), nm = nameOf(song);
@@ -156,7 +182,6 @@ function draw() {
   <div class="dtabs"><button class="dt oni${diff === 'oni' ? ' on' : ''}" data-d="oni" ${song.oni == null ? 'disabled' : ''}>${esc(T('오니'))} ★${song.oni ?? '–'}</button><button class="dt ura${diff === 'ura' ? ' on' : ''}" data-d="ura" ${song.ura == null ? 'disabled' : ''}>${esc(T('우라'))} ★${song.ura ?? '–'}</button></div>
   <div class="info"><div><small>${esc(T('서열'))}</small><b>${rk ? esc(rk) : '–'}</b></div><div><small>${esc(T('노트 수'))}</small><b>${g && g.notes ? g.notes : '–'}</b></div><div><small>${esc(T('기록한 사람'))}</small><b>${board ? board.total : '–'}</b></div></div>
   ${g ? `<div class="g3">${['proc', 'stam', 'tech'].map(a => `<div><small>${esc(T(AXN[a]))}</small><b style="color:${GRADE_COL[g[a]] || '#fff'}">${esc(g[a] || '–')}</b></div>`).join('')}</div>` : ''}
-  <section class="sec"><h3>${esc(T('내 기록'))}</h3>${me ? `<div class="mine"><div><small>${esc(T('순위'))}</small><span class="big">#${me.rank}</span></div><div><small>${esc(T('정확도'))}</small><span class="big">${Number(me.acc).toFixed(2)}%</span></div><div><small>${esc(T('가/불가'))}</small><span class="big">${dtxt(me)}</span></div></div>` : `<div style="color:var(--dim);font-size:14px">${esc(T('아직 기록이 없어요. 랜덤 선곡의 기록 도전으로 제출하면 여기 올라가요.'))}</div>`}</section>
   <section class="sec"><h3>${esc(T('리더보드'))}${me ? `<button class="fc" id="gome">${esc(T('내 순위로'))}</button>` : ''}</h3><div id="lb">${lbHtml()}</div><p class="note">${esc(T('검수가 끝난 기록만 올라가요. 기록 도전·랭크 매치·사설방 제출이 모두 포함돼요.'))} ${esc(T('곡 점수 = 등급 점수 × 정확도로 체급에 반영돼요. 같은 정확도면 먼저 낸 사람이 위예요.'))}</p></section>
   <a class="more" href="songs.html" style="text-align:center;text-decoration:none;line-height:44px">${esc(T('곡 목록으로'))}</a>`;
   $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = b.dataset.d; page = 1; history.replaceState(null, '', `song.html?no=${song.song_no}&d=${diff}`); load(); });
@@ -177,7 +202,7 @@ async function load(keep) {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { $app.className = ''; $app.innerHTML = '<div class="sec"><a href="./" style="color:#8fa0ff">' + esc(T('사설방에서 로그인해 주세요.')) + '</a></div>'; return; }
-    const { data: p, error } = await sb.from('profiles').select('id,status,role').eq('id', session.user.id).single(); if (error) throw error; myId = p.id;
+    const { data: p, error } = await sb.from('profiles').select('id,status,role,display_name,avatar_url,avatar_deco,show_deco,frame_id').eq('id', session.user.id).single(); if (error) throw error; myId = p.id; myP = { name: p.display_name, avatar_url: p.avatar_url, avatar_deco: p.avatar_deco, show_deco: p.show_deco, frame_id: p.frame_id };
     if (window.srSite && await srSite(sb, p.role, $app)) return;
     if (p.status !== 'approved') { $app.className = ''; $app.innerHTML = '<div class="sec">이용 가능한 상태가 아니에요.</div>'; return; }
     const sp = new URLSearchParams(location.search), no = +sp.get('no'); diff = sp.get('d') === 'ura' ? 'ura' : 'oni';
@@ -187,5 +212,5 @@ async function load(keep) {
     await SRG.load(sb); await load();
   } catch (e) { $err.textContent = (e && e.message) || String(e); $app.innerHTML = ''; }
 })();
-</script><script src="../hub/nav.js?v=20261225i"></script>
+</script><script src="../hub/nav.js?v=20261225j"></script>
 </body></html>
