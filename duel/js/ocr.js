@@ -112,7 +112,10 @@
   window.SROcr = {
     read,
     // 읽은 값과 입력값(점수·가·불가)이 모두 맞고 良+可+不可 = 노트 수이면 true. 못 읽거나 애매하면 false(운영진 확인으로 넘어감).
-    check: async function (file, notes, ok, ng, score) {
+    check: function (file, notes, ok, ng, score) {   // 25초 안에 못 끝나면 사람 확인으로 넘김 (모바일에서 멈추지 않게)
+      return Promise.race([window.SROcr._check_inner(file, notes, ok, ng, score), new Promise(r => setTimeout(() => r(false), 25000))]);
+    },
+    _check_inner: async function (file, notes, ok, ng, score) {
       try {
         const good = notes - ok - ng; if (!(notes > 0) || good < 0 || ok < 0 || ng < 0) return false;
         const sS = score > 0 ? String(score) : '';

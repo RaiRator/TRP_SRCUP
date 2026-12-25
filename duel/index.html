@@ -62,6 +62,12 @@
 <script src="js/filter.js?v=20261225a"></script>
 <script src="js/refresh.js?v=20261225a"></script>
 <script src="js/wire.js?v=20261225a"></script>
+<script>
+// 불러오기가 12초 넘게 끝나지 않으면 이유와 새로고침 버튼을 보여 줍니다.
+(function(){var last='';window.addEventListener('error',function(e){last=(e.message||'error')+(e.filename?' @'+e.filename.split('/').pop()+':'+e.lineno:'')});window.addEventListener('unhandledrejection',function(e){last=String(e.reason&&e.reason.message||e.reason)});
+setTimeout(function(){var a=document.getElementById('app');if(!a||!a.querySelector('.loading'))return;
+a.innerHTML='<div style="padding:18px;line-height:1.7;text-align:center"><b>불러오기가 오래 걸리고 있어요</b><div style="margin:8px 0;font-size:13px;opacity:.8;word-break:break-all">'+(last?String(last).replace(/[<>&]/g,'')+'<br>':'')+'네트워크가 불안정하거나 오래된 화면이 남아 있을 수 있어요.</div><button onclick="location.reload()" style="min-height:46px;padding:0 20px;border-radius:12px;border:0;font-weight:800;background:#6d7cff;color:#fff">새로고침</button> <button onclick="location.href=location.pathname" style="min-height:46px;padding:0 20px;border-radius:12px;border:1px solid #26335a;background:transparent;color:inherit;font-weight:700">로비로</button></div>';},12000);})();
+</script>
 <script src="js/main.js?v=20261225a"></script>
 <script src="../hub/nav.js"></script>
 <script>

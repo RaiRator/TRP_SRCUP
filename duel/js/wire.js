@@ -1,3 +1,5 @@
+// 모바일에서 네트워크·사진 처리가 멈춰도 버튼이 영원히 잠기지 않도록 시간 제한
+const withTO = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error('시간이 오래 걸려요. 네트워크를 확인하고 다시 눌러 주세요. (사진이 올라갔다면 다시 올리지 않아요)')), ms))]);
 function evText(e, pname) {
   const who = e.actor ? pname(e.actor) : '';
   return ({ joined: T('{0} 입장', who), host_left: T('방장이 나감'), left: T('{0} 나감', who), host_transferred: T('방장 변경'), kicked: T('{0} 이(가) 강퇴함', who), rerolled: T('곡 리롤됨 ({0})', songName((e.payload||{}).song_no)), reroll_vote: T('{0} 리롤 찬성', who), game_started: T('경기 시작'), slot: '', song_revealed: T('곡 공개 ({0})', songName((e.payload||{}).song_no)), submitted: T('{0} 제출', who), reported: T('{0} 신고', who), finished: T('경기 종료'), void: T('경기 무효'), picks_started: T('선곡 시작'), seat_moved: T('자리 변경'), spectating: T('관전으로 전환'), ready_changed: T('준비 변경'), idle_closed: T('1시간 동안 조작이 없어 방이 닫힘'), queue_added: T('대기열에 곡 추가'), queue_removed: T('대기열에서 곡 취소'), settings_changed: T('방 설정 변경'), picked: T('{0} 선곡 완료', who), forfeit: T('{0} 곡 미선택 (패배)', who), report_resolved: T('운영진 신고 처리') })[e.type] || e.type;
@@ -68,11 +70,11 @@ function wire(room, sl) {
       if (g('ph')._up && g('ph')._up.file === file) path = g('ph')._up.path;
       else {
         path = `${me.id}/${roomId}_${ord}_${Date.now()}.jpg`;
-        const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
+        const up = await withTO(sb.storage.from('results').upload(path, await withTO(shrink(file), 30000), { upsert: false, contentType: 'image/jpeg' }), 60000);
         if (up.error) throw up.error;
         g('ph')._up = { file, path };
       }
-      const { error } = await sb.rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: gd, p_ok: ok, p_ng: ng });
+      const { error } = await withTO(Promise.resolve(sb.rpc('submit_result', { p_room: roomId, p_ord: Number(ord), p_photo: path, p_score: score, p_good: gd, p_ok: ok, p_ng: ng })), 30000);
       if (error) throw error;
       if (ok !== null && ng !== null && window.SROcr) (async () => { // 사진 속 良·가·불가가 맞으면 운영진 확인 없이 반영
         let st = 'review';
