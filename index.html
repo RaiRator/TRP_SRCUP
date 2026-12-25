@@ -1017,6 +1017,28 @@
 .filter-panel.fp-shut > :not(.fp-bar){display:none!important}
 .filter-panel.fp-shut{padding:0;background:none;border:0}
 .stage .pool-select,.stage .filter-panel{margin-top:14px}
+
+/* 모바일·사용 편의 정돈 */
+button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stage .pool-select,.stage .filter-panel{box-shadow:none;background:transparent;border:0;padding:0;max-width:none}
+.stage .pool-select{flex-direction:column;align-items:stretch;gap:8px}
+.stage .pool-toggle{display:flex;gap:6px}
+.stage .pool-toggle button{flex:1;min-height:44px;font-size:14px}
+.stage .filter-panel .filter-row{padding:6px 0}
+.stage .goal-section{width:100%}
+.drum-hint{text-align:center}
+@media (max-width:520px){
+  .stage{padding:22px 14px 18px;gap:16px;border-radius:16px}
+  .stage .pool-select .pool-label{display:none}
+  .btn-small{min-height:40px;padding:6px 12px;font-size:14px!important}
+  .goal-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  .goal-item{padding:10px 6px;text-align:center}
+  .goal-header{flex-wrap:wrap}
+  .meta-row{font-size:14px}
+  .share-row .btn-small{width:100%}
+  .history{padding-bottom:calc(24px + 64px)}
+  footer,#footerNote{font-size:13px;padding:0 4px 20px}
+}
 </style>
 <link rel="stylesheet" href="hub/tokens.css">
 </head>
@@ -3843,6 +3865,10 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+</script>
+
+<script>
+(function(){var b=document.getElementById('drumBtn');if(b)b.addEventListener('click',function(){try{if(navigator.vibrate)navigator.vibrate(18);}catch(_){}});})();
 </script>
 <script src="hub/nav.js"></script>
 </body>
