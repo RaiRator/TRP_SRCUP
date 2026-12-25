@@ -84,7 +84,7 @@ async function refreshRoom() {
     // 지금 할 일 안내
     let g = null;
     const full2 = players.length === 2;
-    const canStart = players.length >= 2, others = players.filter(p => p.profile_id !== room.host_id), allReady = others.every(p => p.status === 'ready'), me_p = players.find(p => p.profile_id === me.id), iReady = !!me_p && me_p.status === 'ready', canGo = canStart && allReady;
+    const canStart = players.length >= 1, others = players.filter(p => p.profile_id !== room.host_id), allReady = others.every(p => p.status === 'ready'), me_p = players.find(p => p.profile_id === me.id), iReady = !!me_p && me_p.status === 'ready', canGo = canStart && allReady;
     if (isSpec && !isHost) g = [T('관전 중입니다'), room.status === 'waiting' ? T('준비·시작 판정에서 빠져 있어요. 자리가 있으면 아래 "플레이어로 참가"로 돌아올 수 있어요.') : T('경기를 지켜볼 수 있어요. 점수는 제출하지 않아도 됩니다.')];
     else if (!amIn && !isSpec && room.status === 'waiting') g = [T('이 방에 참가할 수 있습니다'), T('아래 "이 방에 참가" 버튼을 누르세요.')];
     else if (room.status === 'waiting' && !canStart) g = [T('사람을 기다리는 중입니다'), T('친구에게 방 이름이나 코드(') + room.code + T(')를 알려 주세요. 로비의 열린 방 목록에도 보입니다.')];
@@ -159,6 +159,7 @@ async function refreshRoom() {
       }
     }
 
+    if (amIn && !isSpec && !isHost && room.status === 'waiting') h += `<button class="ghost btn-block" data-specgo="1" ${iReady ? 'disabled' : ''}>👀 ${esc(T('관전으로 전환'))}</button>${iReady ? `<div class="mute" style="text-align:center;font-size:13px">${esc(T('준비를 풀어야 전환할 수 있어요.'))}</div>` : ''}`;
     if (isSpec && room.status === 'waiting') h += pcBlock() ? `<div class="mute" style="text-align:center">${esc(T('PC에서는 관전만 할 수 있어요.'))}</div>` : '<button id="unspec" class="btn-block">🎮 플레이어로 참가</button>';
     if (!amIn && !isSpec && room.status === 'waiting') h += pcBlock() ? `<button id="rejoin" class="btn-block" data-spec="1" data-locked="${room.locked ? 1 : 0}">👀 ${esc(T('관전하기'))}</button>` : `<button id="rejoin" class="btn-block" data-locked="${room.locked ? 1 : 0}">이 방에 참가</button>`;
     if (!isHost && amIn) {
@@ -217,7 +218,7 @@ async function refreshRoom() {
       h += '</div>';
     }
     if (room.status === 'playing' && rounds.length) {
-      const curR = rounds[rounds.length - 1], setR = isFree ? [curR] : rounds, dl = new Date(curR.deadline_at).getTime(), everyoneIn = players.length >= 2 && setR.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
+      const curR = rounds[rounds.length - 1], setR = isFree ? [curR] : rounds, dl = new Date(curR.deadline_at).getTime(), everyoneIn = players.length >= 1 && setR.every(s => players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)));
       if (!everyoneIn && dl > now) h += `<div class="timerbar"><span class="mute">${isFree ? T('{0}번째 곡 남은 시간', curR.ord) : T('남은 시간 ({0}곡 합계)', nSongs)}</span><span class="big" data-dl="${new Date(dl).toISOString()}">&nbsp;</span></div>`;
     }
     if (preview) {
@@ -229,7 +230,7 @@ async function refreshRoom() {
     (room.status === 'done' || room.status === 'void' ? [] : rounds).forEach(s => {
       const left = new Date(s.deadline_at).getTime() - now, mine = subs.find(x => x.ord === s.ord && x.profile_id === me.id);
       h += `<div class="mute" style="margin-top:14px">${isFree ? s.ord + '번째 곡' : s.ord + ' / ' + nSongs + ' 곡째'}</div>` + songCard(s.song_no, s.difficulty, s.picked_by ? esc(pname(s.picked_by)) + ' 선곡' : '');
-      const allIn = players.length >= 2 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
+      const allIn = players.length >= 1 && players.every(p => subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id));
       const fin = room.status === 'done' || room.status === 'void' || left <= 0, accW = room.config.win === 'accuracy';
       const stOf = p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id); if (!x) return T('미제출'); if (x.forfeit) return T('기권'); return ((!x.photo_path && !x.purged_at) || (accW && (x.ok == null || x.ng == null))) ? T('부분 제출') : T('제출 완료'); };
       const prog = `<div class="prog">${players.map(p => { const x = subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id), st = !x ? 0 : x.forfeit ? 2 : 1; return `<div class="progrow"><span class="pn">${esc(pname(p.profile_id))}</span><span class="pst ${['wait', 'done', 'ff'][st]}">${esc(T(['⏳ 플레이 중', '✅ 제출 완료', '🏳️ 기권'][st]))}</span></div>`; }).join('')}</div>`;
