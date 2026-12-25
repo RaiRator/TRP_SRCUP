@@ -212,6 +212,7 @@ if (window.SRI) SRI.add({
   '(고른 환경 모두에 수록된 곡만 · 겹치는 곡)': ['(only songs included in ALL chosen ones)', '(選んだ環境すべてに収録された曲のみ)'],
   '아케이드': ['Arcade', 'アーケード'],
   '동더풀 (Steam)': ['Donderful (Steam)', 'ドンダフル(Steam)'],
+  '콘솔 (동더풀)': ['Console (Donderful)', 'コンソール(ドンダフル)'], '아케이드': ['Arcade', 'アーケード'], '스위치2': ['Switch 2', 'Switch 2'], '수록 환경': ['Platform', '収録環境'], '(고른 환경 모두에 있는 곡만)': ['(songs in ALL selected)', '(選んだ環境すべてに収録)'],
   '동더풀': ['Donderful', 'ドンダフル'],
   '스위치2': ['Switch 2', 'Switch 2'],
   '관전': ['Spectators', '観戦'],

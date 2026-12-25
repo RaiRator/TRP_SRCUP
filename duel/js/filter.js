@@ -26,7 +26,7 @@ function filterUI(f) {
   <div class="sl">레벨</div><div class="fchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => chip('lv', n, f.levels.includes(n), '★' + n)).join('')}</div>
   <div class="fgrs">${gr}</div>
   <div class="sl" style="margin-top:10px">카테고리</div><div class="fchips">${CATS.map(([k]) => chip('cat', k, f.cats.includes(k))).join('')}</div>
-  <div class="sl" style="margin-top:10px">수록 환경 <span class="mute">(고른 환경 모두에 수록된 곡만 · 겹치는 곡)</span></div><div class="fchips">${[['NAC', '아케이드'], ['DF', '동더풀 (Steam)'], ['NS2', '스위치2']].map(o => chip('plat', o[0], f.plat.includes(o[0]), o[1])).join('')}</div>
+  <div class="sl" style="margin-top:10px">수록 환경 <span class="mute">(고른 환경 모두에 수록된 곡만 · 겹치는 곡)</span></div><div class="fchips">${[['NAC', '아케이드'], ['DF', '콘솔 (동더풀)'], ['NS2', '스위치2']].map(o => chip('plat', o[0], f.plat.includes(o[0]), o[1])).join('')}</div>
   <div class="fcount mute" id="fcount">…</div>
   ${dirty ? '<button type="button" class="ghost" id="freset" style="margin-top:6px">조건 초기화</button>' : ''}`;
 }
