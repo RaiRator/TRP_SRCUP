@@ -34,7 +34,7 @@
   var DEV = (matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) ? 'mobile' : 'pc';
   var DN = { ko: { pc: 'PC', mobile: '모바일' }, en: { pc: 'PC', mobile: 'Mobile' }, ja: { pc: 'PC', mobile: 'モバイル' } }[lang];
   function devTag(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' · ' + d.map(function (x) { return DN[x]; }).join('+') : ''; }
-  function devChip(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' <i class="dv">' + d.map(function (x) { return DN[x]; }).join(' · ') + '</i>' : ''; }
+  function devChip(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' <i class="fr-dv">' + d.map(function (x) { return DN[x]; }).join(' · ') + '</i>' : ''; }
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function token() {
@@ -82,42 +82,42 @@
     '#srfr{position:fixed;z-index:95;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef1fb}',
     '#srfr *{box-sizing:border-box}#srfr button,#srfr a.ib{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0;height:auto;width:auto;margin:0;line-height:1.3;letter-spacing:0;text-transform:none;box-shadow:none}',
     '#srfr input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;padding:0;margin:0;flex:none;border-radius:3px;background:none;accent-color:#8B5CF6}',
-    '#srfr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;width:auto}#srfr .hd,#srfr .row,#srfr .flt{font-size:14px}',
-    '#srfr .bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#12141E;border:1px solid #2a2f4a;color:#dfe4f7;width:100%;text-align:left}',
-    '#srfr .bar b,#srfr .bar span{margin:0;padding:0;line-height:1.2;display:block}#srfr .bar b{font-weight:800;flex:none}#srfr .bar .badge{display:none}#srfr .bar .badge.on{display:inline-flex;line-height:18px}#srfr .bar{align-items:center}#srfr .bar .frsub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
-    '#srfr .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;flex:none}',
-    '#srfr .badge{min-width:18px;height:18px;border-radius:9px;background:#FF4D6D;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;flex:none}#srfr .badge.on{display:inline-flex}',
-    '#srfr .panel{display:none;flex-direction:column;background:#12141E;border:1px solid #2a2f4a;overflow:hidden}#srfr.open .panel{display:flex}',
-    '#srfr .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #232842}#srfr .hd b{flex:1;font-size:15px}',
-    '#srfr .ib,#srfr button.ib,#srfr a.ib{background:none;border:1px solid #2a2f4a;border-radius:8px;padding:4px 9px;font-size:12px;color:#c7cee6;display:inline-block}#srfr .ib:hover{border-color:#8B5CF6;color:#fff}',
-    '#srfr .tabs{display:flex;border-bottom:1px solid #232842}#srfr .tabs button{flex:1;background:none;border:0;padding:9px 2px;color:#8f99b8;font-size:13px;font-weight:700;border-bottom:2px solid transparent;position:relative}',
-    '#srfr .tabs button.on{color:#fff;border-bottom-color:#8B5CF6}#srfr .tabs .badge{margin-left:4px;vertical-align:1px}',
-    '#srfr .body{flex:1;min-height:0;overflow:auto;padding:6px 0}',
-    '#srfr .row{display:flex;align-items:center;gap:9px;padding:8px 12px}#srfr .row:hover{background:#181b2b}',
-    '#srfr .av{width:34px;height:34px;border-radius:50%;background:#232842 center/cover;flex:none;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8f99b8}',
-    '#srfr .av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#3ddc97;border:2px solid #12141E}',
-    '#srfr .nm{flex:1;min-width:0}#srfr .nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srfr .nm span{display:block;font-size:12px;color:#8f99b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '#srfr .dv{font-style:normal;font-size:10px;font-weight:700;color:#8f99b8;border:1px solid #2a2f4a;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:1px}',
-    '#srfr .nm span.act{color:#9ec3ff}',
-    '#srfr .ac{display:flex;gap:4px;flex:none}#srfr .pb,#srfr button.pb{background:linear-gradient(135deg,#8B5CF6,#3B82F6);border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff}#srfr .pb.g,#srfr button.pb.g{background:#232842;color:#c7cee6}',
-    '#srfr .empty{padding:26px 16px;text-align:center;color:#8f99b8;font-size:13px}',
-    '#srfr .srch{padding:8px 12px}#srfr .srch input,#srfr .cin input{width:100%;background:#0c0e16;border:1px solid #2a2f4a;border-radius:10px;padding:9px 11px;color:#eef1fb;font:inherit;font-size:14px;outline:0}',
-    '#srfr .srch input:not([type]):focus,#srfr .cin input:focus{border-color:#8B5CF6}',
-    '#srfr .flt{display:flex;align-items:center;gap:8px;padding:6px 12px;color:#a3adc9;font-size:13px}#srfr .flt label{flex:1}',
-    '#srfr .msgs{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
-    '#srfr .m{max-width:82%;padding:7px 11px;border-radius:12px;background:#232842;word-break:break-word;font-size:14px;align-self:flex-start}#srfr .m.me{align-self:flex-end;background:linear-gradient(135deg,#6d4fd8,#3b6fd6)}',
-    '#srfr .m a{color:#fff;font-weight:800;text-decoration:underline}',
-    '#srfr .cin{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #232842}#srfr .cin input{flex:1}',
-    '#srfr .set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .set label{line-height:1.3}',
-    '#srfr .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
+    '#srfr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;width:auto}#srfr .fr-hd,#srfr .fr-row,#srfr .fr-flt{font-size:14px}',
+    '#srfr .fr-bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#12141E;border:1px solid #2a2f4a;color:#dfe4f7;width:100%;text-align:left}',
+    '#srfr .fr-bar b,#srfr .fr-bar span{margin:0;padding:0;line-height:1.2;display:block}#srfr .fr-bar b{font-weight:800;flex:none}#srfr .fr-bar .fr-badge{display:none}#srfr .fr-bar .fr-badge.on{display:inline-flex;line-height:18px}#srfr .fr-bar{align-items:center}#srfr .fr-bar .frsub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
+    '#srfr .fr-dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;flex:none}',
+    '#srfr .fr-badge{min-width:18px;height:18px;border-radius:9px;background:#FF4D6D;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;flex:none}#srfr .fr-badge.on{display:inline-flex}',
+    '#srfr .fr-panel{display:none;flex-direction:column;background:#12141E;border:1px solid #2a2f4a;overflow:hidden}#srfr.open .fr-panel{display:flex}',
+    '#srfr .fr-hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #232842}#srfr .fr-hd b{flex:1;font-size:15px}',
+    '#srfr .fr-ib,#srfr button.ib,#srfr a.ib{background:none;border:1px solid #2a2f4a;border-radius:8px;padding:4px 9px;font-size:12px;color:#c7cee6;display:inline-block}#srfr .fr-ib:hover{border-color:#8B5CF6;color:#fff}',
+    '#srfr .fr-tabs{display:flex;border-bottom:1px solid #232842}#srfr .fr-tabs button{flex:1;background:none;border:0;padding:9px 2px;color:#8f99b8;font-size:13px;font-weight:700;border-bottom:2px solid transparent;position:relative}',
+    '#srfr .fr-tabs button.on{color:#fff;border-bottom-color:#8B5CF6}#srfr .fr-tabs .fr-badge{margin-left:4px;vertical-align:1px}',
+    '#srfr .fr-body{flex:1;min-height:0;overflow:auto;padding:6px 0}',
+    '#srfr .fr-row{display:flex;align-items:center;gap:9px;padding:8px 12px}#srfr .fr-row:hover{background:#181b2b}',
+    '#srfr .fr-av{width:34px;height:34px;border-radius:50%;background:#232842 center/cover;flex:none;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8f99b8}',
+    '#srfr .fr-av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#3ddc97;border:2px solid #12141E}',
+    '#srfr .fr-nm{flex:1;min-width:0}#srfr .fr-nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srfr .fr-nm span{display:block;font-size:12px;color:#8f99b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#srfr .fr-dv{font-style:normal;font-size:10px;font-weight:700;color:#8f99b8;border:1px solid #2a2f4a;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:1px}',
+    '#srfr .fr-nm span.act{color:#9ec3ff}',
+    '#srfr .fr-ac{display:flex;gap:4px;flex:none}#srfr .fr-pb,#srfr button.pb{background:linear-gradient(135deg,#8B5CF6,#3B82F6);border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff}#srfr .fr-pb.g,#srfr button.pb.g{background:#232842;color:#c7cee6}',
+    '#srfr .fr-empty{padding:26px 16px;text-align:center;color:#8f99b8;font-size:13px}',
+    '#srfr .fr-srch{padding:8px 12px}#srfr .fr-srch input,#srfr .fr-cin input{width:100%;background:#0c0e16;border:1px solid #2a2f4a;border-radius:10px;padding:9px 11px;color:#eef1fb;font:inherit;font-size:14px;outline:0}',
+    '#srfr .fr-srch input:not([type]):focus,#srfr .fr-cin input:focus{border-color:#8B5CF6}',
+    '#srfr .fr-flt{display:flex;align-items:center;gap:8px;padding:6px 12px;color:#a3adc9;font-size:13px}#srfr .fr-flt label{flex:1}',
+    '#srfr .fr-msgs{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
+    '#srfr .fr-m{max-width:82%;padding:7px 11px;border-radius:12px;background:#232842;word-break:break-word;font-size:14px;align-self:flex-start}#srfr .fr-m.me{align-self:flex-end;background:linear-gradient(135deg,#6d4fd8,#3b6fd6)}',
+    '#srfr .fr-m a{color:#fff;font-weight:800;text-decoration:underline}',
+    '#srfr .fr-cin{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #232842}#srfr .fr-cin input{flex:1}',
+    '#srfr .fr-set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .fr-set label{line-height:1.3}',
+    '#srfr .fr-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
     /* 모바일: 하단 탭 바로 위에 항상 보이는 얇은 막대 → 누르면 시트 */
     '@media(max-width:999px){#srfr{left:0;right:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom))}',
-    '#srfr .bar{border-left:0;border-right:0;border-radius:0}#srfr .panel{position:absolute;left:0;right:0;bottom:40px;height:min(62vh,520px);border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -10px 30px #0009}',
+    '#srfr .fr-bar{border-left:0;border-right:0;border-radius:0}#srfr .fr-panel{position:absolute;left:0;right:0;bottom:40px;height:min(62vh,520px);border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -10px 30px #0009}',
     'body.has-nav{padding-bottom:calc(var(--nav-h,64px) + 62px + env(safe-area-inset-bottom))!important}}',
     /* PC: 오른쪽 접이식 패널 */
-    '@media(min-width:1000px){#srfr{right:18px;bottom:18px;width:318px}#srfr .bar{border-radius:12px;box-shadow:0 8px 24px #0007}#srfr.open .bar{border-radius:0 0 12px 12px;border-top:0;box-shadow:none}',
-    '#srfr.topmode{top:76px;bottom:auto;right:18px}#srfr.topmode .bar{display:none}#srfr.topmode .panel{height:min(580px,calc(100vh - 100px));border-radius:14px;border-bottom:1px solid #2a2f4a}',
-    '#srfr .panel{height:min(560px,calc(100vh - 110px));border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 12px 34px #0009}}'
+    '@media(min-width:1000px){#srfr{right:18px;bottom:18px;width:318px}#srfr .fr-bar{border-radius:12px;box-shadow:0 8px 24px #0007}#srfr.open .fr-bar{border-radius:0 0 12px 12px;border-top:0;box-shadow:none}',
+    '#srfr.topmode{top:76px;bottom:auto;right:18px}#srfr.topmode .fr-bar{display:none}#srfr.topmode .fr-panel{height:min(580px,calc(100vh - 100px));border-radius:14px;border-bottom:1px solid #2a2f4a}',
+    '#srfr .fr-panel{height:min(560px,calc(100vh - 110px));border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 12px 34px #0009}}'
   ].join('');
   var box = document.createElement('div'); box.id = 'srfr'; box.hidden = true;
   function mount() { document.head.appendChild(css); document.body.appendChild(box); }
@@ -125,7 +125,7 @@
 
   function avatar(p, on) {
     var u = p.avatar && /^https:\/\//.test(p.avatar) ? p.avatar : '';
-    return '<div class="av' + (on ? ' on' : '') + '"' + (u ? ' style="background-image:url(' + esc(u) + ')"' : '') + '>' + (u ? '' : esc((p.name || '?').slice(0, 1))) + '</div>';
+    return '<div class="fr-av' + (on ? ' on' : '') + '"' + (u ? ' style="background-image:url(' + esc(u) + ')"' : '') + '>' + (u ? '' : esc((p.name || '?').slice(0, 1))) + '</div>';
   }
   function badgeN() { return (S.unread.n || 0) + (S.unread.requests || 0); }
   function barSub() {
@@ -138,45 +138,45 @@
     var st = status(p), on = p.online !== false && p.kind !== 'offline', isF = p.friend === 'friend' || kind === 'fr';
     var line = st.text + (st.song ? ' · ' + st.song : '');
     var ac = '';
-    if (kind === 'req') ac = '<button class="pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button><button class="pb g" data-a="dec" data-fid="' + p.fid + '">' + T.decline + '</button>';
+    if (kind === 'req') ac = '<button class="fr-pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button><button class="fr-pb g" data-a="dec" data-fid="' + p.fid + '">' + T.decline + '</button>';
     else {
       if (isF) {
-        if (p.room && (p.kind === 'room')) ac += '<button class="pb" data-a="join" data-room="' + esc(p.room) + '">' + T.join + '</button>';
-        ac += '<button class="pb g" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' + T.chat + (p.unread ? ' <span class="badge on">' + p.unread + '</span>' : '') + '</button><button class="ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-fr="1" aria-label="more">⋯</button>';
-      } else if (p.friend === 'out') ac = '<button class="pb g" disabled>' + T.wait + '</button>';
-      else if (p.friend === 'in') ac = '<button class="pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button>';
-      else ac = '<button class="pb" data-a="add" data-id="' + esc(p.id) + '">' + T.add + '</button><button class="ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" aria-label="more">⋯</button>';
+        if (p.room && (p.kind === 'room')) ac += '<button class="fr-pb" data-a="join" data-room="' + esc(p.room) + '">' + T.join + '</button>';
+        ac += '<button class="fr-pb g" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' + T.chat + (p.unread ? ' <span class="fr-badge on">' + p.unread + '</span>' : '') + '</button><button class="fr-ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-fr="1" aria-label="more">⋯</button>';
+      } else if (p.friend === 'out') ac = '<button class="fr-pb g" disabled>' + T.wait + '</button>';
+      else if (p.friend === 'in') ac = '<button class="fr-pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button>';
+      else ac = '<button class="fr-pb" data-a="add" data-id="' + esc(p.id) + '">' + T.add + '</button><button class="fr-ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" aria-label="more">⋯</button>';
     }
-    return '<div class="row">' + avatar(p, on) + '<div class="nm"><b>' + esc(p.name) + (on ? devChip(p) : '') + '</b><span' + (p.kind && p.kind !== 'online' && p.kind !== 'offline' ? ' class="act"' : '') + '>' + esc(kind === 'req' ? '' : line) + '</span></div><div class="ac">' + ac + '</div></div>';
+    return '<div class="fr-row">' + avatar(p, on) + '<div class="fr-nm"><b>' + esc(p.name) + (on ? devChip(p) : '') + '</b><span' + (p.kind && p.kind !== 'online' && p.kind !== 'offline' ? ' class="act"' : '') + '>' + esc(kind === 'req' ? '' : line) + '</span></div><div class="fr-ac">' + ac + '</div></div>';
   }
   function paint() {
     if (!ctx.ok) { box.hidden = true; return; } box.hidden = false; decorate(); paintPill();
     box.className = (S.open ? 'open' : '') + (topmode ? ' topmode' : '');
     var bn = badgeN(), body = '';
     if (S.chat) {
-      body = '<div class="hd"><button class="ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b><button class="ib" data-a="invite">' + T.invite + '</button></div><div class="msgs" id="frmsgs">' + S.msgs.map(function (m) {
+      body = '<div class="fr-hd"><button class="fr-ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b><button class="fr-ib" data-a="invite">' + T.invite + '</button></div><div class="fr-msgs" id="frmsgs">' + S.msgs.map(function (m) {
         var inner = esc(m.body); if (m.kind === 'invite' && m.room) inner += '<br><a href="' + esc(duel + 'index.html?room=' + encodeURIComponent(m.room)) + '">' + T.go + '</a>';
-        return '<div class="m' + (m.mine ? ' me' : '') + '" data-id="' + m.id + '">' + inner + '</div>';
-      }).join('') + '</div><div class="cin"><input id="frin" maxlength="500" placeholder="' + esc(T.ph) + '"><button class="pb" data-a="send">' + T.send + '</button></div>';
+        return '<div class="fr-m' + (m.mine ? ' me' : '') + '" data-id="' + m.id + '">' + inner + '</div>';
+      }).join('') + '</div><div class="fr-cin"><input id="frin" maxlength="500" placeholder="' + esc(T.ph) + '"><button class="fr-pb" data-a="send">' + T.send + '</button></div>';
     } else {
       var list = '';
       if (S.tab === 'on') {
         var a = S.online.filter(function (x) { return !S.only || x.friend === 'friend'; });
-        list = '<div class="flt"><label><input type="checkbox" id="fronly"' + (S.only ? ' checked' : '') + '> ' + T.only + '</label><span>' + a.length + '</span></div>' + (a.length ? a.map(function (p) { return row(p); }).join('') : '<div class="empty">' + T.none_on + '</div>');
+        list = '<div class="fr-flt"><label><input type="checkbox" id="fronly"' + (S.only ? ' checked' : '') + '> ' + T.only + '</label><span>' + a.length + '</span></div>' + (a.length ? a.map(function (p) { return row(p); }).join('') : '<div class="fr-empty">' + T.none_on + '</div>');
       } else if (S.tab === 'fr') {
-        list = '<div class="srch"><input id="frq" placeholder="' + esc(T.search) + '" value="' + esc(S.q) + '"></div>';
+        list = '<div class="fr-srch"><input id="frq" placeholder="' + esc(T.search) + '" value="' + esc(S.q) + '"></div>';
         if (S.q.trim().length >= 2) list += S.found.length ? S.found.map(function (p) { return row(p); }).join('') : '';
-        else list += S.friends.length ? S.friends.map(function (p) { return row(p, 'fr'); }).join('') : '<div class="empty">' + T.none_fr + '</div>';
-      } else if (S.tab === 'req') list = S.reqs.length ? S.reqs.map(function (p) { return row(p, 'req'); }).join('') : '<div class="empty">' + T.none_req + '</div>';
-      else list = S.inbox.length ? S.inbox.map(function (p) { return '<div class="row" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" style="cursor:pointer">' + avatar(p) + '<div class="nm"><b>' + esc(p.name) + '</b><span>' + esc((p.mine ? '↗ ' : '') + p.last) + '</span></div>' + (p.unread ? '<span class="badge on">' + p.unread + '</span>' : '') + '</div>'; }).join('') : '<div class="empty">' + T.none_msg + '</div>';
-      var tb = function (k, n, b) { return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '">' + n + (b ? '<span class="badge on">' + b + '</span>' : '') + '</button>'; };
-      var setH = S.showSet ? '<div class="set"><label><input type="checkbox" id="frhide"' + (S.hidden ? ' checked' : '') + '> ' + T.hide + '</label><label><input type="checkbox" id="frhsong"' + (S.hideSong ? ' checked' : '') + '> ' + T.hidesong + '</label>' + (S.blocks.length ? '<div>' + T.blocks + ': ' + S.blocks.map(function (b) { return esc(b.name) + ' <button class="ib" data-a="unblock" data-id="' + esc(b.id) + '">' + T.unblock + '</button>'; }).join(' · ') + '</div>' : '') + '</div>' : '';
-      body = '<div class="hd"><b>' + T.title + '</b><a class="ib" href="' + duel + 'friends.html" style="text-decoration:none">' + T.all + '</a><button class="ib" data-a="set">' + T.settings + '</button><button class="ib" data-a="toggle" aria-label="' + T.close + '">' + T.close + '</button></div>' + setH +
-        '<div class="tabs">' + tb('on', T.on + ' ' + S.online.length, 0) + tb('fr', T.mine, S.friends.reduce(function (n, f) { return n + (f.unread || 0); }, 0)) + tb('req', T.req, S.unread.requests) + tb('msg', T.msg, 0) + '</div><div class="body">' + list + '</div>';
+        else list += S.friends.length ? S.friends.map(function (p) { return row(p, 'fr'); }).join('') : '<div class="fr-empty">' + T.none_fr + '</div>';
+      } else if (S.tab === 'req') list = S.reqs.length ? S.reqs.map(function (p) { return row(p, 'req'); }).join('') : '<div class="fr-empty">' + T.none_req + '</div>';
+      else list = S.inbox.length ? S.inbox.map(function (p) { return '<div class="fr-row" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" style="cursor:pointer">' + avatar(p) + '<div class="fr-nm"><b>' + esc(p.name) + '</b><span>' + esc((p.mine ? '↗ ' : '') + p.last) + '</span></div>' + (p.unread ? '<span class="fr-badge on">' + p.unread + '</span>' : '') + '</div>'; }).join('') : '<div class="fr-empty">' + T.none_msg + '</div>';
+      var tb = function (k, n, b) { return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '">' + n + (b ? '<span class="fr-badge on">' + b + '</span>' : '') + '</button>'; };
+      var setH = S.showSet ? '<div class="fr-set"><label><input type="checkbox" id="frhide"' + (S.hidden ? ' checked' : '') + '> ' + T.hide + '</label><label><input type="checkbox" id="frhsong"' + (S.hideSong ? ' checked' : '') + '> ' + T.hidesong + '</label>' + (S.blocks.length ? '<div>' + T.blocks + ': ' + S.blocks.map(function (b) { return esc(b.name) + ' <button class="fr-ib" data-a="unblock" data-id="' + esc(b.id) + '">' + T.unblock + '</button>'; }).join(' · ') + '</div>' : '') + '</div>' : '';
+      body = '<div class="fr-hd"><b>' + T.title + '</b><a class="fr-ib" href="' + duel + 'friends.html" style="text-decoration:none">' + T.all + '</a><button class="fr-ib" data-a="set">' + T.settings + '</button><button class="fr-ib" data-a="toggle" aria-label="' + T.close + '">' + T.close + '</button></div>' + setH +
+        '<div class="fr-tabs">' + tb('on', T.on + ' ' + S.online.length, 0) + tb('fr', T.mine, S.friends.reduce(function (n, f) { return n + (f.unread || 0); }, 0)) + tb('req', T.req, S.unread.requests) + tb('msg', T.msg, 0) + '</div><div class="fr-body">' + list + '</div>';
     }
     var keep = box.querySelector('#frq'), fq = keep && document.activeElement === keep, ci = box.querySelector('#frin'), cv = ci ? ci.value : '', cf = ci && document.activeElement === ci;
     var ms = box.querySelector('#frmsgs'), atBot = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40;
-    box.innerHTML = '<div class="panel">' + body + '</div><button class="bar" data-a="toggle" aria-label="' + T.open + '"><span class="dot"></span><b>' + T.title + '</b><span class="frsub">' + esc(barSub()) + '</span><span class="badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
+    box.innerHTML = '<div class="fr-panel">' + body + '</div><button class="fr-bar" data-a="toggle" aria-label="' + T.open + '"><span class="fr-dot"></span><b>' + T.title + '</b><span class="frsub">' + esc(barSub()) + '</span><span class="fr-badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="fr-toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
     if (fq) { var n = box.querySelector('#frq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     if (ci) { var n2 = box.querySelector('#frin'); if (n2) { n2.value = cv; if (cf) n2.focus(); } }
     var ms2 = box.querySelector('#frmsgs'); if (ms2 && atBot) ms2.scrollTop = ms2.scrollHeight;
