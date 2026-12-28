@@ -1070,6 +1070,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
 .dr-auth:not(.ok){color:#ffb86b;font-weight:700}
 </style>
 <link rel="stylesheet" href="hub/tokens.css?v=20261225i">
+<link rel="stylesheet" href="rd-theme.css?v=20261229a">
 </head>
 <body>
 
@@ -1083,7 +1084,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       <button type="button" class="lang-btn" data-lang="ja">日</button>
     </div>
     <span id="connStatus">시트 연결 안 됨</span>
-    <button class="btn-ghost btn-small" id="settingsToggleBtn" style="display:none;">⚙ 시트 설정</button>
+    <button class="btn-ghost btn-small" id="settingsToggleBtn" style="display:none;">시트 설정</button>
   </div>
 </header>
 
@@ -1141,7 +1142,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         <span class="custom-pool-switch"></span>
         <span class="custom-pool-switch-label" id="customPoolSwitchLabel">커스텀 풀 사용</span>
       </label>
-      <button class="btn-ghost btn-small" id="openCustomPoolBtn">🎵 커스텀 선곡풀 만들기</button>
+      <button class="btn-ghost btn-small" id="openCustomPoolBtn">커스텀 선곡풀 만들기</button>
     </div>
   </div>
   <div class="filter-row custom-pool-row" id="excludeStatusRow" style="display:none;">
@@ -1280,13 +1281,13 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     </div>
     <div id="drillPanel"></div>
     <div class="share-row" id="shareRow" style="display:none;">
-      <button class="btn-primary btn-small" id="shareBtn" type="button">📸 결과 이미지 저장·공유</button>
+      <button class="btn-primary btn-small" id="shareBtn" type="button">결과 이미지 저장·공유</button>
     </div>
   </div>
 </div>
 
 <div class="empty-state" id="emptyState">
-  아직 연결된 시트가 없습니다. 오른쪽 위 <strong>⚙ 시트 설정</strong>에서 구글 시트를 연결해주세요.
+  아직 연결된 시트가 없습니다. 오른쪽 위 <strong>시트 설정</strong>에서 구글 시트를 연결해주세요.
 </div>
 
 <div class="history" id="historyPanel" style="display:none;">
@@ -1306,7 +1307,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
 <script src="duel/config.js"></script>
 <script src="duel/js/ocr.js?v=20261225l"></script>
 <script src="duel/js/grades.js"></script>
-<script src="drill.js?v=20261225l" charset="utf-8"></script>
+<script src="drill.js?v=20261229a" charset="utf-8"></script>
 <script>
 (function () {
   'use strict';
@@ -1354,7 +1355,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       title_random: '랜덤',
       title_selection: '선곡',
       conn_status_none: '시트 연결 안 됨',
-      settings_toggle: '⚙ 시트 설정',
+      settings_toggle: '시트 설정',
       social_discord: '디스코드',
       social_fanding: '후원(펀딩)',
       social_youtube: '유튜브',
@@ -1372,8 +1373,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_song_select_method: '곡 선택 방식',
       custom_pool_status_filter: '필터로 선택 중',
       custom_pool_switch_label: '커스텀 풀 사용',
-      btn_open_custom_pool: '🎵 커스텀 선곡풀 만들기',
-      btn_edit_custom_pool: '🎵 커스텀 선곡풀 수정',
+      btn_open_custom_pool: '커스텀 선곡풀 만들기',
+      btn_edit_custom_pool: '커스텀 선곡풀 수정',
       filter_exclude_label: '제외 곡',
       filter_level: '난이도',
       filter_grade8: '8렙 서열등급',
@@ -1412,8 +1413,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       drum_hint_pool_done: '모든 곡을 다 뽑았습니다. 다시 누르면 처음부터 다시 섞습니다.',
       drum_hint_reset: '중복 방지 목록을 초기화했습니다.',
       result_empty: '아직 뽑은 곡이 없습니다.',
-      share_btn: '📸 결과 이미지 저장·공유',
-      share_ax_proc: '처리', share_ax_stam: '체력', share_ax_tech: '테크', share_title: '랜덤 선곡 결과', share_win: '🎉 목표 달성!', share_lose: '목표 미달',
+      share_btn: '결과 이미지 저장·공유',
+      share_ax_proc: '처리', share_ax_stam: '체력', share_ax_tech: '테크', share_title: '랜덤 선곡 결과', share_win: '목표 달성!', share_lose: '목표 미달',
       share_res: '{0} / {1}개 이하 · {2}', share_pass: '성공', share_failed: '실패', share_score: '점수',
       share_unit: '내 단위',
       pool_count_label: (remain, total) => `곡 ${remain}개 대기 중 (전체 ${total}개)`,
@@ -1452,7 +1453,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       tier_hard: '어려움',
       goal_miss_perfect: '전량 (동더풀콤보)',
       goal_clear_perfect: '풀콤보 (동더풀콤보)',
-      empty_state_html: '아직 연결된 시트가 없습니다. 오른쪽 위 <strong>⚙ 시트 설정</strong>에서 구글 시트를 연결해주세요.',
+      empty_state_html: '아직 연결된 시트가 없습니다. 오른쪽 위 <strong>시트 설정</strong>에서 구글 시트를 연결해주세요.',
       history_title: '최근 뽑은 곡',
       btn_clear_history: '기록 지우기',
       history_empty: '뽑은 기록이 여기 쌓입니다.',
@@ -1490,7 +1491,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       title_random: 'Random',
       title_selection: 'Song Picker',
       conn_status_none: 'Sheet not connected',
-      settings_toggle: '⚙ Sheet Settings',
+      settings_toggle: 'Sheet Settings',
       social_discord: 'Discord',
       social_fanding: 'Support (Funding)',
       social_youtube: 'YouTube',
@@ -1508,8 +1509,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_song_select_method: 'Selection method',
       custom_pool_status_filter: 'Using filters',
       custom_pool_switch_label: 'Use custom pool',
-      btn_open_custom_pool: '🎵 Create custom pool',
-      btn_edit_custom_pool: '🎵 Edit custom pool',
+      btn_open_custom_pool: 'Create custom pool',
+      btn_edit_custom_pool: 'Edit custom pool',
       filter_exclude_label: 'Excluded songs',
       filter_level: 'Level',
       filter_grade8: 'Lv.8 Rank',
@@ -1548,8 +1549,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       drum_hint_pool_done: 'All songs have been drawn. Press again to reshuffle from the start.',
       drum_hint_reset: 'The no-repeat list has been reset.',
       result_empty: 'No song drawn yet.',
-      share_btn: '📸 Save / share result image',
-      share_ax_proc: 'Speed', share_ax_stam: 'Stamina', share_ax_tech: 'Tech', share_title: 'Random Song Result', share_win: '🎉 Goal achieved!', share_lose: 'Goal missed',
+      share_btn: 'Save / share result image',
+      share_ax_proc: 'Speed', share_ax_stam: 'Stamina', share_ax_tech: 'Tech', share_title: 'Random Song Result', share_win: 'Goal achieved!', share_lose: 'Goal missed',
       share_res: '{0} / max {1} · {2}', share_pass: 'Pass', share_failed: 'Fail', share_score: 'Score',
       share_unit: 'My rank',
       pool_count_label: (remain, total) => `${remain} song(s) left (${total} total)`,
@@ -1588,7 +1589,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       tier_hard: 'Hard',
       goal_miss_perfect: 'Perfect (Donder Full Combo)',
       goal_clear_perfect: 'Full Combo (Donder Full Combo)',
-      empty_state_html: 'No sheet connected yet. Please connect a Google Sheet via <strong>⚙ Sheet Settings</strong> in the top right.',
+      empty_state_html: 'No sheet connected yet. Please connect a Google Sheet via <strong>Sheet Settings</strong> in the top right.',
       history_title: 'Recent Draws',
       btn_clear_history: 'Clear history',
       history_empty: 'Your draw history will appear here.',
@@ -1626,7 +1627,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       title_random: 'ランダム',
       title_selection: '選曲',
       conn_status_none: 'シート未接続',
-      settings_toggle: '⚙ シート設定',
+      settings_toggle: 'シート設定',
       social_discord: 'Discord',
       social_fanding: '支援(ファンディング)',
       social_youtube: 'YouTube',
@@ -1644,8 +1645,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       filter_song_select_method: '曲の選択方法',
       custom_pool_status_filter: 'フィルターで選択中',
       custom_pool_switch_label: 'カスタムプールを使用',
-      btn_open_custom_pool: '🎵 カスタム選曲プール作成',
-      btn_edit_custom_pool: '🎵 カスタム選曲プール編集',
+      btn_open_custom_pool: 'カスタム選曲プール作成',
+      btn_edit_custom_pool: 'カスタム選曲プール編集',
       filter_exclude_label: '除外曲',
       filter_level: '難易度',
       filter_grade8: '8レベル ランク',
@@ -1684,8 +1685,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       drum_hint_pool_done: 'すべての曲を引きました。もう一度押すと最初からシャッフルします。',
       drum_hint_reset: '重複防止リストをリセットしました。',
       result_empty: 'まだ曲を引いていません。',
-      share_btn: '📸 結果画像を保存・共有',
-      share_ax_proc: '処理', share_ax_stam: '体力', share_ax_tech: 'テク', share_title: 'ランダム選曲の結果', share_win: '🎉 目標達成！', share_lose: '目標未達',
+      share_btn: '結果画像を保存・共有',
+      share_ax_proc: '処理', share_ax_stam: '体力', share_ax_tech: 'テク', share_title: 'ランダム選曲の結果', share_win: '目標達成！', share_lose: '目標未達',
       share_res: '{0} / {1}以下 · {2}', share_pass: '成功', share_failed: '失敗', share_score: 'スコア',
       share_unit: '段位',
       pool_count_label: (remain, total) => `残り ${remain}曲（全${total}曲）`,
@@ -1724,7 +1725,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       tier_hard: '難しい',
       goal_miss_perfect: '全良（ドンダーフルコンボ）',
       goal_clear_perfect: 'フルコンボ（ドンダーフルコンボ）',
-      empty_state_html: 'まだシートが接続されていません。右上の<strong>⚙ シート設定</strong>からGoogleスプレッドシートを接続してください。',
+      empty_state_html: 'まだシートが接続されていません。右上の<strong>シート設定</strong>からGoogleスプレッドシートを接続してください。',
       history_title: '最近引いた曲',
       btn_clear_history: '履歴を消去',
       history_empty: '引いた履歴がここに表示されます。',
@@ -3943,9 +3944,9 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     var bar = document.getElementById('drillBar'), drum = document.getElementById('drumBtn'), sel = document.getElementById('unitSelect'), goal = document.getElementById('goalSection');
     if (!bar || !drum || !sel) return;
     var rows = [].slice.call(goal.querySelectorAll('.goal-unit-row'));
-    var D = { ko: ['🎯 기록 도전', '기록 도전', '그냥 뽑기', ['내 단위', '뽑기', '플레이', '결과 제출'], '먼저 내 단위를 골라 주세요', '단위 목록을 불러오는 중이에요. 잠시만요', '내 프로필에서 체급 확인 →'],
-              en: ['🎯 Record challenge', 'Challenge', 'Just draw', ['Rank', 'Draw', 'Play', 'Submit'], 'Pick your rank first', 'Loading rank list… one moment', 'Check my rank on profile →'],
-              ja: ['🎯 記録チャレンジ', 'チャレンジ', 'ただ引く', ['段位', '引く', 'プレイ', '提出'], '先に段位を選んでください', '段位リストを読み込み中です', 'マイプロフィールで階級を確認 →'] };
+    var D = { ko: ['기록 도전', '기록 도전', '그냥 뽑기', ['내 단위', '뽑기', '플레이', '결과 제출'], '먼저 내 단위를 골라 주세요', '단위 목록을 불러오는 중이에요. 잠시만요', '내 프로필에서 체급 확인'],
+              en: ['Record challenge', 'Challenge', 'Just draw', ['Rank', 'Draw', 'Play', 'Submit'], 'Pick your rank first', 'Loading rank list… one moment', 'Check my rank on profile'],
+              ja: ['記録チャレンジ', 'チャレンジ', 'ただ引く', ['段位', '引く', 'プレイ', '提出'], '先に段位を選んでください', '段位リストを読み込み中です', 'マイプロフィールで階級を確認'] };
     function t(i) { var l = 'ko'; try { l = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (_) {} return (D[l] || D.ko)[i]; }
     var card = document.createElement('div'); card.id = 'goalCard'; card.className = 'goal-card';
     var head = document.createElement('div'); head.className = 'gc-head';
@@ -3954,14 +3955,18 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     var setup = document.createElement('div'); setup.id = 'goalSetup'; setup.className = 'goal-setup'; rows.forEach(function (r) { setup.appendChild(r); });
     var need = document.createElement('div'); need.id = 'goalNeed'; need.className = 'goal-need'; need.hidden = true; need.setAttribute('role', 'alert');
     var link = document.createElement('a'); link.className = 'gc-link'; link.href = 'duel/player.html?id=me';
-    card.appendChild(head); card.appendChild(bar); card.appendChild(steps); card.appendChild(setup); card.appendChild(need); card.appendChild(link);
+    var auth = document.getElementById('drAuth'), trow = document.getElementById('drTimerRow'), mine = document.getElementById('drMine');
+    card.appendChild(head); if (auth) card.appendChild(auth); card.appendChild(steps); card.appendChild(setup); if (trow) setup.appendChild(trow); card.appendChild(need); card.appendChild(bar);
     stage.insertBefore(card, stage.firstChild);
+    var foot = document.createElement('div'); foot.className = 'gc-foot'; foot.appendChild(link); if (mine) foot.appendChild(mine);
+    var rw = stage.querySelector('.result-wrap'); if (rw && rw.parentNode) rw.parentNode.insertBefore(foot, rw.nextSibling); else card.appendChild(foot);
     var cb = document.getElementById('drMode');
     function on() { return !!(window.SRDrill && SRDrill.mode && SRDrill.mode()); }
     function paint() {
       head.querySelector('#gcT').textContent = t(0); head.querySelector('#gcOn').textContent = t(1); head.querySelector('#gcOff').textContent = t(2); link.textContent = t(6);
       var st = t(3); [].forEach.call(steps.children, function (li, k) { li.textContent = st[k]; });
-      var u = !!sel.value && !sel.disabled; steps.children[0].classList.toggle('done', u);
+      var u = !!sel.value && !sel.disabled, ds = window.SRDrill && SRDrill.step ? SRDrill.step() : 0, now = ds >= 3 ? ds : (u ? 2 : 1);
+      [].forEach.call(steps.children, function (li, k) { li.classList.toggle('done', now === 5 || k + 1 < now); li.classList.toggle('now', k + 1 === now && now !== 5); });
       head.querySelector('#gcOn').classList.toggle('on', on()); head.querySelector('#gcOff').classList.toggle('on', !on());
     }
     function sync() { stage.classList.toggle('goal-on', on()); if (!on()) need.hidden = true; paint(); }
@@ -3969,6 +3974,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     head.querySelector('#gcOn').onclick = function () { setMode(true); };
     head.querySelector('#gcOff').onclick = function () { setMode(false); };
     if (cb) cb.addEventListener('change', sync);
+    document.addEventListener('sr:drill', paint); document.addEventListener('change', function () { setTimeout(paint, 0); }); document.addEventListener('input', function (e) { if (e.target && /^dr/.test(e.target.id || '')) paint(); });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.lang-btn')) setTimeout(paint, 60); });
     sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
     sel.addEventListener('change', function () { if (sel.value) need.hidden = true; paint(); });

@@ -18,17 +18,17 @@
     ko: {
       mode: '기록 도전', mode_sub: '곡을 뽑으면 목표가 나오고 타이머가 시작돼요. 플레이하고 결과를 제출하면 내 프로필에서 체급을 확인할 수 있어요',
       timer: '제한 시간', m6: '6분', m12: '12분 (기본)',
-      login: '⚠ 로그인해야 기록이 스탯에 반영돼요', login_link: 'SR컵 사설방에서 로그인', logged: '로그인됨 · 기록 가능', mine: '내 기록',
+      login: '로그인해야 기록이 스탯에 반영돼요', login_link: 'SR컵 사설방에서 로그인', logged: '로그인됨 · 기록 가능', mine: '내 기록',
       need_unit: '기록 도전을 하려면 위에서 "내 단위"를 먼저 골라주세요.',
       running: '도전 중', time_over: '시간 종료! 지금 결과를 제출하세요', late: '제출 가능 시간이 지났어요. 이번 도전은 기록되지 않아요.',
       left: '제출 마감까지', song: '곡', goal: '목표', goal_clear: '완주(클리어)', goal_normal: function (m, b) { return '가 ' + m + '개 이내 · 불가 ' + b + '개 이내'; },
-      cnt_score: '내 결과: 점수', err_score: '점수를 0~1,100,000 사이 숫자로 적어주세요', cnt_miss: '가', cnt_bad: '불가', cleared: '완주했어요', photo_take: '📷 결과 화면 사진 찍기', photo_ok: '✅ 사진 선택됨 (다시 찍으려면 누르세요)',
+      cnt_score: '내 결과: 점수', err_score: '점수를 0~1,100,000 사이 숫자로 적어주세요', cnt_miss: '가', cnt_bad: '불가', cleared: '완주했어요', photo_take: '결과 화면 사진 찍기', photo_ok: '사진 선택됨 (다시 찍으려면 누르세요)',
       submit: '기록 제출', giveup: '포기하고 닫기', close: '닫기',
       norec: '이번 도전은 기록되지 않아요', not_approved: '승인된 SR컵 멤버만 기록할 수 있어요',
       err_photo: '결과 화면 사진을 올려주세요', err_stale: '도전을 시작하기 전에 찍은 사진 같아요. 방금 플레이한 결과 화면을 올려주세요.',
       err_num: '가·불가 개수를 숫자로 적어주세요', err_up: '사진 업로드에 실패했어요. 다시 시도해주세요', err_early: '시작한 지 1분도 안 됐어요. 곡을 치고 나서 제출해 주세요.', err_dup: '이미 낸 적 있는 사진이에요. 방금 플레이한 결과 화면을 새로 촬영해 주세요.', err_many: '도전을 너무 많이 시작했어요. 잠시 뒤 다시 해 주세요.', err_sub: '제출에 실패했어요',
       err_time: '제출 가능 시간이 지났어요', err_done: '이미 제출했어요',
-      sending: '올리는 중…', res_miss: function (a, b, ok) { return '가 ' + a + ' / ' + b + '개 이내 · ' + (ok ? '성공' : '실패'); }, res_bad: function (a, b, ok) { return '불가 ' + a + ' / ' + b + '개 이내 · ' + (ok ? '성공' : '실패'); }, lose: '목표 미달', lose_sub: '다음엔 달성해 봐요!', win: '🎉 목표 달성!', win_sub: '기록 반영은 확인이 끝나면 따로 알려 드려요', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 적으면 정확도가 정확히 반영돼요 · 비우면 80%로 계산', br_fc: '풀콤보', br_pf: '전량', sent: '✅ 기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', ocr_run: '📷 사진에서 가/불가를 자동으로 확인하는 중… (처음에는 조금 걸려요)', ocr_pass: '✅ 사진과 입력값이 일치해요. 기록에 반영됐어요!', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
+      sending: '올리는 중…', res_miss: function (a, b, ok) { return '가 ' + a + ' / ' + b + '개 이내 · ' + (ok ? '성공' : '실패'); }, res_bad: function (a, b, ok) { return '불가 ' + a + ' / ' + b + '개 이내 · ' + (ok ? '성공' : '실패'); }, lose: '목표 미달', lose_sub: '다음엔 달성해 봐요!', win: '목표 달성!', win_sub: '기록 반영은 확인이 끝나면 따로 알려 드려요', fail: '목표에 못 미쳐서 이번엔 기록으로 인정되지 않아요', fail_sub: '다시 도전해 보세요!', opt: '(선택) 적으면 정확도가 정확히 반영돼요 · 비우면 80%로 계산', br_fc: '풀콤보', br_pf: '전량', sent: '기록을 제출했어요', pend: '운영진이 사진을 확인하면 내 기록에 반영돼요.', ocr_run: '사진에서 가/불가를 자동으로 확인하는 중… (처음에는 조금 걸려요)', ocr_pass: '사진과 입력값이 일치해요. 기록에 반영됐어요!', prev: function (n) { return '지금까지 확인된 이 곡 최고 기록: ' + n + ' (더 높은 기록만 반영돼요)'; }, pend_t: '확인 대기 중',
       ask_abandon: '진행 중인 도전이 있어요. 포기하고 새 곡을 뽑을까요?',
       mine_title: '내 도전 기록', mine_total: function (n) { return '확인된 기록 ' + n + '곡'; }, mine_empty: '아직 기록이 없어요.',
       oni: '오니', ura: '우라', tries: function (n) { return n + '회'; }
@@ -40,13 +40,13 @@
       need_unit: 'Choose "My rank" above first to use goal mode.',
       running: 'In progress', time_over: 'Time is up! Submit your result now', late: 'The submission window has passed. This run will not be recorded.',
       left: 'Submission closes in', song: 'Song', goal: 'Goal', goal_clear: 'Clear the song', goal_normal: function (m, b) { return 'Within ' + m + ' Good · ' + b + ' Bad'; },
-      cnt_score: 'My result: Score', err_score: 'Enter a score between 0 and 1,100,000', cnt_miss: 'Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo_take: '📷 Take a photo of the result screen', photo_ok: '✅ Photo selected (tap to retake)',
+      cnt_score: 'My result: Score', err_score: 'Enter a score between 0 and 1,100,000', cnt_miss: 'Good', cnt_bad: 'Bad', cleared: 'I cleared it', photo_take: 'Take a photo of the result screen', photo_ok: 'Photo selected (tap to retake)',
       submit: 'Submit', giveup: 'Give up and close', close: 'Close',
       norec: 'This run will not be recorded', not_approved: 'Only approved SR Cup members can record',
       err_photo: 'Please add a photo of the result screen', err_stale: 'That photo looks older than this run. Upload the result you just played.',
       err_num: 'Enter the counts as numbers', err_up: 'Photo upload failed. Please try again', err_early: 'Less than a minute has passed. Submit after playing the song.', err_dup: 'You already used this photo. Take a new one of the result screen you just played.', err_many: 'Too many attempts started. Try again later.', err_sub: 'Submission failed',
       err_time: 'The submission window has passed', err_done: 'Already submitted',
-      sending: 'Uploading…', res_miss: function (a, b, ok) { return 'Good ' + a + ' / max ' + b + ' · ' + (ok ? 'Pass' : 'Fail'); }, res_bad: function (a, b, ok) { return 'Bad ' + a + ' / max ' + b + ' · ' + (ok ? 'Pass' : 'Fail'); }, lose: 'Goal missed', lose_sub: 'Next time!', win: '🎉 Goal achieved!', win_sub: 'Your record is added once it has been verified', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) fill in for exact accuracy · blank counts as 80%', br_fc: 'Full combo', br_pf: 'All perfect', sent: '✅ Result submitted', pend: 'It counts once the staff verify your photo.', ocr_run: '📷 Checking the numbers in your photo… (may take a moment)', ocr_pass: '✅ Photo matches your numbers. Recorded!', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
+      sending: 'Uploading…', res_miss: function (a, b, ok) { return 'Good ' + a + ' / max ' + b + ' · ' + (ok ? 'Pass' : 'Fail'); }, res_bad: function (a, b, ok) { return 'Bad ' + a + ' / max ' + b + ' · ' + (ok ? 'Pass' : 'Fail'); }, lose: 'Goal missed', lose_sub: 'Next time!', win: 'Goal achieved!', win_sub: 'Your record is added once it has been verified', fail: 'You missed the goal, so this run does not count', fail_sub: 'Try again!', opt: '(optional) fill in for exact accuracy · blank counts as 80%', br_fc: 'Full combo', br_pf: 'All perfect', sent: 'Result submitted', pend: 'It counts once the staff verify your photo.', ocr_run: 'Checking the numbers in your photo… (may take a moment)', ocr_pass: 'Photo matches your numbers. Recorded!', prev: function (n) { return 'Verified best for this song so far: ' + n + ' (only higher results count)'; }, pend_t: 'Awaiting review',
       ask_abandon: 'A run is in progress. Give up and draw a new song?',
       mine_title: 'My records', mine_total: function (n) { return 'Verified records: ' + n + ' songs'; }, mine_empty: 'No records yet.',
       oni: 'Oni', ura: 'Ura', tries: function (n) { return n + ' run(s)'; }
@@ -58,13 +58,13 @@
       need_unit: '目標モードを使うには、先に「自分の段位」を選んでください。',
       running: '挑戦中', time_over: '時間終了！結果を提出してください', late: '提出可能時間が過ぎました。今回は記録されません。',
       left: '提出締切まで', song: '曲', goal: '目標', goal_clear: 'クリア', goal_normal: function (m, b) { return '可 ' + m + ' 個以内 · 不可 ' + b + ' 個以内'; },
-      cnt_score: '自分の結果: スコア', err_score: 'スコアを0〜1,100,000で入力してください', cnt_miss: '可', cnt_bad: '不可', cleared: 'クリアした', photo_take: '📷 結果画面の写真を撮る', photo_ok: '✅ 写真を選択済み（撮り直すにはタップ）',
+      cnt_score: '自分の結果: スコア', err_score: 'スコアを0〜1,100,000で入力してください', cnt_miss: '可', cnt_bad: '不可', cleared: 'クリアした', photo_take: '結果画面の写真を撮る', photo_ok: '写真を選択済み（撮り直すにはタップ）',
       submit: '提出', giveup: '諦めて閉じる', close: '閉じる',
       norec: '今回は記録されません', not_approved: '承認済みのSR杯メンバーのみ記録できます',
       err_photo: '結果画面の写真を追加してください', err_stale: '挑戦開始前に撮った写真のようです。今プレイした結果を上げてください。',
       err_num: '数字で入力してください', err_up: '写真のアップロードに失敗しました', err_early: '開始から1分未満です。プレイしてから提出してください。', err_dup: 'すでに使った写真です。今プレイした結果画面を撮り直してください。', err_many: '開始回数が多すぎます。しばらくしてからお試しください。', err_sub: '提出に失敗しました',
       err_time: '提出可能時間が過ぎました', err_done: '提出済みです',
-      sending: 'アップロード中…', res_miss: function (a, b, ok) { return '可 ' + a + ' / ' + b + '以内 · ' + (ok ? '成功' : '失敗'); }, res_bad: function (a, b, ok) { return '不可 ' + a + ' / ' + b + '以内 · ' + (ok ? '成功' : '失敗'); }, lose: '目標未達', lose_sub: '次は達成しよう！', win: '🎉 目標達成！', win_sub: '記録への反映は確認後になります', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) 入力すると正確な精度で反映 · 空欄は80%で計算', br_fc: 'フルコンボ', br_pf: '全良', sent: '✅ 結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', ocr_run: '📷 写真の数字を自動確認中…（初回は少し時間がかかります）', ocr_pass: '✅ 写真と入力値が一致しました。記録に反映されました！', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
+      sending: 'アップロード中…', res_miss: function (a, b, ok) { return '可 ' + a + ' / ' + b + '以内 · ' + (ok ? '成功' : '失敗'); }, res_bad: function (a, b, ok) { return '不可 ' + a + ' / ' + b + '以内 · ' + (ok ? '成功' : '失敗'); }, lose: '目標未達', lose_sub: '次は達成しよう！', win: '目標達成！', win_sub: '記録への反映は確認後になります', fail: '目標に届かなかったので今回は記録として認められません', fail_sub: '再挑戦しよう！', opt: '(任意) 入力すると正確な精度で反映 · 空欄は80%で計算', br_fc: 'フルコンボ', br_pf: '全良', sent: '結果を提出しました', pend: '運営が写真を確認すると記録に反映されます。', ocr_run: '写真の数字を自動確認中…（初回は少し時間がかかります）', ocr_pass: '写真と入力値が一致しました。記録に反映されました！', prev: function (n) { return 'この曲の確認済み最高記録: ' + n + '（高い記録のみ反映）'; }, pend_t: '確認待ち',
       ask_abandon: '挑戦中です。諦めて新しい曲を引きますか？',
       mine_title: 'マイ記録', mine_total: function (n) { return '確認済みの記録 ' + n + '曲'; }, mine_empty: 'まだ記録がありません。',
       oni: '鬼', ura: '裏', tries: function (n) { return n + '回'; }
@@ -130,12 +130,12 @@
   if (!barEl || !panelEl) return;
   barEl.className = 'dr-bar';
   barEl.innerHTML =
-    '<div class="dr-row"><label class="dr-sw"><input type="checkbox" id="drMode"><span id="drModeT"></span></label>' +
-    '<span class="dr-auth" id="drAuth"></span></div>' +
+    '<div class="dr-row dr-modeRow"><label class="dr-sw"><input type="checkbox" id="drMode"><span id="drModeT"></span></label></div>' +
     '<div class="dr-sub" id="drSub"></div>' +
-    '<div class="dr-row"><span class="dr-sub" id="drTimerL"></span><button type="button" class="dr-chip" data-m="6" id="drM6"></button>' +
-    '<button type="button" class="dr-chip" data-m="12" id="drM12"></button>' +
-    '<button type="button" class="dr-chip" id="drMine" style="margin-left:auto"></button></div>';
+    '<div class="dr-auth" id="drAuth"></div>' +
+    '<div class="dr-row dr-timerrow" id="drTimerRow"><span class="dr-lab" id="drTimerL"></span><div class="dr-seg"><button type="button" class="dr-chip" data-m="6" id="drM6"></button>' +
+    '<button type="button" class="dr-chip" data-m="12" id="drM12"></button></div></div>' +
+    '<button type="button" class="dr-chip dr-mine" id="drMine"></button>';
   panelEl.className = 'dr-panel'; panelEl.hidden = true;
   var modal = document.createElement('div'); modal.className = 'dr-modal'; modal.hidden = true;
   modal.innerHTML = '<div class="dr-box"><h3 id="drMT"></h3><div class="dr-sub" id="drMS"></div><div id="drML"></div><div class="dr-btns" style="margin-top:12px"><button type="button" class="dr-btn" id="drMC"></button></div></div>';
@@ -198,7 +198,8 @@
   // 등급이 늦게 불러와졌을 때만 쓰는 조용한 갱신: 입력 중이면 패널은 건드리지 않는다
   function softRefresh() { try { if (window.srRefreshCard) srRefreshCard(); if (cur && !formDirty()) render(); } catch (e) {} }
 
-  function render() {
+  function render() { try { return render0(); } finally { try { document.dispatchEvent(new Event('sr:drill')); } catch (e) {} } }
+  function render0() {
     var p = phase();
     if (!cur || p === null) { panelEl.hidden = true; panelEl.innerHTML = ''; stopTick(); return; }
     panelEl.hidden = false;
@@ -218,7 +219,7 @@
         $('drClose').onclick = function () { cur = null; render(); updateRollBtn(); };
         stopTick(); return;
       }
-      var badges = (r.perfect ? '🌈 ' + T('br_pf') + ' ' : '') + (r.fc ? '✨ ' + T('br_fc') : '');
+      var badges = (r.perfect ? T('br_pf') + ' ' : '') + (r.fc ? T('br_fc') : '');
       panelEl.innerHTML = '<div class="dr-song">' + esc(titleOf(g)) + '</div><div class="dr-res"><div class="dr-xp" style="font-size:30px;color:var(--gold,#f0b429);text-shadow:0 0 18px rgba(240,180,41,.45)">' + esc(T('win')) + '</div>' + resLines(g) +
         (badges ? '<div class="dr-msg warn" style="font-size:16px">' + esc(badges) + '</div>' : '') + '<div class="dr-msg" style="margin-top:6px">' + esc(T('sent')) + ' · ' + esc(T('win_sub')) + '</div><div class="dr-msg">' + esc(cur.ocr === 'run' ? T('ocr_run') : cur.ocr === 'pass' ? T('ocr_pass') : T('pend')) + '</div></div>' +
         '<div class="dr-btns"><button type="button" class="dr-btn" id="drClose">' + esc(T('close')) + '</button></div>';
@@ -474,6 +475,8 @@
     lastOutcome: function (songNo, diff) { return lastOut && lastOut.songNo === songNo && lastOut.diff === diff ? lastOut : null; },
     outcome: function (songNo, diff) { return lastOut && lastOut.songNo === songNo && lastOut.diff === diff ? (lastOut.success ? 'win' : 'lose') : null; },
     mode: function () { return !!modeEl.checked; },
+    // 진행 단계: 0=도전 없음, 3=플레이 중, 4=결과 제출 중(사진·숫자 입력 또는 시간 종료), 5=제출 완료
+    step: function () { if (!cur || !cur.id) return 0; if (cur.done) return 5; var p = phase(); return (p === 'over' || formDirty()) ? 4 : 3; },
     timer: function () { return timerMin; },
     running: isRunning,
     onGoal: onGoal,
