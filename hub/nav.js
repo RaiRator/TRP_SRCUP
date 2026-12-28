@@ -24,5 +24,8 @@
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = hub + 'tokens.css'; if (!document.querySelector('link[href*="tokens.css"]')) document.head.appendChild(css);
   function mount() { document.body.insertBefore(el, document.body.firstChild); document.body.insertBefore(top, document.body.firstChild); document.body.classList.add('has-nav'); }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // 친구·접속 현황 패널 (로그인한 멤버에게만 보임)
+  function loadFr() { if (document.getElementById('srfr-js') || !window.DUEL_CONFIG) return; const sc = document.createElement('script'); sc.id = 'srfr-js'; sc.src = hub + 'friends.js?v=20261229a'; sc.async = true; document.head.appendChild(sc); }
+  if (document.readyState === 'complete') loadFr(); else window.addEventListener('load', loadFr);
   window.SRNav = { show(b) { el.hidden = !b; document.body && document.body.classList.toggle('has-nav', !!b); } };
 })();

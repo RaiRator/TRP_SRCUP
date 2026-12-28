@@ -145,6 +145,7 @@
   var modeEl = $('drMode'), authEl = $('drAuth');
   var timerMin = lsGet(LS_TIMER) === '6' ? 6 : 12;
   var user = null, cur = null, tickId = null;
+  window.SR_ACTIVITY_FN = function () { return cur && !cur.done ? { kind: 'drill', song: cur.songNo, diff: cur.diff } : null; }; // 친구 창에 '기록 도전 중'으로 보임
 
   function paintBar() {
     $('drModeT').textContent = T('mode');

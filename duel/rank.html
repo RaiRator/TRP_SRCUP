@@ -152,6 +152,7 @@ const tcol = r => r < 1350 ? '#c9803a' : r < 1500 ? '#c0c8d4' : r < 1650 ? '#f0b
 const pvSeen = id => { try { return sessionStorage.getItem('rkfx:r:' + id + 'c'); } catch (_) { return null; } };
 const cmp = (a, b) => a > b ? 1 : a < b ? 2 : 0;
 let poolItems = [], prevSt, wid = null, me = null, mode = 'home', mid = null, mv = null, timers = [], busy = false, lastSig = '', skew = 0, lastPl = false, pendFile = null, fxBusy = false, tickFn = null;
+window.SR_ACTIVITY_FN = () => (mode === 'match' ? { kind: 'rank' } : null); // 친구 창에 '랭크 매치 중'으로 보임
 function stopTimers() { timers.forEach(clearInterval); timers = []; }
 
 async function boot() {
@@ -432,5 +433,5 @@ async function rkAssist(file) {
   } catch (_) {}
 }
 boot();
-</script><script src="../hub/nav.js?v=20261225i"></script>
+</script><script src="../hub/nav.js?v=20261229a"></script>
 </body></html>

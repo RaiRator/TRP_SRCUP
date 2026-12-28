@@ -29,6 +29,7 @@ function pendHtml() {
 }
 let liveOrd = null, advOrd = null, resSeen = {}, sawPlaying = false;
 let me = null, songs = new Map(), timer = null, roomId = new URLSearchParams(location.search).get('room');
+window.SR_ACTIVITY_FN = () => (roomId ? { kind: 'room', room: roomId } : null); // 친구 창에 '사설방에 있어요'로 보임
 
 async function loadSongs() {
   for (let from = 0; ; from += 1000) {

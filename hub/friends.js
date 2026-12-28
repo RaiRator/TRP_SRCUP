@@ -1,0 +1,280 @@
+/* SRCUP 친구 · 접속 현황 · 메시지 패널
+ * hub/nav.js 가 자동으로 불러옵니다. 로그인하지 않았거나 승인된 멤버가 아니면 아무것도 보이지 않아요.
+ * 서버는 duel/supabase/patch94.sql 의 RPC 만 사용합니다 (로그인 세션은 다른 페이지와 같은 localStorage 를 읽어요).
+ * 페이지에서 지금 하는 일을 알리려면:  SRFriends.activity({kind:'drill'|'room'|'rank', song:번호, diff:'oni'|'ura', room:방id})
+ *                               또는  window.SR_ACTIVITY_FN = () => ({...}) */
+(function () {
+  'use strict';
+  var C = window.DUEL_CONFIG; if (!C || !C.SUPABASE_URL) return;
+  var lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
+  var L = {
+    ko: { fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
+      none_req: '받은 요청이 없어요', none_msg: '대화가 없어요', search: '닉네임으로 친구 찾기 (2자 이상)', add: '친구 추가', wait: '요청함', accept: '수락', decline: '거절', chat: '메시지', invite: '같이 하자', join: '참가',
+      st_online: '접속 중', st_drill: '기록 도전 중', st_room: '사설방에 있어요', st_rank: '랭크 매치 중', st_off: '오프라인', send: '보내기', ph: '메시지를 입력하세요', back: '목록', settings: '설정',
+      hide: '접속 숨기기 (아무에게도 안 보여요)', hidesong: '곡 이름 숨기기', blocks: '차단한 사람', unblock: '해제', block: '차단', remove: '친구 끊기', report: '신고', invited: '같이 하자고 했어요', invite_msg: '같이 하자!',
+      confirm_block: '차단할까요? 서로 보이지 않고 친구도 끊겨요.', confirm_remove: '친구를 끊을까요?', reported: '신고했어요. 운영진이 확인해요', sent_req: '친구 요청을 보냈어요', now_fr: '친구가 됐어요', err: '잠시 후 다시 시도해 주세요',
+      limit: '친구 수 한도(100명)에 도달했어요', slow: '너무 빨라요. 잠시 후 다시 해 주세요', new_msg: '새 메시지', new_req: '친구 요청이 왔어요', title: '친구', open: '친구 창 열기', close: '접기', online_n: '접속', you_invited: '같이 하자고 초대했어요', go: '방 보기' },
+    en: { fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
+      none_req: 'No requests', none_msg: 'No conversations', search: 'Find by nickname (2+ chars)', add: 'Add friend', wait: 'Requested', accept: 'Accept', decline: 'Decline', chat: 'Message', invite: 'Play together', join: 'Join',
+      st_online: 'Online', st_drill: 'On a record run', st_room: 'In a private room', st_rank: 'In a ranked match', st_off: 'Offline', send: 'Send', ph: 'Type a message', back: 'Back', settings: 'Settings',
+      hide: 'Hide my presence (nobody sees me)', hidesong: 'Hide song names', blocks: 'Blocked', unblock: 'Unblock', block: 'Block', remove: 'Unfriend', report: 'Report', invited: 'Invited to play', invite_msg: "Let's play together!",
+      confirm_block: 'Block this person? You will no longer see each other and the friendship ends.', confirm_remove: 'Remove this friend?', reported: 'Reported. Staff will review it', sent_req: 'Friend request sent', now_fr: 'You are now friends', err: 'Please try again shortly',
+      limit: 'Friend limit (100) reached', slow: 'Too fast. Try again in a moment', new_msg: 'New message', new_req: 'New friend request', title: 'Friends', open: 'Open friends', close: 'Collapse', online_n: 'online', you_invited: 'invited you to play', go: 'View room' },
+    ja: { fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
+      none_req: 'リクエストはありません', none_msg: '会話はありません', search: 'ニックネームで検索(2文字以上)', add: 'フレンド追加', wait: '申請済み', accept: '承認', decline: '拒否', chat: 'メッセージ', invite: '一緒にやろう', join: '参加',
+      st_online: 'オンライン', st_drill: '記録チャレンジ中', st_room: 'プライベートルーム', st_rank: 'ランクマッチ中', st_off: 'オフライン', send: '送信', ph: 'メッセージを入力', back: '一覧', settings: '設定',
+      hide: 'オンラインを隠す(誰にも見えません)', hidesong: '曲名を隠す', blocks: 'ブロック中', unblock: '解除', block: 'ブロック', remove: 'フレンド解除', report: '通報', invited: '招待しました', invite_msg: '一緒にやろう!',
+      confirm_block: 'ブロックしますか? お互いに見えなくなり、フレンドも解除されます。', confirm_remove: 'フレンドを解除しますか?', reported: '通報しました。運営が確認します', sent_req: 'リクエストを送りました', now_fr: 'フレンドになりました', err: '少し待ってからお試しください',
+      limit: 'フレンド上限(100人)です', slow: '操作が早すぎます', new_msg: '新着メッセージ', new_req: 'フレンドリクエスト', title: 'フレンド', open: 'フレンドを開く', close: '閉じる', online_n: 'オンライン', you_invited: 'があなたを招待しました', go: 'ルームを見る' }
+  }[lang] || null;
+  if (!L) return;
+  var T = L, BASE = C.SUPABASE_URL.replace(/\/$/, ''), KEY = C.SUPABASE_PUBLISHABLE_KEY;
+  var src = document.currentScript && document.currentScript.src || '', root = src ? new URL('../', src).href : '/', duel = root + 'duel/';
+
+  var DEV = (matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) ? 'mobile' : 'pc';
+  var DN = { ko: { pc: 'PC', mobile: '모바일' }, en: { pc: 'PC', mobile: 'Mobile' }, ja: { pc: 'PC', mobile: 'モバイル' } }[lang];
+  function devTag(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' · ' + d.map(function (x) { return DN[x]; }).join('+') : ''; }
+  function devChip(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' <i class="dv">' + d.map(function (x) { return DN[x]; }).join(' · ') + '</i>' : ''; }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function token() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue;
+        var j = JSON.parse(localStorage.getItem(k)); var s = j && (j.currentSession || j);
+        if (s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() - 5000)) return s.access_token;
+      }
+    } catch (e) {} return null;
+  }
+  var dead = false, failN = 0;
+  function rpc(fn, args) {
+    var t = token(); if (!t) return Promise.reject(new Error('no session'));
+    return fetch(BASE + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(args || {}) })
+      .then(function (r) { return r.text().then(function (x) { var j = null; try { j = x ? JSON.parse(x) : null; } catch (e) {} if (!r.ok) { var m = (j && (j.message || j.hint)) || ('http ' + r.status); var er = new Error(m); er.status = r.status; throw er; } return j; }); });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function errMsg(e) { var m = String(e && e.message || ''); if (/limit/.test(m)) return T.limit; if (/slow/.test(m)) return T.slow; return T.err; }
+
+  /* ── 곡 이름 ── */
+  var songs = {};
+  try { songs = JSON.parse(sessionStorage.getItem('srfr:songs') || '{}'); } catch (e) {}
+  function loadSongs() {
+    if (Object.keys(songs).length) return;
+    var t = token(); if (!t) return;
+    fetch(BASE + '/rest/v1/songs?select=song_no,title,title_ko&limit=2000', { headers: { apikey: KEY, Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+      a.forEach(function (s) { songs[s.song_no] = (lang === 'ko' && s.title_ko) || s.title || ''; });
+      try { sessionStorage.setItem('srfr:songs', JSON.stringify(songs)); } catch (e) {} paint();
+    }).catch(function () {});
+  }
+  function status(p) {
+    var k = p.kind, s = k === 'drill' ? T.st_drill : k === 'room' ? T.st_room : k === 'rank' ? T.st_rank : k === 'offline' ? T.st_off : T.st_online;
+    var sn = p.song_no != null ? songs[p.song_no] : '';
+    return { text: s, song: (k === 'drill' || k === 'room' || k === 'rank') && sn ? sn + (p.diff ? ' (' + (p.diff === 'ura' ? '裏' : '鬼') + ')' : '') : '' };
+  }
+
+  /* ── 상태 ── */
+  var S = { open: ls('srfr:open') === '1', tab: 'on', only: ls('srfr:only') === '1', online: [], friends: [], reqs: [], inbox: [], blocks: [], unread: { n: 0, requests: 0 }, chat: null, msgs: [], lastMsg: 0, q: '', found: [], showSet: false, hidden: false, hideSong: false, toast: null };
+  var seenToast = +(ls('srfr:seen') || 0), seenReq = +(ls('srfr:seenreq') || 0);
+
+  /* ── DOM ── */
+  var css = document.createElement('style');
+  css.textContent = [
+    '#srfr{position:fixed;z-index:95;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef1fb}',
+    '#srfr *{box-sizing:border-box}#srfr button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#srfr .bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#12141E;border:1px solid #2a2f4a;color:#dfe4f7;width:100%;text-align:left}',
+    '#srfr .bar b{font-weight:800}#srfr .bar .sub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
+    '#srfr .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;flex:none}',
+    '#srfr .badge{min-width:18px;height:18px;border-radius:9px;background:#FF4D6D;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;flex:none}#srfr .badge.on{display:inline-flex}',
+    '#srfr .panel{display:none;flex-direction:column;background:#12141E;border:1px solid #2a2f4a;overflow:hidden}#srfr.open .panel{display:flex}',
+    '#srfr .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #232842}#srfr .hd b{flex:1;font-size:15px}',
+    '#srfr .ib{background:none;border:1px solid #2a2f4a;border-radius:8px;padding:4px 9px;font-size:12px;color:#c7cee6}#srfr .ib:hover{border-color:#8B5CF6;color:#fff}',
+    '#srfr .tabs{display:flex;border-bottom:1px solid #232842}#srfr .tabs button{flex:1;background:none;border:0;padding:9px 2px;color:#8f99b8;font-size:13px;font-weight:700;border-bottom:2px solid transparent;position:relative}',
+    '#srfr .tabs button.on{color:#fff;border-bottom-color:#8B5CF6}#srfr .tabs .badge{margin-left:4px;vertical-align:1px}',
+    '#srfr .body{flex:1;min-height:0;overflow:auto;padding:6px 0}',
+    '#srfr .row{display:flex;align-items:center;gap:9px;padding:8px 12px}#srfr .row:hover{background:#181b2b}',
+    '#srfr .av{width:34px;height:34px;border-radius:50%;background:#232842 center/cover;flex:none;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8f99b8}',
+    '#srfr .av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#3ddc97;border:2px solid #12141E}',
+    '#srfr .nm{flex:1;min-width:0}#srfr .nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srfr .nm span{display:block;font-size:12px;color:#8f99b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#srfr .dv{font-style:normal;font-size:10px;font-weight:700;color:#8f99b8;border:1px solid #2a2f4a;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:1px}',
+    '#srfr .nm span.act{color:#9ec3ff}',
+    '#srfr .ac{display:flex;gap:4px;flex:none}#srfr .pb{background:linear-gradient(135deg,#8B5CF6,#3B82F6);border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff}#srfr .pb.g{background:#232842;color:#c7cee6}',
+    '#srfr .empty{padding:26px 16px;text-align:center;color:#8f99b8;font-size:13px}',
+    '#srfr .srch{padding:8px 12px}#srfr .srch input,#srfr .cin input{width:100%;background:#0c0e16;border:1px solid #2a2f4a;border-radius:10px;padding:9px 11px;color:#eef1fb;font:inherit;font-size:14px;outline:0}',
+    '#srfr .srch input:focus,#srfr .cin input:focus{border-color:#8B5CF6}',
+    '#srfr .flt{display:flex;align-items:center;gap:8px;padding:6px 12px;color:#a3adc9;font-size:13px}#srfr .flt input{accent-color:#8B5CF6}',
+    '#srfr .msgs{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
+    '#srfr .m{max-width:82%;padding:7px 11px;border-radius:12px;background:#232842;word-break:break-word;font-size:14px;align-self:flex-start}#srfr .m.me{align-self:flex-end;background:linear-gradient(135deg,#6d4fd8,#3b6fd6)}',
+    '#srfr .m a{color:#fff;font-weight:800;text-decoration:underline}',
+    '#srfr .cin{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #232842}#srfr .cin input{flex:1}',
+    '#srfr .set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .set label{display:flex;gap:8px;align-items:center}#srfr .set input{accent-color:#8B5CF6}',
+    '#srfr .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
+    /* 모바일: 하단 탭 바로 위에 항상 보이는 얇은 막대 → 누르면 시트 */
+    '@media(max-width:999px){#srfr{left:0;right:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom))}',
+    '#srfr .bar{border-left:0;border-right:0;border-radius:0}#srfr .panel{position:absolute;left:0;right:0;bottom:40px;height:min(62vh,520px);border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -10px 30px #0009}',
+    'body.has-nav{padding-bottom:calc(var(--nav-h,64px) + 62px + env(safe-area-inset-bottom))!important}}',
+    /* PC: 오른쪽 접이식 패널 */
+    '@media(min-width:1000px){#srfr{right:18px;bottom:18px;width:318px}#srfr .bar{border-radius:12px;box-shadow:0 8px 24px #0007}#srfr.open .bar{border-radius:0 0 12px 12px;border-top:0;box-shadow:none}',
+    '#srfr .panel{height:min(560px,calc(100vh - 110px));border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 12px 34px #0009}}'
+  ].join('');
+  var box = document.createElement('div'); box.id = 'srfr'; box.hidden = true;
+  function mount() { document.head.appendChild(css); document.body.appendChild(box); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+
+  function avatar(p, on) {
+    var u = p.avatar && /^https:\/\//.test(p.avatar) ? p.avatar : '';
+    return '<div class="av' + (on ? ' on' : '') + '"' + (u ? ' style="background-image:url(' + esc(u) + ')"' : '') + '>' + (u ? '' : esc((p.name || '?').slice(0, 1))) + '</div>';
+  }
+  function badgeN() { return (S.unread.n || 0) + (S.unread.requests || 0); }
+  function barSub() {
+    var f = S.friends.filter(function (x) { return x.online; });
+    if (!f.length) return S.online.length + ' ' + T.online_n;
+    var p = f.find(function (x) { return x.kind !== 'online'; }) || f[0], st = status(p);
+    return p.name + ' · ' + st.text + (st.song ? ' · ' + st.song : '');
+  }
+  function row(p, kind) {
+    var st = status(p), on = p.online !== false && p.kind !== 'offline', isF = p.friend === 'friend' || kind === 'fr';
+    var line = st.text + (st.song ? ' · ' + st.song : '');
+    var ac = '';
+    if (kind === 'req') ac = '<button class="pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button><button class="pb g" data-a="dec" data-fid="' + p.fid + '">' + T.decline + '</button>';
+    else {
+      if (isF) {
+        if (p.room && (p.kind === 'room')) ac += '<button class="pb" data-a="join" data-room="' + esc(p.room) + '">' + T.join + '</button>';
+        ac += '<button class="pb g" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' + T.chat + (p.unread ? ' <span class="badge on">' + p.unread + '</span>' : '') + '</button><button class="ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-fr="1" aria-label="more">⋯</button>';
+      } else if (p.friend === 'out') ac = '<button class="pb g" disabled>' + T.wait + '</button>';
+      else if (p.friend === 'in') ac = '<button class="pb" data-a="acc" data-fid="' + p.fid + '">' + T.accept + '</button>';
+      else ac = '<button class="pb" data-a="add" data-id="' + esc(p.id) + '">' + T.add + '</button><button class="ib" data-a="more" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" aria-label="more">⋯</button>';
+    }
+    return '<div class="row">' + avatar(p, on) + '<div class="nm"><b>' + esc(p.name) + (on ? devChip(p) : '') + '</b><span' + (p.kind && p.kind !== 'online' && p.kind !== 'offline' ? ' class="act"' : '') + '>' + esc(kind === 'req' ? '' : line) + '</span></div><div class="ac">' + ac + '</div></div>';
+  }
+  function paint() {
+    if (!ctx.ok) { box.hidden = true; return; } box.hidden = false;
+    box.className = S.open ? 'open' : '';
+    var bn = badgeN(), body = '';
+    if (S.chat) {
+      body = '<div class="hd"><button class="ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b><button class="ib" data-a="invite">' + T.invite + '</button></div><div class="msgs" id="frmsgs">' + S.msgs.map(function (m) {
+        var inner = esc(m.body); if (m.kind === 'invite' && m.room) inner += '<br><a href="' + esc(duel + 'index.html?room=' + encodeURIComponent(m.room)) + '">' + T.go + '</a>';
+        return '<div class="m' + (m.mine ? ' me' : '') + '" data-id="' + m.id + '">' + inner + '</div>';
+      }).join('') + '</div><div class="cin"><input id="frin" maxlength="500" placeholder="' + esc(T.ph) + '"><button class="pb" data-a="send">' + T.send + '</button></div>';
+    } else {
+      var list = '';
+      if (S.tab === 'on') {
+        var a = S.online.filter(function (x) { return !S.only || x.friend === 'friend'; });
+        list = '<div class="flt"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" id="fronly"' + (S.only ? ' checked' : '') + '> ' + T.only + '</label><span>' + a.length + '</span></div>' + (a.length ? a.map(function (p) { return row(p); }).join('') : '<div class="empty">' + T.none_on + '</div>');
+      } else if (S.tab === 'fr') {
+        list = '<div class="srch"><input id="frq" placeholder="' + esc(T.search) + '" value="' + esc(S.q) + '"></div>';
+        if (S.q.trim().length >= 2) list += S.found.length ? S.found.map(function (p) { return row(p); }).join('') : '';
+        else list += S.friends.length ? S.friends.map(function (p) { return row(p, 'fr'); }).join('') : '<div class="empty">' + T.none_fr + '</div>';
+      } else if (S.tab === 'req') list = S.reqs.length ? S.reqs.map(function (p) { return row(p, 'req'); }).join('') : '<div class="empty">' + T.none_req + '</div>';
+      else list = S.inbox.length ? S.inbox.map(function (p) { return '<div class="row" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" style="cursor:pointer">' + avatar(p) + '<div class="nm"><b>' + esc(p.name) + '</b><span>' + esc((p.mine ? '↗ ' : '') + p.last) + '</span></div>' + (p.unread ? '<span class="badge on">' + p.unread + '</span>' : '') + '</div>'; }).join('') : '<div class="empty">' + T.none_msg + '</div>';
+      var tb = function (k, n, b) { return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '">' + n + (b ? '<span class="badge on">' + b + '</span>' : '') + '</button>'; };
+      var setH = S.showSet ? '<div class="set"><label><input type="checkbox" id="frhide"' + (S.hidden ? ' checked' : '') + '> ' + T.hide + '</label><label><input type="checkbox" id="frhsong"' + (S.hideSong ? ' checked' : '') + '> ' + T.hidesong + '</label>' + (S.blocks.length ? '<div>' + T.blocks + ': ' + S.blocks.map(function (b) { return esc(b.name) + ' <button class="ib" data-a="unblock" data-id="' + esc(b.id) + '">' + T.unblock + '</button>'; }).join(' · ') + '</div>' : '') + '</div>' : '';
+      body = '<div class="hd"><b>' + T.title + '</b><button class="ib" data-a="set">' + T.settings + '</button><button class="ib" data-a="toggle" aria-label="' + T.close + '">' + T.close + '</button></div>' + setH +
+        '<div class="tabs">' + tb('on', T.on + ' ' + S.online.length, 0) + tb('fr', T.mine, S.friends.reduce(function (n, f) { return n + (f.unread || 0); }, 0)) + tb('req', T.req, S.unread.requests) + tb('msg', T.msg, 0) + '</div><div class="body">' + list + '</div>';
+    }
+    var keep = box.querySelector('#frq'), fq = keep && document.activeElement === keep, ci = box.querySelector('#frin'), cv = ci ? ci.value : '', cf = ci && document.activeElement === ci;
+    var ms = box.querySelector('#frmsgs'), atBot = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40;
+    box.innerHTML = '<div class="panel">' + body + '</div><button class="bar" data-a="toggle" aria-label="' + T.open + '"><span class="dot"></span><b>' + T.title + '</b><span class="sub">' + esc(barSub()) + '</span><span class="badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
+    if (fq) { var n = box.querySelector('#frq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    if (ci) { var n2 = box.querySelector('#frin'); if (n2) { n2.value = cv; if (cf) n2.focus(); } }
+    var ms2 = box.querySelector('#frmsgs'); if (ms2 && atBot) ms2.scrollTop = ms2.scrollHeight;
+  }
+
+  /* ── 데이터 ── */
+  var ctx = { ok: false, ping: 0 };
+  function act() {
+    var a = null; try { a = window.SR_ACTIVITY_FN ? window.SR_ACTIVITY_FN() : null; } catch (e) {} a = a || window.SR_ACTIVITY || {};
+    return { kind: ['drill', 'room', 'rank'].indexOf(a.kind) >= 0 ? a.kind : 'online', song: a.song || null, diff: a.diff || null, room: a.room || null };
+  }
+  function ping() {
+    if (document.hidden || !token()) return Promise.resolve();
+    var a = act();
+    return rpc('presence_ping', { p_kind: a.kind, p_song: a.song, p_diff: a.diff, p_room: a.room, p_device: DEV }).then(function (r) { ctx.ok = true; S.hidden = !!(r && r.hidden); S.hideSong = !!(r && r.hide_song); failN = 0; })
+      .catch(function (e) { if (e.status === 401 || /not approved|no session/.test(e.message)) { ctx.ok = false; } failN++; });
+  }
+  function pull(full) {
+    if (!ctx.ok || document.hidden) return Promise.resolve();
+    var jobs = [rpc('dm_unread').then(function (u) { S.unread = u || { n: 0, requests: 0 }; notify(); })];
+    jobs.push(rpc('presence_list').then(function (x) { S.online = x || []; }));
+    jobs.push(rpc('friend_list').then(function (x) { S.friends = x || []; }));
+    if (S.open || full) { jobs.push(rpc('friend_requests').then(function (x) { S.reqs = x || []; })); jobs.push(rpc('dm_inbox').then(function (x) { S.inbox = x || []; })); }
+    return Promise.all(jobs).catch(function () {}).then(paint);
+  }
+  function notify() {
+    var u = S.unread; if (!u) return;
+    if (u.last_id && u.last_id > seenToast) { if (!seenToast) { seenToast = u.last_id; lss('srfr:seen', seenToast); } else { seenToast = u.last_id; lss('srfr:seen', seenToast); if (!(S.open && S.chat && S.chat.id === u.last_from)) toast(T.new_msg + ' · ' + u.last_name + ': ' + (u.last_body || '')); } }
+    if (u.requests > seenReq) { toast(T.new_req); }
+    seenReq = u.requests; lss('srfr:seenreq', seenReq);
+  }
+  var tt; function toast(m) { S.toast = m; clearTimeout(tt); tt = setTimeout(function () { S.toast = null; paint(); }, 4500); paint(); }
+  function openChat(id, name) {
+    S.chat = { id: id, name: name }; S.msgs = []; S.lastMsg = 0; S.open = true; paint(); loadThread(true);
+  }
+  function loadThread(first) {
+    if (!S.chat) return Promise.resolve(); var id = S.chat.id;
+    return rpc('dm_thread', { p_with: id, p_after: first ? 0 : S.lastMsg, p_limit: 60 }).then(function (rows) {
+      if (!S.chat || S.chat.id !== id) return; rows = rows || [];
+      if (first) S.msgs = rows; else rows.forEach(function (m) { if (!S.msgs.some(function (x) { return x.id === m.id; })) S.msgs.push(m); });
+      S.msgs.forEach(function (m) { if (m.id > S.lastMsg) S.lastMsg = m.id; }); paint();
+      if (rows.length) rpc('dm_unread').then(function (u) { S.unread = u || S.unread; seenToast = Math.max(seenToast, u && u.last_id || 0); paint(); }).catch(function () {});
+    }).catch(function () {});
+  }
+  function doSend(kind, body, room) {
+    if (!S.chat) return; return rpc('dm_send', { p_to: S.chat.id, p_body: body, p_kind: kind || 'text', p_room: room || null }).then(function () { return loadThread(false); }).catch(function (e) { toast(errMsg(e)); });
+  }
+
+  /* ── 이벤트 ── */
+  box.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-a],[data-tab]'); if (!el) return;
+    if (el.dataset.tab) { S.tab = el.dataset.tab; S.chat = null; paint(); pull(true); return; }
+    var a = el.dataset.a, id = el.dataset.id;
+    if (a === 'toggle') { S.open = !S.open; lss('srfr:open', S.open ? '1' : '0'); if (S.open) { loadSongs(); pull(true); } paint(); }
+    else if (a === 'toast') { S.toast = null; S.open = true; S.tab = (S.unread.requests && !S.unread.n) ? 'req' : 'msg'; S.chat = null; paint(); pull(true); }
+    else if (a === 'back') { S.chat = null; paint(); pull(true); }
+    else if (a === 'set') { S.showSet = !S.showSet; if (S.showSet) rpc('user_blocks_list').then(function (b) { S.blocks = b || []; paint(); }).catch(function () {}); paint(); }
+    else if (a === 'chat') openChat(id, el.dataset.name);
+    else if (a === 'send') { var i = box.querySelector('#frin'), v = i && i.value.trim(); if (v) { i.value = ''; doSend('text', v); } }
+    else if (a === 'invite') { var ac = act(); doSend(ac.kind === 'room' && ac.room ? 'invite' : 'text', T.invite_msg, ac.kind === 'room' ? ac.room : null); }
+    else if (a === 'join') location.href = duel + 'index.html?room=' + encodeURIComponent(el.dataset.room);
+    else if (a === 'add') rpc('friend_request', { p_to: id }).then(function (r) { toast(r === 'friend' ? T.now_fr : T.sent_req); pull(true); if (S.q) search(); }).catch(function (er) { toast(errMsg(er)); });
+    else if (a === 'acc') rpc('friend_respond', { p_id: +el.dataset.fid, p_accept: true }).then(function () { toast(T.now_fr); pull(true); }).catch(function (er) { toast(errMsg(er)); });
+    else if (a === 'dec') rpc('friend_respond', { p_id: +el.dataset.fid, p_accept: false }).then(function () { pull(true); }).catch(function (er) { toast(errMsg(er)); });
+    else if (a === 'unblock') rpc('user_unblock', { p_target: id }).then(function () { S.blocks = S.blocks.filter(function (b) { return b.id !== id; }); paint(); });
+    else if (a === 'more') {
+      var c = el.dataset.fr === '1' ? (confirm(el.dataset.name + ' — ' + T.remove + '?  (OK = ' + T.remove + ' / Cancel = ' + T.block + ')') ? 'rm' : (confirm(T.confirm_block) ? 'bl' : '')) : (confirm(T.confirm_block) ? 'bl' : '');
+      if (c === 'rm') rpc('friend_remove', { p_other: id }).then(function () { pull(true); }); else if (c === 'bl') rpc('user_block', { p_target: id }).then(function () { pull(true); });
+    }
+  });
+  box.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'fronly') { S.only = t.checked; lss('srfr:only', S.only ? '1' : '0'); paint(); }
+    else if (t.id === 'frhide' || t.id === 'frhsong') { S.hidden = box.querySelector('#frhide').checked; S.hideSong = box.querySelector('#frhsong').checked; rpc('presence_set', { p_hidden: S.hidden, p_hide_song: S.hideSong }).catch(function () {}); }
+  });
+  var st;
+  function search() { var q = S.q.trim(); if (q.length < 2) { S.found = []; paint(); return; } rpc('friend_search', { p_q: q }).then(function (r) { if (S.q.trim() === q) { S.found = r || []; paint(); } }).catch(function () {}); }
+  box.addEventListener('input', function (e) { if (e.target.id === 'frq') { S.q = e.target.value; clearTimeout(st); st = setTimeout(search, 300); } });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'frin') { e.preventDefault(); var b = box.querySelector('[data-a=send]'); if (b) b.click(); } });
+
+  window.SRFriends = {
+    activity: function (a) { window.SR_ACTIVITY = a || null; },
+    open: function () { S.open = true; paint(); pull(true); }
+  };
+
+  /* ── 시작 ── */
+  /* 새 메시지·요청 확인(가벼운 호출 1개)은 패널이 닫혀 있어도 5초마다, 목록은 열려 있으면 15초 / 닫혀 있으면 30초마다 */
+  var listAt = 0;
+  function tick() { ping().then(function () { if (ctx.ok) pull(true); listAt = Date.now(); }); }
+  function quick() {
+    if (!ctx.ok || document.hidden) return;
+    if (Date.now() - listAt > (S.open ? 15000 : 30000)) { listAt = Date.now(); pull(S.open); return; }
+    rpc('dm_unread').then(function (u) { var o = JSON.stringify(S.unread); S.unread = u || S.unread; notify(); if (JSON.stringify(S.unread) !== o) paint(); }).catch(function () {});
+  }
+  setInterval(quick, 5000);
+  setInterval(function () { if (!document.hidden && S.open && S.chat) loadThread(false); }, 4000);
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); } });
+  window.addEventListener('pagehide', function () { try { var t = token(); if (t) fetch(BASE + '/rest/v1/rpc/presence_leave', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ p_device: DEV }) }); } catch (e) {} });
+  window.addEventListener('storage', function (e) { if (e.key && /auth-token$/.test(e.key)) { tick(); } });
+  document.addEventListener('sr:activity', function () { ping(); });
+  loadSongs();
+  (function boot() { if (!token()) { setTimeout(boot, 5000); return; } ping().then(function () { if (!ctx.ok) { setTimeout(boot, 20000); return; } pull(true); }); })();
+})();
