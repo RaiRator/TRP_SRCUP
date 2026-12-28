@@ -185,8 +185,8 @@ async function refreshRoom() {
         ${room.mode !== 'pick' ? `<div class="mkcap"><div><b>인원수</b><small>현재 ${players.length}명 · 현재 인원보다 적게는 못 줄여요</small></div><div class="stepper"><button type="button" id="s-capm" aria-label="줄이기">−</button><b id="s-capv" data-cap="${cap}">${cap}</b><button type="button" id="s-capp" aria-label="늘리기">+</button></div></div>` : ''}
       </div>
       <div class="sgroup"><div class="sh">대결 방식</div>
-        ${seg('s-mode', cm, [['random', '랜덤 선곡', '서버가 곡 추첨'], ['free', '일반 모드', '방장이 곡을 1곡씩'], ['queue', '대기열 모드', '다 같이 곡 예약']].concat(cm === 'pick' ? [['pick', '자선곡 듀얼', '2인 · 각자 1곡']] : []))}
-        ${room.mode === 'queue' ? `<label class="checkrow" style="margin-top:10px"><input type="checkbox" id="s-sq" ${room.config.spec_queue ? 'checked' : ''}> ${esc(T('관전자도 곡 예약 허용'))}</label>` : ''}
+        ${seg('s-mode', cm, [['random', '랜덤 선곡', '서버가 곡 추첨'], ['queue', '대기열 모드', '곡 예약 · 순서대로']].concat(cm === 'pick' ? [['pick', '자선곡 듀얼', '2인 · 각자 1곡']] : []))}
+        ${room.mode === 'queue' ? `<label class="checkrow" style="margin-top:10px"><input type="checkbox" id="s-ho" ${room.config.host_only ? 'checked' : ''}> ${esc(T('방장만 곡 선택'))}</label><label class="checkrow" style="margin-top:10px"><input type="checkbox" id="s-sq" ${room.config.spec_queue ? 'checked' : ''}> ${esc(T('관전자도 곡 예약 허용'))}</label>` : ''}
         <div class="pickonly-not fpanel" style="margin-top:10px">${filterUI(curFilter())}</div>
       </div>
       <div class="sgroup"><div class="sh">승리 조건</div>
@@ -219,7 +219,8 @@ async function refreshRoom() {
         h += `<div class="mute" style="margin-top:8px">다음 곡</div>` + songCard(queue[0].song_no, queue[0].difficulty, esc(pname(queue[0].picked_by)) + ' 선곡', true);
         h += '<div class="qlist">' + queue.map((it, i) => `<div class="qrow${i === 0 ? ' qnext' : ''}"><span class="qn">${i + 1}</span><span class="qd">${esc(T(it.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="qs">${esc(songName(it.song_no))}</span><span class="qb">${esc(pname(it.picked_by))}</span>${isHost || it.picked_by === me.id ? `<button class="ghost qx" data-qdel="${it.id}" aria-label="취소">✕</button>` : ''}</div>`).join('') + '</div>';
       } else h += '<p class="mute" style="margin:8px 0 0">아직 예약된 곡이 없어요.</p>';
-      if ((amIn || (isSpec && room.config.spec_queue)) && queue.length < 16) h += `<input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;
+      if (room.config.host_only && !isHost) h += `<p class="mute" style="margin:10px 0 0">${esc(T('방장이 곡을 골라요.'))}</p>`;
+      else if ((amIn || (isSpec && room.config.spec_queue)) && queue.length < 16) h += `<input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;
       else if (queue.length >= 16) h += '<p class="mute">대기열이 가득 찼어요.</p>';
       h += '</div>';
     }
@@ -299,7 +300,7 @@ async function refreshRoom() {
       { const rk2 = preview ? pre.ord + ':' + pre.song_no + pre.difficulty : ''; if (window._revRoom !== roomId) { window._revRoom = roomId; window._revKey = rk2; } else if (rk2 && rk2 !== window._revKey) { window._revKey = rk2; if (room.mode === 'random') drawFx(pre); } else if (!rk2) window._revKey = ''; }
       window._ASC = { ok: !!(nav && nav.rpc === 'start_play' && !nav.disabled && others.length >= 1 && autoStartOn()), room: roomId };
       emoPoll(roomId);
-      fabUpdate({ nav, emo: isSpec && !isHost && (room.status === 'waiting' || room.status === 'playing'), room: room.id, showGear: isHost && room.status === 'waiting', guide: g, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no), key: fc.song_no + fc.difficulty + (fc.picked_by || ''), html: songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '', true) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
+      fabUpdate({ nav, emo: isSpec && !isHost && (room.status === 'waiting' || room.status === 'playing'), room: room.id, showGear: isHost && room.status === 'waiting', guide: g, songMini: live && fc ? { kind: T(kind), diff: T(fc.difficulty === 'ura' ? '우라' : '오니'), name: songName(fc.song_no), key: fc.song_no + fc.difficulty + (fc.picked_by || ''), html: songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '', true) } : null, songTitle: kind, songHtml: live && fc ? songCard(fc.song_no, fc.difficulty, fc.picked_by ? esc(pname(fc.picked_by)) + ' 선곡' : '') + (isQueue && room.status === 'playing' && queue[0] ? `<div class="mute" style="margin:10px 0 4px;font-size:12px">${esc(T('다음 곡'))}</div>` + songCard(queue[0].song_no, queue[0].difficulty, esc(pname(queue[0].picked_by)) + ' 선곡', true) : '') : '', deadline: room.status === 'playing' && fc && fc.deadline_at ? new Date(fc.deadline_at).getTime() : null,
         showReady: room.status === 'waiting' && (amIn || isHost), canReady: room.status === 'waiting' && amIn && !isHost && canStart, iReady, isHost, allReady, canGo, canStart, readyCnt: others.filter(p => p.status === 'ready').length, forceAt: room.force_at ? new Date(room.force_at).getTime() : null, amUnready: amIn && !isHost && !iReady && room.status === 'waiting', readyN: others.filter(p => p.status === 'ready').length, readyTot: others.length, rows: rowsR,
         hint: !canStart ? '상대가 있어야 시작할 수 있어요.' : allReady ? '모두 준비했어요.' : '' }); }
     if (isHost && me.role === 'admin' && players.some(p => p.profiles?.is_dummy) && (room.status === 'waiting' || room.status === 'playing')) sb.rpc('dummy_tick', { p_room: roomId }).then(() => {}, () => {});

@@ -8,9 +8,15 @@ async function renderRoom() {
 
 const CATS = [['남코오리지널', ['남코 오리지널', '남코오리지널']], ['게임뮤직', ['게임 뮤직', '게임뮤직']], ['보컬로이드', ['보컬로이드']], ['버라이어티', ['버라이어티']], ['동요', ['동요/키즈', '동요', '키즈']], ['애니메이션', ['애니메이션']], ['클래식', ['클래식']], ['팝', ['J-POP/POPS', 'J-POP', 'POPS', '팝']]];
 function catKey(raw) { const t = String(raw || '').split('/').map(x => x.trim()); for (const [k, ls] of CATS) if (t.some(x => ls.includes(x))) return k; return '기타'; }
+// 인게임에서 곡을 찾을 때 쓰는 정보 줄: 카테고리 · 노트 수 · 플랫폼
+function songInfo(s, no, diff) {
+  const g = window.SRG ? SRG.get(no, diff) : null, pl = (s.platforms || []).slice(0, 6);
+  const parts = [s.category ? String(s.category).split('/')[0].trim() : '', g && g.notes ? g.notes + ' ' + T('노트') : ''].filter(Boolean);
+  return `<div class="song-info">${parts.map(p => `<span>${esc(p)}</span>`).join('')}${pl.map(p => `<span class="pl">${esc(p)}</span>`).join('')}</div>`;
+}
 function songCard(no, diff, meta, sm) {
-  const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? (SRI_LANG() === 'en' && s.title_en ? s.title_en : s.title) : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : '';
-  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${window.SRG ? SRG.chips(no, diff) : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div><a class="wk" href="https://taiko.wiki/song/${encodeURIComponent((s && s.wiki_id) || no)}" target="_blank" rel="noopener" title="태고위키" onclick="event.stopPropagation()">wiki↗</a></div></div>`;
+  const s = songs.get(no), lv = s ? s[diff === 'ura' ? 'ura' : 'oni'] : null, jp = s ? (SRI_LANG() === 'en' && s.title_en ? s.title_en : s.title) : T('곡 #{0}', no), kr = SRI_KO && s && s.title_ko ? s.title_ko : (SRI_LANG() !== 'en' && s && s.title_en ? s.title_en : '');
+  return `<div class="song-card${sm ? ' sm' : ''}"><div class="song-diff-badge diff-${diff === 'ura' ? '우라' : '오니'}"><span class="diff-level">${esc(lv ?? '?')}</span><span class="diff-name">${diff === 'ura' ? '우라' : '오니'}</span></div><div class="song-body"><div class="song-title-jp">${esc(jp)}</div>${kr ? `<div class="song-title-kr">${esc(kr)}</div>` : ''}${!sm && s ? songInfo(s, no, diff) : ''}${window.SRG ? SRG.chips(no, diff) : ''}${meta ? `<div class="song-meta">${meta}</div>` : ''}<div class="song-cat-dot cat-${catKey(s && s.category)}"></div><a class="wk" href="https://taiko.wiki/song/${encodeURIComponent((s && s.wiki_id) || no)}" target="_blank" rel="noopener" title="태고위키" onclick="event.stopPropagation()">wiki↗</a></div></div>`;
 }
 
 const GR = { 8: ['하','중하','중','중상','상','최상','등급없음'], 9: ['하','중하','중','중상','상','최상','등급없음'], 10: ['하','중하','중','중상','상','최상','최상+','졸업','졸업+','개인차','등급없음'] };
@@ -53,6 +59,6 @@ function bindFilter() {
     try { const { data, error } = await sb.rpc('count_filter', { p_cfg: f }); if (error) throw error; if (el.isConnected) { el.textContent = data > 0 ? `조건에 맞는 곡 ${data}곡` : '조건에 맞는 곡이 없어요. 조건을 넓혀 주세요.'; el.style.color = data > 0 ? '' : 'var(--bad, #e57373)'; } } catch (e) { if (el.isConnected) el.textContent = ''; }
   }, 250);
 }
-function modeLabel(m) { return m === 'queue' ? '대기열 모드' : m === 'pick' ? '자선곡 듀얼' : m === 'free' ? '일반 모드' : '랜덤 선곡'; }
+function modeLabel(m) { return m === 'queue' ? '대기열 모드' : m === 'pick' ? '자선곡 듀얼' : m === 'free' ? '대기열 모드' : '랜덤 선곡'; }
 function fmtLeft(ms) { if (ms <= 0) return '마감'; const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 

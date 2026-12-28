@@ -540,3 +540,5 @@ body.sub .card.pbox{background:none;border:0;box-shadow:none;padding:0;margin:8p
 .lbt.hot{border-color:rgba(109,124,255,.55);background:linear-gradient(145deg,rgba(109,124,255,.2),rgba(160,107,255,.12))}
 .lbt:active{transform:scale(.97)}
 .lbfoot{display:flex;justify-content:center;margin:26px 0 4px}.lbfoot button{min-height:40px;font-size:14px}
+
+.song-info{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:2px}.song-info span{font-size:11px;font-weight:700;color:#555;background:rgba(0,0,0,.07);border-radius:999px;padding:1px 8px}.song-info .pl{background:rgba(0,0,0,.14);color:#222}

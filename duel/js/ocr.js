@@ -109,8 +109,31 @@
     return false;
   }
 
+  // 良·可·不可 세 숫자 찾기: 같은 열에 위→아래로 놓이고 합이 노트 수인 조합. 후보가 둘 이상이면(값이 다르면) 틀릴 위험이 있어 포기한다.
+  function findTriple(res, notes) {
+    const found = new Map();
+    for (const a of res) for (const b of res) {
+      if (a === b) continue; const cn = notes - a.n - b.n; if (cn < 0) continue;
+      for (const c of res) {
+        if (c === a || c === b || c.n !== cn) continue;
+        const hh = [a, b, c].map(r => r.b[3] - r.b[1]), h = (hh[0] + hh[1] + hh[2]) / 3, ys = [a, b, c].map(r => (r.b[1] + r.b[3]) / 2);
+        if (!(ys[0] < ys[1] && ys[1] < ys[2])) continue; if (ys[2] - ys[0] > h * 8) continue;
+        const xr = [a, b, c].map(r => r.b[2]); if (Math.max(...xr) - Math.min(...xr) > h * 1.2) continue;
+        if (Math.max(...hh) > Math.min(...hh) * 1.8) continue;
+        found.set(b.n + ':' + c.n, { ok: b.n, ng: c.n });
+      }
+    }
+    return found.size === 1 ? [...found.values()][0] : null;
+  }
+
   window.SROcr = {
-    read,
+    read, _findTriple: findTriple,
+    // 사진만으로 가·불가를 읽는다. 노트 수와 맞는 한 가지 조합이 있을 때만 값을 돌려주고, 아니면 null.
+    auto: function (file, notes) {
+      return Promise.race([(async () => {
+        try { if (!(notes > 0)) return null; for (const big of [false, true]) { const r = findTriple(await read(file, big), notes); if (r) return r; } return null; } catch (_) { return null; }
+      })(), new Promise(r => setTimeout(() => r(null), 25000))]);
+    },
     // 읽은 값과 입력값(점수·가·불가)이 모두 맞고 良+可+不可 = 노트 수이면 true. 못 읽거나 애매하면 false(운영진 확인으로 넘어감).
     check: function (file, notes, ok, ng, score) {   // 25초 안에 못 끝나면 사람 확인으로 넘김 (모바일에서 멈추지 않게)
       return Promise.race([window.SROcr._check_inner(file, notes, ok, ng, score), new Promise(r => setTimeout(() => r(false), 25000))]);
@@ -134,6 +157,24 @@
       return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
     }
   };
+
+  // 방 결과 제출: 사진을 고르면 가·불가를 사진에서 읽어 채운다 (틀리면 직접 고치면 됨, 제출 시 한 번 더 대조)
+  document.addEventListener('change', async ev => {
+    const inp = ev.target; if (!inp || inp.type !== 'file' || !/^ph-\d+$/.test(inp.id || '') || !inp.files[0]) return;
+    const ord = inp.id.slice(3), okI = document.getElementById('ok-' + ord), ngI = document.getElementById('ng-' + ord); if (!okI || !ngI) return;
+    const row = (window._sl || []).find(x => String(x.ord) === ord), gr = row && window.SRG ? SRG.get(row.song_no, row.difficulty) : null; if (!gr || !gr.notes) return;
+    let box = document.getElementById('oa-' + ord); if (box) box.remove();
+    box = document.createElement('div'); box.id = 'oa-' + ord; box.style.cssText = 'margin:6px 0;font-size:13px;color:var(--dim)';
+    const t = s => (window.SRI ? SRI.T(s) : s);
+    box.textContent = t('📷 사진에서 가·불가를 읽는 중…'); ngI.closest('.grid2') ? ngI.closest('.grid2').insertAdjacentElement('afterend', box) : ngI.insertAdjacentElement('afterend', box);
+    const file = inp.files[0];
+    try {
+      const r = await SROcr.auto(file, gr.notes); if (inp.files[0] !== file) return;
+      if (!r) { box.textContent = t('가·불가를 읽지 못했어요. 직접 입력해 주세요.'); return; }
+      okI.value = r.ok; ngI.value = r.ng; okI.dispatchEvent(new Event('input', { bubbles: true })); ngI.dispatchEvent(new Event('input', { bubbles: true }));
+      box.textContent = t('📷 사진에서 읽어 채웠어요 (가 {0} · 불가 {1}). 사진과 맞는지 확인해 주세요.').replace('{0}', r.ok).replace('{1}', r.ng); box.style.color = '#8ae65c';
+    } catch (e) { box.remove(); }
+  });
 
   // 점수 칩: 사진을 고르면 읽은 점수 후보를 보여 주고, 눌러야 입력된다. 실패해도 제출에는 영향 없음.
   document.addEventListener('change', async ev => {
