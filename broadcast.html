@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1015"><meta name="google" content="notranslate"><title>SRCUP 방송 도구</title>
+<link rel="icon" href="../hub/assets/icon-192.png">
+<style>
+:root{--bg:#0e1015;--panel:#171a22;--panel2:#1f2330;--border:#2e3340;--text:#eceef2;--dim:#8b91a3;--blue:#3aa0e3;--gold:#f0b429;--red:#e3364a;--oni:#e0559c;--ura:#7b4fd1;--ok:#2ecc71}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;min-height:32px}
+button:hover{border-color:#4a5166}button.on{background:#27406a;border-color:var(--blue)}
+select,input[type=text]{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 8px;min-height:32px;max-width:100%}
+#top{height:50px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--border);background:#12151c;overflow-x:auto;white-space:nowrap}
+#top b.logo{background:linear-gradient(135deg,#8b6bff,#3aa0e3);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:18px;margin-right:4px}
+#top .sep{width:1px;height:24px;background:var(--border);flex:none}
+#top .sp{flex:1}
+#stage{position:relative;height:calc(100% - 50px);overflow:hidden}
+#stage.drag iframe,#stage.drag video{pointer-events:none}
+.pn{position:absolute;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.pn.top{border-color:#4a5166}
+.pt{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;font-weight:700;cursor:grab;user-select:none;touch-action:none}
+.lock .pt{cursor:default}.pt .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt button{min-height:22px;padding:0 6px;font-size:12px;border-radius:6px}
+.pb{flex:1;min-height:0;overflow:auto;position:relative}
+.rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#6b7490 55%,#6b7490 65%,transparent 65%,transparent 75%,#6b7490 75%,#6b7490 85%,transparent 85%)}
+.lock .rz{display:none}
+.mute{color:var(--dim)}.pad{padding:10px}
+/* 방 정보 */
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px;color:var(--dim);margin-right:4px}
+.chip.live{color:#fff;background:var(--red);border-color:var(--red)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);min-width:0}
+.pl.rd{border-color:#2f7a4c}.pl img,.pl .fb{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:#34394a;font-weight:800;font-size:13px}
+.pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}.pl small{display:block;color:var(--dim);font-size:11px;font-weight:400}
+.sc{display:flex;border-radius:14px;overflow:hidden;background:#f2eee3;color:#222;border:3px solid #000;margin:6px 0}
+.sc .bd{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;padding:8px 0}
+.sc .bd b{font-size:34px;line-height:1}.sc .bd i{font-style:normal;font-size:12px;margin-top:4px}
+.sc .bo{padding:10px 14px;min-width:0}.sc .bo b{display:block;font-size:19px;line-height:1.25;word-break:break-word}.sc .bo span{display:block;color:#666;font-size:13px;margin-top:2px}
+.big{font-size:44px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0}
+/* 채팅 */
+.msg{padding:5px 10px;border-bottom:1px solid #20242f;line-height:1.4;word-break:break-word}.msg b{margin-right:6px}
+/* 결과 */
+.rd{margin:8px;border:1px solid var(--border);border-radius:12px;overflow:hidden}.rd.latest{border-color:var(--gold);box-shadow:0 0 18px rgba(240,180,41,.25)}
+.rd h4{margin:0;padding:6px 10px;background:var(--panel2);font-size:13px;display:flex;gap:8px;align-items:center}.rd h4 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.rr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #20242f}.rr.w{background:rgba(240,180,41,.12)}
+.rr .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.rr .s{font-weight:900;font-variant-numeric:tabular-nums;font-size:18px}.rr small{color:var(--dim)}
+.verdict{padding:7px 10px;text-align:center;font-weight:800;color:var(--gold);border-top:1px solid #20242f}
+.flash{animation:fl 1.6s ease-out}@keyframes fl{0%{box-shadow:0 0 0 0 rgba(240,180,41,.9),0 0 40px rgba(240,180,41,.7)}100%{box-shadow:0 0 0 18px rgba(240,180,41,0),0 0 0 rgba(240,180,41,0)}}
+.fin{margin:8px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(240,180,41,.08)}.fin h4{margin:0 0 6px;color:var(--gold)}
+/* 영상 */
+.media{width:100%;height:100%;display:flex;flex-direction:column}
+.media .bar{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:#12151c;border-bottom:1px solid var(--border)}.media .bar.hid{display:none}
+.media .vw{flex:1;min-height:0;background:#000;position:relative}.media video{width:100%;height:100%;object-fit:contain;background:#000}.media.cover video{object-fit:cover}.media.mir video{transform:scaleX(-1)}
+.media .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);padding:14px;font-size:14px;line-height:1.5}
+iframe.yt{width:100%;height:100%;border:0;background:#000}
+.ytbar{display:flex;gap:6px;padding:6px;border-bottom:1px solid var(--border);background:#12151c}.ytbar input{flex:1;min-width:0}
+#gate{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;line-height:1.7;z-index:10;background:var(--bg)}
+</style></head><body>
+<div id="gate">불러오는 중…</div>
+<div id="top" style="display:none"></div>
+<div id="stage" style="display:none"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+const C = window.DUEL_CONFIG, sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_PUBLISHABLE_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+const num = n => Number(n).toLocaleString();
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+const ST = { waiting: '대기', playing: '진행 중', done: '종료', void: '무효', picking: '선곡 중' };
+
+/* ───────────────── 패널 정의 ───────────────── */
+const PANELS = [
+  { id: 'info', title: '📋 방 정보 · 곡' },
+  { id: 'chat', title: '💬 사설방 채팅' },
+  { id: 'result', title: '🏆 점수 · 결과 발표' },
+  { id: 'yt', title: '▶ 유튜브 라이브 채팅' },
+  { id: 'hand', title: '🖐 손캠' },
+  { id: 'play', title: '🎮 플레이 화면' }
+];
+const PRESETS = {
+  '기본': { info: [0, 0, .2, .5], chat: [0, .5, .2, .5], play: [.2, 0, .5, .62], hand: [.7, 0, .3, .36], yt: [.7, .36, .3, .64], result: [.2, .62, .5, .38] },
+  '결과 발표 중심': { info: [0, 0, .2, .5], chat: [0, .5, .2, .5], result: [.2, 0, .45, .7], play: [.65, 0, .35, .35], hand: [.65, .35, .35, .35], yt: [.2, .7, .8, .3] }
+};
+let layout = LS.get('bcLayout3', null) || { hidden: {}, pos: {}, z: {}, locked: false };
+let zTop = 10;
+const saveLayout = () => LS.set('bcLayout3', layout);
+
+function applyPreset(name) {
+  const r = stage.getBoundingClientRect(), P = PRESETS[name]; layout.pos = {}; layout.hidden = {};
+  PANELS.forEach(p => { const a = P[p.id]; layout.pos[p.id] = { x: Math.round(a[0] * r.width) + 3, y: Math.round(a[1] * r.height) + 3, w: Math.round(a[2] * r.width) - 6, h: Math.round(a[3] * r.height) - 6 }; });
+  saveLayout(); placeAll();
+}
+function placeAll() {
+  PANELS.forEach(p => {
+    const el = $('#pn-' + p.id), pos = layout.pos[p.id];
+    if (!pos) return;
+    el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; el.style.width = pos.w + 'px'; el.style.height = pos.h + 'px';
+    el.style.display = layout.hidden[p.id] ? 'none' : ''; el.style.zIndex = layout.z[p.id] || 1;
+  });
+  stage.classList.toggle('lock', !!layout.locked);
+  renderTop();
+}
+function bringFront(id) { layout.z[id] = ++zTop; $('#pn-' + id).style.zIndex = layout.z[id]; }
+function mkPanel(p) {
+  const el = document.createElement('div'); el.className = 'pn'; el.id = 'pn-' + p.id;
+  el.innerHTML = `<div class="pt"><span class="t">${p.title}</span><button data-a="max" title="최대화/복원">⛶</button><button data-a="hide" title="숨기기">✕</button></div><div class="pb" id="pb-${p.id}"></div><div class="rz"></div>`;
+  stage.appendChild(el);
+  const pt = el.querySelector('.pt'), rz = el.querySelector('.rz');
+  const drag = (ev, mode) => {
+    if (layout.locked) return; ev.preventDefault(); bringFront(p.id); stage.classList.add('drag');
+    const pos = layout.pos[p.id], sx = ev.clientX, sy = ev.clientY, o = { ...pos }, R = stage.getBoundingClientRect();
+    const mv = e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (mode === 'move') { pos.x = Math.max(-o.w + 80, Math.min(R.width - 80, o.x + dx)); pos.y = Math.max(0, Math.min(R.height - 30, o.y + dy)); }
+      else { pos.w = Math.max(160, o.w + dx); pos.h = Math.max(90, o.h + dy); }
+      placeAll();
+    };
+    const up = () => { stage.classList.remove('drag'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); saveLayout(); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  };
+  pt.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag(e, 'move'); });
+  rz.addEventListener('pointerdown', e => drag(e, 'size'));
+  el.addEventListener('pointerdown', () => bringFront(p.id), true);
+  pt.addEventListener('dblclick', () => toggleMax(p.id));
+  el.querySelector('[data-a=hide]').onclick = () => { layout.hidden[p.id] = true; saveLayout(); placeAll(); };
+  el.querySelector('[data-a=max]').onclick = () => toggleMax(p.id);
+}
+const prevPos = {};
+function toggleMax(id) {
+  const R = stage.getBoundingClientRect(), pos = layout.pos[id];
+  if (prevPos[id]) { layout.pos[id] = prevPos[id]; delete prevPos[id]; }
+  else { prevPos[id] = { ...pos }; layout.pos[id] = { x: 3, y: 3, w: R.width - 6, h: R.height - 6 }; bringFront(id); }
+  saveLayout(); placeAll();
+}
+
+/* ───────────────── 상단 바 ───────────────── */
+let rooms = [], roomId = new URLSearchParams(location.search).get('room') || LS.get('bcRoom', '');
+function renderTop() {
+  const top = $('#top');
+  const opts = rooms.map(r => `<option value="${r.id}"${r.id === roomId ? ' selected' : ''}>${esc(r.name || '사설방')} · ${ST[r.status] || r.status}</option>`).join('');
+  top.innerHTML = `<b class="logo">SRCUP 방송</b><select id="rsel" style="max-width:260px"><option value="">방 선택…</option>${opts}</select><button id="rrf" title="방 목록 새로고침">↻</button><span class="sep"></span>`
+    + Object.keys(PRESETS).map(n => `<button data-pre="${n}">${n}</button>`).join('') + '<span class="sep"></span>'
+    + PANELS.map(p => `<button data-tg="${p.id}" class="${layout.hidden[p.id] ? '' : 'on'}">${p.title.split(' ')[0]}</button>`).join('') + '<span class="sp"></span>'
+    + `<button id="ovb">🎬 송출 오버레이</button><button id="lk" class="${layout.locked ? 'on' : ''}">${layout.locked ? '🔒 잠김' : '🔓 이동 가능'}</button><button id="fs">⛶ 전체화면</button>`;
+  $('#rsel').onchange = e => { roomId = e.target.value; LS.set('bcRoom', roomId); resetRoomState(); poll(); };
+  $('#rrf').onclick = loadRooms;
+  top.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => applyPreset(b.dataset.pre));
+  top.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { layout.hidden[b.dataset.tg] = !layout.hidden[b.dataset.tg]; if (!layout.hidden[b.dataset.tg]) bringFront(b.dataset.tg); saveLayout(); placeAll(); });
+  $('#ovb').onclick = openOverlay;
+  $('#lk').onclick = () => { layout.locked = !layout.locked; saveLayout(); placeAll(); };
+  $('#fs').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+}
+async function loadRooms() {
+  const { data } = await sb.from('rooms').select('id,name,status,mode,created_at').in('status', ['waiting', 'playing', 'picking', 'done']).order('created_at', { ascending: false }).limit(30);
+  rooms = data || []; renderTop();
+}
+
+/* ───────────────── 방 데이터 ───────────────── */
+const songs = new Map();
+let R = null, seenReveal = {}, firstLoad = true;
+function resetRoomState() { R = null; seenReveal = {}; firstLoad = true; $('#pb-chat').innerHTML = ''; chatLast = 0; }
+async function needSongs(nos) {
+  const miss = [...new Set(nos.filter(n => n != null && !songs.has(n)))]; if (!miss.length) return;
+  const { data } = await sb.from('songs').select('song_no,title,title_ko,title_en,oni,ura').in('song_no', miss); (data || []).forEach(s => songs.set(s.song_no, s));
+}
+let busy = false;
+async function poll() {
+  if (!roomId || busy) return; busy = true;
+  try {
+    const [rm, pl, so, su, ms] = await Promise.all([
+      sb.from('rooms').select('*').eq('id', roomId).single(),
+      sb.from('room_players').select('profile_id,seat,status,profiles(display_name,is_dummy,avatar_url)').eq('room_id', roomId).order('seat'),
+      sb.from('room_songs').select('*').eq('room_id', roomId).order('ord'),
+      sb.from('submissions').select('*').eq('room_id', roomId),
+      sb.from('messages').select('id,profile_id,body,profiles(display_name)').eq('room_id', roomId).order('id', { ascending: false }).limit(80)
+    ]);
+    [rm, pl, so, su, ms].forEach(x => { if (x.error) throw x.error; });
+    await needSongs((so.data || []).map(s => s.song_no));
+    R = { room: rm.data, players: (pl.data || []).filter(p => ['joined', 'ready'].includes(p.status)), spect: (pl.data || []).filter(p => p.status === 'spectator').length, rounds: so.data || [], subs: su.data || [] };
+    renderInfo(); renderResult(); renderChat((ms.data || []).slice().reverse());
+  } catch (e) { $('#pb-info').innerHTML = `<div class="pad mute">방 정보를 불러오지 못했어요.<br>${esc(e.message || e)}</div>`; }
+  busy = false;
+}
+const songHtml = (no, diff) => {
+  const s = songs.get(no); if (!s) return `<div class="sc"><div class="bo"><b>곡 #${no}</b></div></div>`;
+  const ura = diff === 'ura', lv = s[ura ? 'ura' : 'oni'] ?? '?', kr = s.title_ko || s.title_en || '';
+  return `<div class="sc"><div class="bd" style="background:${ura ? 'var(--ura)' : 'var(--oni)'}"><b>${esc(lv)}</b><i>${ura ? '우라' : '오니'}</i></div><div class="bo"><b>${esc(s.title)}</b>${kr && kr !== s.title ? `<span>${esc(kr)}</span>` : ''}</div></div>`;
+};
+const isRevealed = s => !!R.players.length && R.players.every(p => R.subs.some(x => x.ord === s.ord && x.profile_id === p.profile_id)) || (!!s.deadline_at && new Date(s.deadline_at).getTime() <= Date.now());
+
+function renderInfo() {
+  if (!R) return; const { room, players, rounds } = R, cfg = room.config || {};
+  const cur = rounds[rounds.length - 1];
+  const pls = players.map(p => { const n = p.profiles?.display_name || '?', av = p.profiles?.avatar_url;
+    return `<div class="pl ${p.status === 'ready' ? 'rd' : ''}">${av && /^https:\/\/cdn\.discordapp\.com\//.test(av) ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : `<div class="fb" style="background:hsl(${hue(n)} 50% 38%)">${p.profiles?.is_dummy ? '🤖' : esc([...n][0] || '?')}</div>`}<div style="min-width:0"><span>${esc(n)}</span><small>${p.status === 'ready' ? '✔ 준비' : '대기'}</small></div></div>`; }).join('');
+  $('#pb-info').innerHTML = `<div class="pad"><div style="font-size:17px;font-weight:900;margin-bottom:4px">${esc(room.name || '사설방')}</div>
+    <span class="chip ${room.status === 'playing' ? 'live' : ''}">${ST[room.status] || room.status}</span><span class="chip">${esc(room.mode || '')}</span><span class="chip">${cfg.win === 'accuracy' ? '가+불가' : '점수'}</span><span class="chip">${players.length}명${R.spect ? ' · 관전 ' + R.spect : ''}</span>
+    <div class="plist">${pls || '<span class="mute">참가자 없음</span>'}</div>
+    ${cur ? `<div class="mute" style="font-size:12px">${cur.ord}번째 곡${cfg.song_count ? ' / ' + cfg.song_count : ''}</div>${songHtml(cur.song_no, cur.difficulty)}<div class="big" id="tmr"></div>` : '<div class="mute">아직 곡이 정해지지 않았어요.</div>'}</div>`;
+  tick();
+}
+function tick() {
+  const t = $('#tmr'); if (!t || !R) return; const cur = R.rounds[R.rounds.length - 1];
+  if (!cur || !cur.deadline_at) { t.textContent = ''; return; }
+  const left = Math.max(0, Math.round((new Date(cur.deadline_at).getTime() - Date.now()) / 1000));
+  t.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); t.style.color = left <= 30 ? 'var(--red)' : '';
+}
+setInterval(tick, 1000);
+
+let chatLast = 0;
+function renderChat(list) {
+  const box = $('#pb-chat'), last = list.length ? list[list.length - 1].id : 0; if (last === chatLast && box.children.length) return;
+  const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 40 || !chatLast; chatLast = last;
+  box.innerHTML = list.map(m => `<div class="msg"><b style="color:hsl(${hue(m.profiles?.display_name || '')} 70% 68%)">${esc(m.profiles?.display_name || '?')}</b>${esc(m.body)}</div>`).join('') || '<div class="pad mute">채팅이 아직 없어요.</div>';
+  if (stick) box.scrollTop = box.scrollHeight;
+}
+let fz = LS.get('bcChatFz', 15);
+function applyFz() { $('#pb-chat').style.fontSize = fz + 'px'; }
+
+function rankOf(win, players, ords, subs) {
+  const acc = win === 'accuracy';
+  const rows = players.map(p => { let tot = 0, miss = false, ff = false; ords.forEach(o => { const x = subs.find(y => y.ord === o && y.profile_id === p.profile_id); if (x && x.forfeit) { miss = true; ff = true; } else if (x) tot += acc ? (x.ok || 0) + 2 * (x.ng || 0) : x.score; else miss = true; }); return { id: p.profile_id, name: p.profiles?.display_name || '?', tot, miss, ff }; });
+  rows.sort((a, b) => (a.miss - b.miss) || (acc ? a.tot - b.tot : b.tot - a.tot));
+  rows.forEach((x, i) => { x.rank = i > 0 && x.miss === rows[i - 1].miss && x.tot === rows[i - 1].tot ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+function renderResult() {
+  if (!R) return; const { room, players, rounds, subs } = R, acc = room.config?.win === 'accuracy', box = $('#pb-result');
+  if (!rounds.length) { box.innerHTML = '<div class="pad mute">아직 결과가 없어요.</div>'; return; }
+  let html = '', newly = false, lastIdx = -1;
+  rounds.forEach((s, i) => { if (isRevealed(s)) lastIdx = i; });
+  [...rounds].reverse().forEach(s => {
+    const i = rounds.indexOf(s), rev = isRevealed(s), rows = rankOf(room.config?.win, players, [s.ord], subs);
+    if (rev && !seenReveal[s.id || s.ord]) { seenReveal[s.id || s.ord] = true; if (!firstLoad) newly = true; }
+    const sn = songs.get(s.song_no), title = sn ? sn.title : '곡 #' + s.song_no;
+    const rowsHtml = rows.map(x => { const sub = subs.find(y => y.ord === s.ord && y.profile_id === x.id);
+      const val = !sub ? '<span class="mute">⏳</span>' : !rev ? '<span class="mute">✅ 제출</span>' : sub.forfeit ? '<span class="mute">기권</span>' : acc ? `<span class="s">${(sub.ok || 0) + 2 * (sub.ng || 0)}</span> <small>가 ${sub.ok ?? 0} · 불가 ${sub.ng ?? 0}</small>` : `<span class="s">${num(sub.score)}</span>`;
+      return `<div class="rr ${rev && x.rank === 1 && !x.miss && rows.length > 1 && rows[0].tot !== (rows[1] || {}).tot ? 'w' : ''}"><span class="n">${esc(x.name)}</span>${val}</div>`; }).join('');
+    let v = '';
+    if (rev) { const ok = rows.filter(x => !x.miss); if (!ok.length) v = '양측 미제출'; else if (ok.length > 1 && ok[0].tot === ok[1].tot) v = '무승부'; else v = '🏆 ' + esc(ok[0].name) + ' 승'; }
+    html += `<div class="rd ${i === lastIdx ? 'latest' : ''}" data-ord="${s.ord}"><h4><b>${s.ord}</b><span>${esc(title)}</span><small class="mute">${s.difficulty === 'ura' ? '우라' : '오니'}</small></h4>${rowsHtml}${v ? `<div class="verdict">${v}</div>` : ''}</div>`;
+  });
+  const done = rounds.length >= (room.config?.song_count || 2) && rounds.every(isRevealed);
+  if (done || room.mode === 'free') {
+    const rk = rankOf(room.config?.win, players, rounds.map(s => s.ord), subs);
+    if (done) html = `<div class="fin"><h4>🏆 최종 순위</h4>${rk.map(x => `<div class="rr"><span class="n">${x.miss ? '—' : x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank + '위'} ${esc(x.name)}</span><span class="s">${x.miss ? (x.ff ? '기권' : '미제출') : acc ? '가 환산 ' + x.tot : num(x.tot)}</span></div>`).join('')}</div>` + html;
+  }
+  box.innerHTML = html; firstLoad = false;
+  if (newly) { const p = $('#pn-result'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); box.scrollTop = 0; }
+}
+
+/* ───────────────── 유튜브 라이브 채팅 ───────────────── */
+function ytId(s) {
+  s = String(s || '').trim(); if (!s) return '';
+  const m = s.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/) || s.match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : '';
+}
+function buildYt() {
+  const box = $('#pb-yt'), saved = LS.get('bcYt', '');
+  box.innerHTML = `<div style="display:flex;flex-direction:column;height:100%"><div class="ytbar"><input type="text" id="ytin" placeholder="유튜브 라이브 주소 또는 영상 ID" value="${esc(saved)}"><button id="ytgo">연결</button><button id="ytpop" title="새 창으로 열기">↗</button></div><div style="flex:1;min-height:0" id="ytbody"></div></div>`;
+  const go = () => {
+    const raw = $('#ytin').value, id = ytId(raw), body = $('#ytbody'); LS.set('bcYt', raw);
+    if (!id) { body.innerHTML = '<div class="pad mute" style="line-height:1.7">라이브 방송 주소를 붙여 넣고 [연결]을 누르세요.<br>예) https://www.youtube.com/watch?v=XXXXXXXXXXX<br><br>※ 방송이 실제로 라이브 중이고 채팅이 켜져 있어야 보여요.<br>※ 안 보이면 [↗]로 새 창에서 열어 OBS가 아닌 별도 창으로 두세요.</div>'; return; }
+    body.innerHTML = `<iframe class="yt" src="https://www.youtube.com/live_chat?v=${id}&embed_domain=${encodeURIComponent(location.hostname)}&dark_theme=1" allow="clipboard-write"></iframe>`;
+  };
+  $('#ytgo').onclick = go; $('#ytin').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#ytpop').onclick = () => { const id = ytId($('#ytin').value); if (id) window.open('https://www.youtube.com/live_chat?is_popout=1&dark_theme=1&v=' + id, 'ytchat', 'width=420,height=720'); };
+  go();
+}
+
+/* ───────────────── 손캠 / 플레이 화면 ───────────────── */
+function buildMedia(id, defaultSrc, label) {
+  const key = 'bcMedia_' + id, st = LS.get(key, { src: defaultSrc, dev: '', mirror: id === 'hand', cover: false });
+  const box = $('#pb-' + id); let stream = null;
+  box.innerHTML = `<div class="media${st.mirror ? ' mir' : ''}${st.cover ? ' cover' : ''}"><div class="bar"><select data-k="src"><option value="cam">📷 카메라 / 캡처보드</option><option value="screen">🖥 화면·창 공유</option></select><select data-k="dev" style="max-width:190px"></select><button data-k="go">시작</button><button data-k="stop">정지</button><button data-k="mir" title="좌우 반전">↔</button><button data-k="fit" title="채우기/맞추기">▣</button><button data-k="bar" title="이 줄 숨기기">▴</button></div><div class="vw"><video autoplay playsinline muted></video><div class="ph">${label}<br><span style="font-size:12px">[시작]을 눌러 연결하세요</span></div></div></div>`;
+  const M = box.firstChild, v = box.querySelector('video'), ph = box.querySelector('.ph'), q = k => box.querySelector(`[data-k=${k}]`);
+  const save = () => LS.set(key, st);
+  q('src').value = st.src;
+  async function listDevs(ask) {
+    try { if (ask) { const t = await navigator.mediaDevices.getUserMedia({ video: true }); t.getTracks().forEach(x => x.stop()); }
+      const d = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'videoinput'); q('dev').innerHTML = d.map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || '카메라 ' + (i + 1))}</option>`).join('') || '<option value="">장치 없음</option>';
+      if (st.dev && d.some(x => x.deviceId === st.dev)) q('dev').value = st.dev; } catch (e) { q('dev').innerHTML = '<option value="">권한 필요</option>'; }
+  }
+  const sync = () => { q('dev').style.display = q('src').value === 'cam' ? '' : 'none'; };
+  async function start() {
+    stop(); ph.style.display = 'grid'; ph.innerHTML = '연결 중…';
+    try {
+      if (q('src').value === 'screen') stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 60 } }, audio: false });
+      else { await listDevs(false); const dev = q('dev').value; stream = await navigator.mediaDevices.getUserMedia({ video: { ...(dev ? { deviceId: { exact: dev } } : {}), width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }, audio: false }); st.dev = dev; }
+      v.srcObject = stream; ph.style.display = 'none'; save(); await listDevs(false);
+      stream.getVideoTracks()[0].addEventListener('ended', () => stop());
+    } catch (e) { ph.style.display = 'grid'; ph.innerHTML = '연결하지 못했어요<br><span style="font-size:12px">' + esc(e.name === 'NotAllowedError' ? '브라우저에서 권한을 허용해 주세요' : e.message || e) + '</span>'; }
+  }
+  function stop() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } v.srcObject = null; ph.style.display = 'grid'; ph.innerHTML = label + '<br><span style="font-size:12px">[시작]을 눌러 연결하세요</span>'; }
+  q('go').onclick = start; q('stop').onclick = stop;
+  q('src').onchange = () => { st.src = q('src').value; save(); sync(); if (st.src === 'cam') listDevs(true); };
+  q('dev').onchange = () => { st.dev = q('dev').value; save(); if (stream) start(); };
+  q('mir').onclick = () => { st.mirror = !st.mirror; M.classList.toggle('mir', st.mirror); save(); };
+  q('fit').onclick = () => { st.cover = !st.cover; M.classList.toggle('cover', st.cover); save(); };
+  q('bar').onclick = () => { box.querySelector('.bar').classList.add('hid'); v.parentElement.insertAdjacentHTML('beforeend', '<button style="position:absolute;top:6px;right:6px;opacity:.5;z-index:2" data-k="barshow">▾</button>'); box.querySelector('[data-k=barshow]').onclick = e => { box.querySelector('.bar').classList.remove('hid'); e.target.remove(); }; };
+  sync(); listDevs(false);
+  // 이전에 허용한 카메라는 자동 시작
+  if (st.src === 'cam' && st.dev && navigator.permissions) navigator.permissions.query({ name: 'camera' }).then(p => { if (p.state === 'granted') start(); }).catch(() => {});
+}
+
+/* ───────────────── 송출 오버레이 주소 ───────────────── */
+async function openOverlay(rotate) {
+  const old = $('#ovd'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'ovd'; d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px';
+  d.innerHTML = '<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto">불러오는 중…</div>'; document.body.appendChild(d);
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  const box = d.firstChild;
+  const { data: key, error } = await sb.rpc('admin_overlay_key', { p_rotate: rotate === true });
+  if (error) { box.innerHTML = '오버레이 키를 만들지 못했어요.<br><span class="mute">' + esc(error.message) + '<br>(patch63.sql을 먼저 실행해야 해요)</span>'; return; }
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '') + 'overlay.html?k=' + key;
+  const pin = LS.get('bcOvPin', false);
+  const draw = () => {
+    const room = (LS.get('bcOvPin', false) && roomId ? '&room=' + roomId : '') + (ytId(LS.get('bcYt', '')) ? '&yt=' + ytId(LS.get('bcYt', '')) : '');
+    const row = (label, q, note) => `<div style="margin:10px 0"><div style="font-weight:700;margin-bottom:3px">${label} <span class="mute" style="font-weight:400;font-size:12px">${note}</span></div><div style="display:flex;gap:6px"><input type="text" readonly value="${base + room + q}" style="flex:1" onfocus="this.select()"><button data-cp>복사</button></div></div>`;
+    box.innerHTML = `<div style="font-size:18px;font-weight:900;margin-bottom:4px">🎬 송출용 오버레이 (OBS 브라우저 소스)</div>
+      <div class="mute" style="line-height:1.6;font-size:13px">OBS → 소스 추가 → <b>브라우저</b> → 아래 주소 붙여넣기 → 너비 <b>1920</b> · 높이 <b>1080</b>. 배경은 투명이고, 플레이 화면(좌측 큰 칸)·손캠(우상단) 자리 아래에 OBS의 <b>영상 캡처/화면 캡처</b> 소스를 깔면 돼요. 방 채팅·곡 정보·참가자 현황(최대 16명)·타이머·결과 발표는 자동. 유튜브 채팅은 위쪽 패널에 영상 주소를 넣어 두면 주소에 자동으로 붙어요. 로그인은 필요 없고 <b>주소 자체가 열쇠</b>라 공개하면 안 돼요.</div>
+      <label style="display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="ovpin" ${LS.get('bcOvPin', false) ? 'checked' : ''}> 지금 선택한 방으로 고정 <span class="mute" style="font-size:12px">(끄면 가장 최근 진행 중인 방을 자동으로 따라가요)</span></label>
+      ${row('전체 방송 화면 (OBS 브라우저 소스)', '', '평소 방송용 · 점선 없음')}${row('위치 맞추기용 (점선 표시)', '&frames=1', '소스 배치할 때만 쓰고 방송에선 빼기')}${row('브라우저 캡처 모드', '&cam=1', '창 캡처용 · 이 페이지에서 손캠/플레이 화면을 직접 받음')}${row('결과 발표·최종 순위만', '&scene=result', '화면 중앙 연출만')}
+      ${row('미리보기 (가짜 데이터, 8명)', '&demo=1&n=8&bg=%23224466', '모양만 확인')}
+      <div style="display:flex;gap:8px;margin-top:14px"><button id="ovrot">🔑 주소 재발급</button><span class="sp" style="flex:1"></span><button id="ovx">닫기</button></div>`;
+    box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const v = b.previousElementSibling.value; try { await navigator.clipboard.writeText(v); } catch (_) { b.previousElementSibling.select(); document.execCommand('copy'); } b.textContent = '복사됨 ✓'; setTimeout(() => b.textContent = '복사', 1500); });
+    box.querySelector('#ovpin').onchange = e => { LS.set('bcOvPin', e.target.checked); draw(); };
+    box.querySelector('#ovx').onclick = () => d.remove();
+    box.querySelector('#ovrot').onclick = () => { if (confirm('기존 주소는 즉시 막혀요. 재발급할까요?')) openOverlay(true); };
+  };
+  draw();
+}
+
+/* ───────────────── 시작 ───────────────── */
+let stage;
+(async function boot() {
+  const gate = $('#gate');
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { gate.innerHTML = '먼저 <a href="./" style="color:#3aa0e3">사설방</a>에서 로그인한 뒤 다시 열어 주세요.'; return; }
+    const { data: p, error } = await sb.from('profiles').select('id,role,status').eq('id', session.user.id).single();
+    if (error) throw error;
+    if (p.role !== 'admin') { gate.innerHTML = '운영진만 사용할 수 있는 화면이에요.<br><a href="./" style="color:#3aa0e3">사설방으로 돌아가기</a>'; return; }
+    stage = $('#stage'); $('#top').style.display = 'flex'; stage.style.display = 'block'; gate.remove();
+    PANELS.forEach(mkPanel);
+    if (!Object.keys(layout.pos).length) applyPreset('기본'); else { PANELS.forEach(pn => { if (!layout.pos[pn.id]) { const r = stage.getBoundingClientRect(); layout.pos[pn.id] = { x: 20, y: 20, w: Math.round(r.width * .3), h: Math.round(r.height * .4) }; } }); placeAll(); }
+    $('#pb-chat').style.padding = '0'; applyFz();
+    const tb = document.querySelector('#pn-chat .pt'); const b1 = document.createElement('button'), b2 = document.createElement('button'); b1.textContent = 'A−'; b2.textContent = 'A+';
+    b1.onclick = () => { fz = Math.max(11, fz - 1); LS.set('bcChatFz', fz); applyFz(); }; b2.onclick = () => { fz = Math.min(40, fz + 1); LS.set('bcChatFz', fz); applyFz(); }; tb.insertBefore(b1, tb.querySelector('[data-a=max]')); tb.insertBefore(b2, tb.querySelector('[data-a=max]'));
+    buildYt(); buildMedia('hand', 'cam', '🖐 손캠'); buildMedia('play', 'screen', '🎮 플레이 화면');
+    addEventListener('resize', () => { /* 창 크기가 줄면 패널이 화면 밖으로 나가지 않게 */ const R2 = stage.getBoundingClientRect(); PANELS.forEach(pn => { const o = layout.pos[pn.id]; if (o) { o.x = Math.min(o.x, R2.width - 80); o.y = Math.min(o.y, R2.height - 30); } }); placeAll(); });
+    await loadRooms(); if (!roomId && rooms.length) { const live = rooms.find(r => r.status === 'playing') || rooms[0]; roomId = live.id; renderTop(); }
+    $('#pb-info').innerHTML = '<div class="pad mute">위에서 방을 선택하세요.</div>'; $('#pb-result').innerHTML = '<div class="pad mute">방을 선택하면 점수와 결과 발표가 여기에 나와요.</div>'; $('#pb-chat').innerHTML = '<div class="pad mute">방을 선택하면 채팅이 여기에 나와요.</div>';
+    poll(); setInterval(poll, 2000); setInterval(loadRooms, 15000);
+  } catch (e) { gate.innerHTML = '불러오지 못했어요.<br><span style="color:#8b91a3;font-size:13px">' + esc(e.message || e) + '</span>'; }
+})();
+</script>
+</body></html>
