@@ -8,19 +8,19 @@
   var C = window.DUEL_CONFIG; if (!C || !C.SUPABASE_URL) return;
   var lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
   var L = {
-    ko: { all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
+    ko: { none_bar: '접속 중인 멤버 없음', all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
       none_req: '받은 요청이 없어요', none_msg: '대화가 없어요', search: '닉네임으로 친구 찾기 (2자 이상)', add: '친구 추가', wait: '요청함', accept: '수락', decline: '거절', chat: '메시지', invite: '같이 하자', join: '참가',
       st_online: '접속 중', st_drill: '기록 도전 중', st_room: '사설방에 있어요', st_rank: '랭크 매치 중', st_off: '오프라인', send: '보내기', ph: '메시지를 입력하세요', back: '목록', settings: '설정',
       hide: '접속 숨기기 (아무에게도 안 보여요)', hidesong: '곡 이름 숨기기', blocks: '차단한 사람', unblock: '해제', block: '차단', remove: '친구 끊기', report: '신고', invited: '같이 하자고 했어요', invite_msg: '같이 하자!',
       confirm_block: '차단할까요? 서로 보이지 않고 친구도 끊겨요.', confirm_remove: '친구를 끊을까요?', reported: '신고했어요. 운영진이 확인해요', sent_req: '친구 요청을 보냈어요', now_fr: '친구가 됐어요', err: '잠시 후 다시 시도해 주세요',
       limit: '친구 수 한도(100명)에 도달했어요', slow: '너무 빨라요. 잠시 후 다시 해 주세요', new_msg: '새 메시지', new_req: '친구 요청이 왔어요', title: '친구', open: '친구 창 열기', close: '접기', online_n: '접속', you_invited: '같이 하자고 초대했어요', go: '방 보기' },
-    en: { all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
+    en: { none_bar: 'No one online', all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
       none_req: 'No requests', none_msg: 'No conversations', search: 'Find by nickname (2+ chars)', add: 'Add friend', wait: 'Requested', accept: 'Accept', decline: 'Decline', chat: 'Message', invite: 'Play together', join: 'Join',
       st_online: 'Online', st_drill: 'On a record run', st_room: 'In a private room', st_rank: 'In a ranked match', st_off: 'Offline', send: 'Send', ph: 'Type a message', back: 'Back', settings: 'Settings',
       hide: 'Hide my presence (nobody sees me)', hidesong: 'Hide song names', blocks: 'Blocked', unblock: 'Unblock', block: 'Block', remove: 'Unfriend', report: 'Report', invited: 'Invited to play', invite_msg: "Let's play together!",
       confirm_block: 'Block this person? You will no longer see each other and the friendship ends.', confirm_remove: 'Remove this friend?', reported: 'Reported. Staff will review it', sent_req: 'Friend request sent', now_fr: 'You are now friends', err: 'Please try again shortly',
       limit: 'Friend limit (100) reached', slow: 'Too fast. Try again in a moment', new_msg: 'New message', new_req: 'New friend request', title: 'Friends', open: 'Open friends', close: 'Collapse', online_n: 'online', you_invited: 'invited you to play', go: 'View room' },
-    ja: { all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
+    ja: { none_bar: 'オンラインなし', all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
       none_req: 'リクエストはありません', none_msg: '会話はありません', search: 'ニックネームで検索(2文字以上)', add: 'フレンド追加', wait: '申請済み', accept: '承認', decline: '拒否', chat: 'メッセージ', invite: '一緒にやろう', join: '参加',
       st_online: 'オンライン', st_drill: '記録チャレンジ中', st_room: 'プライベートルーム', st_rank: 'ランクマッチ中', st_off: 'オフライン', send: '送信', ph: 'メッセージを入力', back: '一覧', settings: '設定',
       hide: 'オンラインを隠す(誰にも見えません)', hidesong: '曲名を隠す', blocks: 'ブロック中', unblock: '解除', block: 'ブロック', remove: 'フレンド解除', report: '通報', invited: '招待しました', invite_msg: '一緒にやろう!',
@@ -84,7 +84,7 @@
     '#srfr input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;padding:0;margin:0;flex:none;border-radius:3px;background:none;accent-color:#8B5CF6}',
     '#srfr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;width:auto}#srfr .hd,#srfr .row,#srfr .flt{font-size:14px}',
     '#srfr .bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#12141E;border:1px solid #2a2f4a;color:#dfe4f7;width:100%;text-align:left}',
-    '#srfr .bar b{font-weight:800}#srfr .bar .sub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
+    '#srfr .bar b,#srfr .bar span{margin:0;padding:0;line-height:1.2;display:block}#srfr .bar b{font-weight:800;flex:none}#srfr .bar .badge{display:none}#srfr .bar .badge.on{display:inline-flex;line-height:18px}#srfr .bar{align-items:center}#srfr .bar .frsub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
     '#srfr .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;flex:none}',
     '#srfr .badge{min-width:18px;height:18px;border-radius:9px;background:#FF4D6D;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;flex:none}#srfr .badge.on{display:inline-flex}',
     '#srfr .panel{display:none;flex-direction:column;background:#12141E;border:1px solid #2a2f4a;overflow:hidden}#srfr.open .panel{display:flex}',
@@ -130,7 +130,7 @@
   function badgeN() { return (S.unread.n || 0) + (S.unread.requests || 0); }
   function barSub() {
     var f = S.friends.filter(function (x) { return x.online; });
-    if (!f.length) return S.online.length + ' ' + T.online_n;
+    if (!f.length) return S.online.length ? T.on + ' ' + S.online.length : T.none_bar;
     var p = f.find(function (x) { return x.kind !== 'online'; }) || f[0], st = status(p);
     return p.name + ' · ' + st.text + (st.song ? ' · ' + st.song : '');
   }
@@ -176,7 +176,7 @@
     }
     var keep = box.querySelector('#frq'), fq = keep && document.activeElement === keep, ci = box.querySelector('#frin'), cv = ci ? ci.value : '', cf = ci && document.activeElement === ci;
     var ms = box.querySelector('#frmsgs'), atBot = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40;
-    box.innerHTML = '<div class="panel">' + body + '</div><button class="bar" data-a="toggle" aria-label="' + T.open + '"><span class="dot"></span><b>' + T.title + '</b><span class="sub">' + esc(barSub()) + '</span><span class="badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
+    box.innerHTML = '<div class="panel">' + body + '</div><button class="bar" data-a="toggle" aria-label="' + T.open + '"><span class="dot"></span><b>' + T.title + '</b><span class="frsub">' + esc(barSub()) + '</span><span class="badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
     if (fq) { var n = box.querySelector('#frq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     if (ci) { var n2 = box.querySelector('#frin'); if (n2) { n2.value = cv; if (cf) n2.focus(); } }
     var ms2 = box.querySelector('#frmsgs'); if (ms2 && atBot) ms2.scrollTop = ms2.scrollHeight;

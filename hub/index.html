@@ -190,7 +190,46 @@ footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-alig
 .px-card:focus-visible{outline:2px solid #A78BFA;outline-offset:3px}
 .px-note::before{background:rgba(139,92,246,.2);color:#C4B5FD}
 .px-foot{border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,rgba(18,20,30,.6))}
-</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css?v=20261225i">
+
+/* ───── 모바일(<1000px) 리디자인: 보라·파랑 다크 네온 ───── */
+@media(max-width:999px){
+  :root{--bg:#090A0F}
+  html,body{background:#090A0F}
+  body::before{background:#8B5CF6;opacity:.14}body::after{background:#3B82F6;opacity:.12}
+}
+main.mob{--panel:#12141E;--border:#262b44;--vio:#8B5CF6;--blue:#3B82F6;--dim:#8f99b8;word-break:keep-all;overflow-wrap:break-word}
+main.mob .lc{width:1em;height:1em;flex:none}
+.mob .langrow{padding:0 2px;margin-bottom:10px}
+.mob .langsw{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #2a2f4a;background:#12141E;border-radius:999px;overflow:visible}
+.mob .lsb{height:32px;min-width:42px;padding:0 14px;border-radius:999px;color:#8f99b8;transition:background .2s,color .2s}
+.mob .lsb.on{background:linear-gradient(135deg,#8B5CF6,#3B82F6);color:#fff;box-shadow:0 0 14px rgba(139,92,246,.45)}
+.mob .sub{margin:2px 0 18px}
+.mlive{grid-template-columns:repeat(2,1fr);gap:0;padding:0;overflow:hidden;background:#12141E;border-color:#262b44}
+.mlive>div{padding:14px 16px;text-align:left;border-bottom:1px solid #262b44;position:relative}
+.mlive>div:nth-child(odd){border-right:1px solid #262b44}.mlive>div:nth-last-child(-n+2){border-bottom:0}
+.mlive>div[hidden]{display:none}
+.mlive span{font-size:13px;margin:0 0 4px;order:-1;color:#8f99b8}
+.mlive>div{display:flex;flex-direction:column}
+.mlive b{font-size:24px;font-weight:800;letter-spacing:-.01em;background:linear-gradient(135deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mlive small{font-size:12px;color:#A78BFA;font-weight:700;margin-top:2px;min-height:0}.mlive small:empty{display:none}
+#mRoom.idle b{font-size:18px;font-weight:700;background:none;color:#8f99b8;-webkit-text-fill-color:#8f99b8;line-height:1.4}
+#mRoom.live b{background:none;-webkit-text-fill-color:#3ddc97;color:#3ddc97}
+.guide{background:#12141E;border-color:#262b44}
+.guide h2{display:flex;align-items:center;gap:8px;font-size:16px}.guide h2 .lc{color:#A78BFA;width:20px;height:20px}
+.gs{border-top-color:#262b44}
+.gs i{background:linear-gradient(135deg,#8B5CF6,#3B82F6);box-shadow:0 0 12px rgba(139,92,246,.4)}
+.gs em{display:grid;place-items:center;color:#8f99b8}.gs em .lc{width:18px;height:18px}
+.mh{color:#a3adc9;letter-spacing:.02em}
+.tile{background:#12141E;border-color:#262b44;position:relative;overflow:hidden}
+.tile:hover,.tile:active{border-color:rgba(139,92,246,.6);box-shadow:0 10px 28px rgba(139,92,246,.22)}
+.tile::after{background:linear-gradient(120deg,transparent 30%,rgba(139,92,246,.14),rgba(59,130,246,.14),transparent 70%)}
+.tile .ic{width:48px;height:48px;border-radius:14px;border:1px solid transparent;font-size:24px;color:#C4B5FD;
+  background:linear-gradient(#1b1a33,#1b1a33) padding-box,linear-gradient(135deg,rgba(139,92,246,.8),rgba(59,130,246,.8)) border-box;box-shadow:0 0 18px rgba(139,92,246,.18)}
+.mob #links a,.mob #links button{min-width:0;white-space:normal;text-align:center;line-height:1.25;font-size:13px}
+.tile .ic .lc{width:24px;height:24px}
+.tile .go{display:grid;place-items:center;color:#8f99b8}.tile .go .lc{width:20px;height:20px}
+.tile b{font-size:16px}
+</style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css?v=20261229e">
 </head><body><div class="pcx" id="pcx">
 <header class="px-top"><a id="px-logo" href="./"></a>
  <nav class="px-nav"><a id="pn-random">랜덤 선곡</a><a id="pn-duel">대전</a><a id="pn-board">순위</a><a id="pn-songs">곡 열람</a></nav>
@@ -217,22 +256,23 @@ footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-alig
 <div class="langrow" id="lang"></div>
 <div id="logo"></div>
 <p class="sub">태고의 달인 · SR컵 커뮤니티 허브</p>
-<div class="mlive livebox" id="mlive" hidden><div><b data-k="rooms">–</b><span>열린 방</span></div><div><b data-k="players">–</b><span>방에 있는 사람</span></div><div><b data-k="today">–</b><span>오늘 제출된 기록</span></div><div><b data-k="members">–</b><span>등록 멤버</span></div></div>
-<section class="guide"><h2>🎯 체급 올리는 법</h2>
-  <a class="gs" id="g-1"><i>1</i><div><b>랜덤 선곡에서 기록 도전</b><span>내 단위를 고르고 곡을 뽑아 플레이해요</span></div><em>›</em></a>
+<div class="mlive livebox" id="mlive" hidden><div data-c="songs"><b data-k="songs">–</b><span>등록 곡</span></div><div data-c="records"><b data-k="records">–</b><span>누적 기록</span><small id="mTodayN"></small></div><div data-c="members"><b data-k="members">–</b><span>전체 멤버</span></div><div data-c="rooms" id="mRoom"><b data-k="rooms">–</b><span>열린 방</span></div></div>
+<section class="guide"><h2><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>체급 올리는 법</span></h2>
+  <a class="gs" id="g-1"><i>1</i><div><b>랜덤 선곡에서 기록 도전</b><span>내 단위를 고르고 곡을 뽑아 플레이해요</span></div><em><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></em></a>
   <div class="gs"><i>2</i><div><b>결과 사진을 제출</b><span>검수가 끝나면 기록으로 인정돼요</span></div></div>
-  <a class="gs" id="g-3"><i>3</i><div><b>내 프로필에서 체급 확인</b><span>등급 · 순위 · 능력치를 볼 수 있어요</span></div><em>›</em></a>
+  <a class="gs" id="g-3"><i>3</i><div><b>내 프로필에서 체급 확인</b><span>등급 · 순위 · 능력치를 볼 수 있어요</span></div><em><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></em></a>
 </section>
 <h3 class="mh">더 둘러보기</h3>
 <div class="menu">
-  <a class="tile" id="t-rank"><div class="ic">🏆</div><div><b>랭크 매치</b><span>레이팅을 걸고 1:1 대결 · 시즌 순위</span></div><div class="go">›</div></a>
-  <a class="tile" id="t-songs"><div class="ic">🎵</div><div><b>곡 열람</b><span>곡 정보 · 서열표 · 곡별 순위</span></div><div class="go">›</div></a>
-  <a class="tile" id="t-hist"><div class="ic">📜</div><div><b>대전 내역</b><span>지난 사설방 · 랭크 매치 결과</span></div><div class="go">›</div></a>
+  <a class="tile" id="t-rank"><div class="ic"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div><div><b>랭크 매치</b><span>레이팅을 걸고 1:1 대결 · 시즌 순위</span></div><div class="go"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div></a>
+  <a class="tile" id="t-songs"><div class="ic"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div><b>곡 열람</b><span>곡 정보 · 서열표 · 곡별 순위</span></div><div class="go"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div></a>
+  <a class="tile" id="t-hist"><div class="ic"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></div><div><b>대전 내역</b><span>지난 사설방 · 랭크 매치 결과</span></div><div class="go"><svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div></a>
 </div>
 <div id="links"></div>
 </main>
 <script>
 SRI.add({
+  '등록 곡': ['Songs','登録曲'], '전체 멤버': ['Members','メンバー'], '열린 방': ['Open rooms','開いているルーム'], '방 없음': ['No rooms','ルームなし'], '오늘 +{0}': ['+{0} today','今日 +{0}'], '체급 올리는 법': ['How to raise your grade','体級の上げ方'],
   '기록 도전': ['Record challenge','記録チャレンジ'], '12:00': ['12:00','12:00'], '서열표': ['Tier list','序列表'],
   '등록된 곡': ['Songs','登録曲'], '누적 기록': ['Total records','累計記録'], '누적 기록 · 오늘 +{0}': ['Total records · +{0} today','累計記録・今日 +{0}'], '오늘 제출된 기록': ['Records today','今日の提出記録'],
   '{0}개 방': ['{0} rooms','{0}ルーム'], '{0}명 참여 중': ['{0} playing','{0}人参加中'], '현재 대기 중인 방 없음': ['No rooms open right now','現在待機中のルームなし'], '방은 모바일에서 만들 수 있어요': ['Create a room on mobile','ルームはモバイルで作成できます'],
@@ -309,11 +349,14 @@ document.getElementById('g-3').href = SRCUP.sites.duel + 'player.html?id=me';
       else { q('room-b').textContent = SRI.T('현재 대기 중인 방 없음'); q('room-s').textContent = SRI.T('방은 모바일에서 만들 수 있어요'); }
     }
   };
-  const show = d => { try { pc(d); } catch (_) {} Object.keys(d).forEach(k => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => { e.textContent = Number(d[k] || 0).toLocaleString(); })); boxes.forEach(b => { b.hidden = false; }); };
+  const show = d => { try { pc(d); } catch (_) {} Object.keys(d).forEach(k => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => { e.textContent = Number(d[k] || 0).toLocaleString(); })); const mr = document.getElementById('mRoom'); if (mr) { const rn = Number(d.rooms || 0); mr.classList.toggle('live', rn > 0); if (rn <= 0) { mr.querySelector('b').textContent = SRI.T('방 없음'); mr.classList.add('idle'); } else mr.classList.remove('idle'); }
+    const ml = document.getElementById('mlive'); if (ml) ml.querySelectorAll('[data-c]').forEach(c => { const k = c.dataset.c; if (k !== 'rooms' && !(k in d)) c.hidden = true; });
+    const tn = document.getElementById('mTodayN'); if (tn) tn.textContent = Number(d.today) > 0 ? SRI.T('오늘 +{0}', Number(d.today).toLocaleString()) : '';
+    boxes.forEach(b => { b.hidden = false; }); };
   try { const c = JSON.parse(sessionStorage.getItem('srHubStats') || 'null'); if (c && Date.now() - c.t < 60e3) { show(c.d); return; } } catch (_) {}
   const C = window.DUEL_CONFIG; if (!C) return;
   fetch(C.SUPABASE_URL + '/rest/v1/rpc/hub_stats', { method: 'POST', headers: { apikey: C.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + C.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (!d || typeof d !== 'object') return; show(d); try { sessionStorage.setItem('srHubStats', JSON.stringify({ t: Date.now(), d })); } catch (_) {} }).catch(() => {});
 })();
-</script><script src="./nav.js?v=20261229b"></script>
+</script><script src="./nav.js?v=20261229e"></script>
 </body></html>
