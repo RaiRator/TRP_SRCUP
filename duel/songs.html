@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229g"></script><meta name="google" content="notranslate"><title>SRCUP 곡 열람·서열표</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229h"></script><meta name="google" content="notranslate"><title>SRCUP 곡 열람·서열표</title>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--oni:#e0559c;--ura:#7b4fd1;--red:#ef4a5a}
@@ -87,8 +87,8 @@ const RK_ORDER = ['졸업+', '졸업', '최상+', '최상', '상', '중상', '�
 const lang = () => (window.SRI && SRI.lang) || 'ko';
 const RKT = { en: { '하': 'Low', '중하': 'Mid-Low', '중': 'Mid', '중상': 'Mid-High', '상': 'High', '최상': 'Top', '최상+': 'Top+', '졸업': 'Graduate', '졸업+': 'Graduate+', '개인차': 'Varies', '등급없음': 'No rank' }, ja: { '하': '下', '중하': '中下', '중': '中', '중상': '中上', '상': '上', '최상': '最上', '최상+': '最上+', '졸업': '卒業', '졸업+': '卒業+', '개인차': '個人差', '등급없음': '等級なし' } };
 const TR = k => ((RKT[lang()] || {})[k]) || k;
-const nameOf = r => lang() === 'ko' ? (r.ko || r.title) : lang() === 'en' ? (r.en || r.title) : r.title;
-const subOf = r => { const n = nameOf(r), alt = lang() === 'ja' ? r.ko : r.title; return alt && alt !== n ? alt : ''; };
+const nameOf = r => lang() === 'en' ? (r.en || r.title) : r.title, sortName = r => lang() === 'ko' ? (r.ko || r.title) : nameOf(r);
+const subOf = r => { const n = nameOf(r), alt = lang() === 'en' ? r.title : r.ko; return alt && alt !== n ? alt : ''; };
 if (window.SRI) SRI.add({ '내 기록': ['My record', '自分の記録'], '기록 있음': ['Played', '記録あり'], '기록 없음': ['Not played', '記録なし'] });
 let rows = [], me = null, MY = null; // MY: 'no:diff' → {acc, rk, tot} (내 기록)
 const S = { view: 'list', q: '', diff: 'any', lv: new Set(), plat: new Set(), cat: new Set(), g: { proc: new Set(), stam: new Set(), tech: new Set() }, sort: 'lv', mine: 'any', lim: 60, fo: false, rkLv: 10, axis: 'tech', axLv: new Set([10]), open: {} };
@@ -121,8 +121,8 @@ function filtered() {
 }
 function sortRows(a) {
   const gv = (r, k) => { const g = gOf(r); return g ? SRG.ORDER[g[k]] || 0 : 0; };
-  const by = { lv: (x, y) => y.lv - x.lv || x.diff.localeCompare(y.diff), proc: (x, y) => gv(y, 'proc') - gv(x, 'proc'), stam: (x, y) => gv(y, 'stam') - gv(x, 'stam'), tech: (x, y) => gv(y, 'tech') - gv(x, 'tech'), name: (x, y) => nameOf(x).localeCompare(nameOf(y), 'ko'), acc: (x, y) => (myOf(y) ? +myOf(y).acc : -1) - (myOf(x) ? +myOf(x).acc : -1) }[S.sort];
-  return a.sort((x, y) => by(x, y) || y.lv - x.lv || nameOf(x).localeCompare(nameOf(y), 'ko'));
+  const by = { lv: (x, y) => y.lv - x.lv || x.diff.localeCompare(y.diff), proc: (x, y) => gv(y, 'proc') - gv(x, 'proc'), stam: (x, y) => gv(y, 'stam') - gv(x, 'stam'), tech: (x, y) => gv(y, 'tech') - gv(x, 'tech'), name: (x, y) => sortName(x).localeCompare(sortName(y), 'ko'), acc: (x, y) => (myOf(y) ? +myOf(y).acc : -1) - (myOf(x) ? +myOf(x).acc : -1) }[S.sort];
+  return a.sort((x, y) => by(x, y) || y.lv - x.lv || sortName(x).localeCompare(sortName(y), 'ko'));
 }
 const chip = (k, v, on, label, cls) => `<button type="button" class="fc ${cls || ''}${on ? ' on' : ''}" data-k="${k}" data-v="${esc(v)}">${esc(label ?? v)}</button>`;
 
@@ -147,7 +147,7 @@ function viewRank() {
   const keys = [...by.keys()].sort((a, b) => { const ia = RK_ORDER.indexOf(a), ib = RK_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   return `<div class="panel"><div class="sl" style="margin-top:0">레벨</div><div class="chips">${lvs.map(n => chip('rklv', n, S.rkLv === n, '★' + n)).join('')}</div></div>
   <div class="note">서열등급은 같은 레벨 안에서의 체감 난이도예요. 위쪽일수록 어렵습니다. 곡 아래 칩은 처리/체력/테크 등급이에요.</div>` +
-    keys.map(k => { const a = sortRows(by.get(k)).sort((x, y) => nameOf(x).localeCompare(nameOf(y), 'ko')), id = 'r' + S.rkLv + k, lim = S.open[id] ? 999 : 30;
+    keys.map(k => { const a = sortRows(by.get(k)).sort((x, y) => sortName(x).localeCompare(sortName(y), 'ko')), id = 'r' + S.rkLv + k, lim = S.open[id] ? 999 : 30;
       return `<div class="grp"><h3>${esc(TR(k))}</h3><span>${T('{0}곡', a.length)}</span><i></i></div><div class="cg">${a.slice(0, lim).map(r => card(r, true)).join('')}</div>${a.length > lim ? `<button class="more" data-open="${esc(id)}">${esc(T('{0}곡 더 보기', a.length - lim))}</button>` : ''}`; }).join('') || `<div class="msg">${esc(T('곡이 없어요.'))}</div>`;
 }
 function viewAxis() {
@@ -156,7 +156,7 @@ function viewAxis() {
   return `<div class="panel"><div class="sl" style="margin-top:0">능력치</div><div class="chips">${['proc', 'stam', 'tech'].map(a => chip('axis', a, S.axis === a, AXN[a])).join('')}</div>
     <div class="sl">레벨 (여러 개 선택 가능)</div><div class="chips">${[10, 9, 8, 7, 6, 5].map(n => chip('axlv', n, S.axLv.has(n), '★' + n)).join('')}</div></div>
   <div class="note">${esc(T('{0} 등급은 곡 이미지 분석으로 매긴 값이에요. SS가 가장 높고, 이 등급이 높은 곡일수록 점수 계산(곡 등급 × 정확도)에서 더 크게 반영돼요.', T(AXN[S.axis])))}</div>` +
-    GRADES.filter(g => by[g].length).map(g => { const a = sortRows(by[g]).sort((x, y) => y.lv - x.lv || nameOf(x).localeCompare(nameOf(y), 'ko')), id = 'a' + S.axis + g, lim = S.open[id] ? 999 : 30;
+    GRADES.filter(g => by[g].length).map(g => { const a = sortRows(by[g]).sort((x, y) => y.lv - x.lv || sortName(x).localeCompare(sortName(y), 'ko')), id = 'a' + S.axis + g, lim = S.open[id] ? 999 : 30;
       return `<div class="grp">${gsw(g)}<span>${T('{0}곡', a.length)}</span><i></i></div><div class="cg">${a.slice(0, lim).map(r => card(r, true)).join('')}</div>${a.length > lim ? `<button class="more" data-open="${esc(id)}">${esc(T('{0}곡 더 보기', a.length - lim))}</button>` : ''}`; }).join('') || `<div class="msg">${esc(T('곡이 없어요.'))}</div>`;
 }
 function draw() {

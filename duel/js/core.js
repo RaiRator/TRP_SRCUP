@@ -43,6 +43,7 @@ async function loadSongs() {
 // 곡명: 한국어=한국어 비공식명(없으면 원제), 영어=영어명(없으면 원제), 일본어=원제
 const SRI_LANG = () => (window.SRI && SRI.lang) || 'ko';
 const songName = n => { const s = songs.get(n); return s ? (SRI_LANG() === 'ko' ? (s.title_ko || s.title) : SRI_LANG() === 'en' ? (s.title_en || s.title) : s.title) : T('곡 #{0}', n); };
+const songHtml = n => { const s = songs.get(n); if (!s) return esc(songName(n)); const l = SRI_LANG(); let m = s.title || '', b = ''; if (l === 'en') { if (s.title_en && s.title_en !== m) { b = m; m = s.title_en; } } else if (s.title_ko && s.title_ko !== m) b = s.title_ko; return '<span class="st-m">' + esc(m) + '</span>' + (b ? '<span class="st-s">' + esc(b) + '</span>' : ''); };
 
 // 결과 이미지(share.js)용 곡 카드 블록
 function songBlk(no, diff) {

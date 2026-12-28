@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229g"></script><meta name="google" content="notranslate"><title>SRCUP 플레이어</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229h"></script><meta name="google" content="notranslate"><title>SRCUP 플레이어</title>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--ok:#2ecc71;--red:#ef4a5a}
@@ -249,13 +249,15 @@ function recBody() {
   if (!l) return '<div class="mt">…</div>';
   if (!l.length) return `<div class="mt">${esc(T('아직 기록이 없어요.'))}</div>`;
   const sh = recAll ? l : l.slice(0, 5);
-  return sh.map((x, i) => `<a class="row" href="song.html?no=${x.song_no}&d=${x.diff === 'ura' ? 'ura' : 'oni'}"><span class="rn">${i + 1}</span><div class="t"><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><small>${esc(T(x.diff === 'ura' ? '우라' : '오니'))} · ${f1(x.acc)}%</small></div><div class="r">${glB(x.grade)}<b>${f1(x.score)}</b></div></a>`).join('')
+  return sh.map((x, i) => { const pr = SRCUP.songPair(songTT, x.song_no, x.title, SRI.lang); return `<a class="row" href="song.html?no=${x.song_no}&d=${x.diff === 'ura' ? 'ura' : 'oni'}"><span class="rn">${i + 1}</span><div class="t"><b>${esc(pr.main)}${x.diff === 'ura' ? ' (裏)' : ''}</b>${pr.sub ? `<span class="st-s">${esc(pr.sub)}</span>` : ''}<small>${esc(T(x.diff === 'ura' ? '우라' : '오니'))} · ${f1(x.acc)}%</small></div><div class="r">${glB(x.grade)}<b>${f1(x.score)}</b></div></a>`; }).join('')
     + (l.length > 5 ? `<button class="more" id="more">${esc(T(recAll ? '접기' : '더 보기'))} ${recAll ? '▴' : '▾'}</button>` : '');
 }
 function recCard() {
   return `<section class="card"><h2>${esc(T('최고 기록'))} <small>${esc(T('곡 점수 = 등급 점수 × 정확도'))}</small></h2>
     <div class="tabs">${['proc', 'stam', 'tech'].map(a => `<button class="tb${a === recAx ? ' on' : ''}" data-ra="${a}">${esc(T(AXN[a]))}</button>`).join('')}</div><div class="b" id="recb">${recBody()}</div></section>`;
 }
+let songTT = null;
+SRCUP.songTitles(sb).then(m => { songTT = m; if (document.getElementById('recb') && recCache[recAx]) document.getElementById('recb').innerHTML = recBody(); });
 async function loadRec() {
   const box = document.getElementById('recb'); if (!box) return;
   if (!recCache[recAx]) {

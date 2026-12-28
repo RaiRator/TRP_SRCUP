@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229g"></script><meta name="google" content="notranslate"><title>SRCUP 곡 열람·서열표</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229h"></script><meta name="google" content="notranslate"><title>SRCUP 곡 열람·서열표</title>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--oni:#e0559c;--ura:#7b4fd1;--red:#ef4a5a}
@@ -133,7 +133,7 @@ const GRADE_COL = { SS: '#b07bff', 'S+': '#ffb347', S: '#ffcf40', 'A+': '#7cc8ff
 const PLN = { NAC: '아케이드', DF: '콘솔', NS2: 'Switch2' };
 const AXN = { proc: '처리', stam: '체력', tech: '테크' };
 const lang = () => (window.SRI && SRI.lang) || 'ko';
-const nameOf = r => lang() === 'ko' ? (r.title_ko || r.title) : lang() === 'en' ? (r.title_en || r.title) : r.title;
+const nameOf = r => lang() === 'en' ? (r.title_en || r.title) : r.title;
 let song = null, diff = 'oni', page = 1, board = null, myId = null, myP = null;
 function pager(pg, last) {
   if (last <= 1) return '';
@@ -173,7 +173,7 @@ function lbHtml() {
 }
 function draw() {
   const [cat, col] = catOf(song.category), lv = song[diff], g = SRG.get(song.song_no, diff), nm = nameOf(song);
-  const alts = [song.title, song.title_ko, song.title_en].filter((x, i, a) => x && x !== nm && a.indexOf(x) === i);
+  const alts = (lang() === 'en' ? [song.title, song.title_ko] : [song.title_ko, song.title_en]).filter((x, i, a) => x && x !== nm && a.indexOf(x) === i);
   const pl = ['NAC', 'DF', 'NS2'].filter(k => (song.platforms || []).includes(k)).map(k => `<span class="pch">${esc(T(PLN[k]))}</span>`).join('');
   const rk = song[diff + '_rank'];
   const me = board && board.me;

@@ -32,6 +32,25 @@
   window.SRCUP.emojiIcon = (e, cls) => { const k = EM[String(e || '').replace(/\uFE0F/g, '')]; return k ? srIc(k, cls) : (e || ''); };
   try { const st = document.createElement('style'); st.textContent = '.sric{width:1em;height:1em;flex:none;vertical-align:-.125em}'; document.head.appendChild(st); } catch (e) {}
 
+
+  // 곡 제목: 원제(크게) + 한국어/영어 부제(작게). 제목표는 한 번만 받아 캐시.
+  (function () {
+    let P = null;
+    const css = document.createElement('style'); css.textContent = '.st-m{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78em;font-weight:500;color:var(--dim,#8d97b5);margin-top:1px}';
+    (document.head || document.documentElement).appendChild(css);
+    window.SRCUP.songTitles = function (sb) {
+      if (!P) P = sb.from('songs').select('song_no,title,title_ko,title_en').limit(3000).then(function (r) { const m = {}; (r.data || []).forEach(function (x) { m[x.song_no] = x; }); return m; }, function () { return {}; });
+      return P;
+    };
+    // 반환: {main, sub}  (ko/ja: 원제 + 한국어, en: 영문 + 원제)
+    window.SRCUP.songPair = function (m, no, fb, lang) {
+      const s = m && m[no]; if (!s) return { main: fb || ('#' + no), sub: '' };
+      let main = s.title || fb || '', sub = '';
+      if (lang === 'en') { if (s.title_en && s.title_en !== main) { sub = main; main = s.title_en; } }
+      else if (s.title_ko && s.title_ko !== main) sub = s.title_ko;
+      return { main: main, sub: sub };
+    };
+  })();
   // 화면에 남아 있는 이모지를 라인 아이콘으로 자동 치환 (동적으로 그려지는 화면·토스트 포함). 매핑에 없는 이모지는 지운다.
   try {
     const BMP = '\u2694\u2699\u26A0\u2696\u2705\u270F\u2728\u23EB\u2754\u2B50', DOT = { '\u{1F534}': '#ff4d6d', '\u{1F7E2}': '#3ddc97' };

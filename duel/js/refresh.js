@@ -217,7 +217,7 @@ async function refreshRoom() {
       h += `<div class="card"><b>대기열</b> <span class="mute">${queue.length} / 16곡 · 먼저 고른 순서대로 진행</span>`;
       if (queue.length) {
         h += `<div class="mute" style="margin-top:8px">다음 곡</div>` + songCard(queue[0].song_no, queue[0].difficulty, esc(pname(queue[0].picked_by)) + ' 선곡', true);
-        h += '<div class="qlist">' + queue.map((it, i) => `<div class="qrow${i === 0 ? ' qnext' : ''}"><span class="qn">${i + 1}</span><span class="qd">${esc(T(it.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="qs">${esc(songName(it.song_no))}</span><span class="qb">${esc(pname(it.picked_by))}</span>${isHost || it.picked_by === me.id ? `<button class="ghost qx" data-qdel="${it.id}" aria-label="취소">✕</button>` : ''}</div>`).join('') + '</div>';
+        h += '<div class="qlist">' + queue.map((it, i) => `<div class="qrow${i === 0 ? ' qnext' : ''}"><span class="qn">${i + 1}</span><span class="qd">${esc(T(it.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="qs">${songHtml(it.song_no)}</span><span class="qb">${esc(pname(it.picked_by))}</span>${isHost || it.picked_by === me.id ? `<button class="ghost qx" data-qdel="${it.id}" aria-label="취소">✕</button>` : ''}</div>`).join('') + '</div>';
       } else h += '<p class="mute" style="margin:8px 0 0">아직 예약된 곡이 없어요.</p>';
       if (room.config.host_only && !isHost) h += `<p class="mute" style="margin:10px 0 0">${esc(T('방장이 곡을 골라요.'))}</p>`;
       else if ((amIn || (isSpec && room.config.spec_queue)) && queue.length < 16) h += `<input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229g"></script><meta name="google" content="notranslate"><title>SRCUP 프로필</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><script src="../hub/shared.js?v=20261229h"></script><meta name="google" content="notranslate"><title>SRCUP 프로필</title>
 <link rel="icon" href="../hub/assets/icon-192.png"><link rel="apple-touch-icon" href="../hub/assets/icon-180.png">
 <style>
 :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--bd:#26335a;--tx:#e9edf8;--dim:#8d97b5;--ac:#6d7cff;--ac2:#a06bff;--ok:#2ecc71;--red:#ef4a5a}
@@ -159,13 +159,15 @@ function statCard() {
     ${radar(n, null)}
     <a href="player.html?id=me" style="display:block;text-align:center;margin-top:10px;font-weight:800;font-size:14px;color:#9fb0ff;text-decoration:none">${esc(T('내 프로필 보기'))} →</a></section>`;
 }
+let songTT = null;
+SRCUP.songTitles(sb).then(m => { songTT = m; });
 async function openAxis(k) {
   const box = document.getElementById('axb-' + k); if (!box) return;
   if (box.dataset.open === '1') { box.dataset.open = ''; box.innerHTML = ''; return; }
   box.dataset.open = '1'; box.innerHTML = `<div class="mt" style="margin-top:8px">…</div>`;
   try {
-    const l = await rpc('stat_top', { p_axis: k, p_limit: 50 });
-    box.innerHTML = `<div class="axh">${esc(T(AXN[k]))} · ${esc(T('상위 곡'))}</div>` + (l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.title || '#' + x.song_no)}${x.diff === 'ura' ? ' (裏)' : ''}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span><span>${Number(x.score).toFixed(1)}</span></li>`).join('')}</ul>` : `<div class="mt" style="margin-top:8px">${esc(T('아직 반영된 기록이 없어요.'))}</div>`);
+    const l = await rpc('stat_top', { p_axis: k, p_limit: 50 }); if (!songTT) songTT = await SRCUP.songTitles(sb);
+    box.innerHTML = `<div class="axh">${esc(T(AXN[k]))} · ${esc(T('상위 곡'))}</div>` + (l.length ? `<ul class="axl">${l.map((x, i) => `<li><span>${i + 1}</span><b>${(() => { const pr = SRCUP.songPair(songTT, x.song_no, x.title, SRI.lang); return esc(pr.main) + (x.diff === 'ura' ? ' (裏)' : '') + (pr.sub ? `<span class="st-s">${esc(pr.sub)}</span>` : ''); })()}</b><span>${gl(x.grade)}</span><span>${Number(x.acc).toFixed(1)}%</span><span>${Number(x.score).toFixed(1)}</span></li>`).join('')}</ul>` : `<div class="mt" style="margin-top:8px">${esc(T('아직 반영된 기록이 없어요.'))}</div>`);
   } catch (e) { box.innerHTML = `<div class="mt">${esc(e.message || e)}</div>`; }
 }
 function draw() {
