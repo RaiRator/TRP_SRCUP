@@ -28,7 +28,7 @@
     const nm = (p && p.display_name) || '?', url = p && p.avatar_url;
     return url && /^https:\/\/cdn\.discordapp\.com\//.test(url)
       ? '<img class="' + (cls || 'avs') + '" src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" loading="lazy">'
-      : '<span class="' + (cls || 'avs') + '" style="background:linear-gradient(135deg,hsl(' + hue(nm) + ' 60% 46%),hsl(' + (hue(nm) + 50) + ' 60% 28%))">' + (p && p.is_dummy ? '🤖' : esc([...nm][0] || '?')) + '</span>';
+      : '<span class="' + (cls || 'avs') + '" style="background:linear-gradient(135deg,hsl(' + hue(nm) + ' 60% 46%),hsl(' + (hue(nm) + 50) + ' 60% 28%))">' + (p && p.is_dummy ? (window.SRCUP && SRCUP.icon ? SRCUP.icon('bot') : 'B') : esc([...nm][0] || '?')) + '</span>';
   };
   // 크기 지정한 완성형 (아바타 + 장식)
   window.srAv = (p, size, extra) => '<span class="avd' + (extra ? ' ' + extra : '') + '" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px">' + window.srAvImg(p) + window.srDeco(p) + '</span>';

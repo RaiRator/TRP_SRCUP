@@ -37,7 +37,7 @@ button.ttl{font-family:inherit;cursor:pointer;min-height:40px;transition:transfo
 button.ttl.on{filter:brightness(1.35);border-width:2px;padding:6px 11px;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 14px -2px var(--tg)}
 button.ttl.on::after{content:"✓";font-size:13px;font-weight:900;margin-left:2px}
 button.ttl u{font-size:13px;font-weight:800;text-decoration:none;opacity:.75;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.1)}
-button.ttl.lock::after{content:"🔒";font-size:13px}
+button.ttl.lock::after{content:"";display:inline-block;width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
 button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .eq .ttl{cursor:pointer;font-family:inherit}
 .eq button.ttl.on{padding:7px 12px;border-width:1px;filter:none}.eq button.ttl.on::after{content:"✕";opacity:.6}
@@ -121,6 +121,8 @@ a.big{display:block}.big{background:rgba(11,16,32,.55);border:1px solid var(--bd
  .lr{min-height:54px}.lr .p small{display:block;font-size:13px;color:var(--dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .p b{display:block}
  .lr .p{align-items:center}.lr .p>span.tx{min-width:0;display:block}.lr .p small .gl{font-size:12px;padding:0 6px;min-width:0;height:18px;line-height:18px;vertical-align:1px}.lr .p small{font-size:12px}
 }
+
+.lnk a.lk{display:inline-flex;align-items:center;gap:6px}.tic{display:inline-flex;vertical-align:-.15em}.tic .sric{width:1.05em;height:1.05em}.ttl i,.tbi{display:inline-flex;align-items:center;justify-content:center}
 </style><script>
 // 불러오기 감시: 스크립트 파일이 없거나 오류가 나면 이유를 화면에 보여 줍니다.
 (function () {
@@ -157,7 +159,8 @@ const T = (k, ...a) => SRI.T(k, ...a);
 const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
 document.getElementById('lg').innerHTML = window.srLogo ? srLogo(true) : 'SRCUP'; if (window.SRCUP && SRCUP.sites) document.getElementById('lg').href = SRCUP.sites.hub;
 document.getElementById('sw').innerHTML = SRI.switcher(); SRI.bindSwitcher(document.getElementById('sw'));
-const TIERS = [[0, '브론즈', '🥉'], [1350, '실버', '🥈'], [1500, '골드', '🥇'], [1650, '플래티넘', '💠'], [1800, '다이아', '💎'], [1950, '마스터', '👑']];
+const TI = (n, col) => '<span class="tic" style="color:' + col + '">' + (window.SRCUP && SRCUP.icon ? SRCUP.icon(n) : '') + '</span>';
+const TIERS = [[0, '브론즈', TI('medal', '#c9803a')], [1350, '실버', TI('medal', '#c0c8d4')], [1500, '골드', TI('medal', '#f0b429')], [1650, '플래티넘', TI('hexagon', '#5fd6c4')], [1800, '다이아', TI('gem', '#6fb8ff')], [1950, '마스터', TI('crown', '#e06cff')]];
 const tierOf = r => { let t = TIERS[0]; for (const x of TIERS) if (r >= x[0]) t = x; return t; };
 const tcol = r => r < 1350 ? '#c9803a' : r < 1500 ? '#c0c8d4' : r < 1650 ? '#f0b429' : r < 1800 ? '#5fd6c4' : r < 1950 ? '#6fb8ff' : '#e06cff';
 const { chip } = window.SRTITLES || { chip: () => '' };
@@ -195,16 +198,16 @@ function headCard() {
   let tip = '';
   if (who.mine && ok) {
     const ax = ['proc', 'stam', 'tech'].filter(a => n[a].n > 0).sort((a, b) => n[a].avg - n[b].avg)[0];
-    if (ax) tip = `<div class="mt" style="margin-top:8px">💡 ${esc(rep(T('{ax} 축 평균이 가장 낮아요 ({v}). 이 축 점수가 높은 곡을 더 치면 가장 빨리 올라요.'), { ax: T(AXN[ax]), v: f1(n[ax].avg) }))}</div>`;
+    if (ax) tip = `<div class="mt" style="margin-top:8px;display:flex;gap:8px;align-items:flex-start"><span style="color:#f0b429;flex:none;margin-top:2px">${window.SRCUP && SRCUP.icon ? SRCUP.icon('bulb') : ''}</span><span>${esc(rep(T('{ax} 축 평균이 가장 낮아요 ({v}). 이 축 점수가 높은 곡을 더 치면 가장 빨리 올라요.'), { ax: T(AXN[ax]), v: f1(n[ax].avg) }))}</span></div>`;
   }
   return `<section class="card hd"><div class="top">${srAv(who, 84, 'pfav')}<div class="nm"><h1>${esc(who.name)}${who.mine ? `<em class="devtag">${esc(T('나'))}</em>` : ''}</h1>${eq.length ? `<div class="eqr">${eq.map(x => chip(x, T, '', 'span', '')).join('')}</div>` : ''}</div></div>
   <div class="main3">
     <div class="big g"><small>${esc(T('체급 등급'))}</small><b style="background:${gcss(n.total.label)};-webkit-background-clip:text;background-clip:text">${ok && n.total.label ? esc(n.total.label) : '–'}</b><span>${ok ? esc(T('상위 곡 평균')) + ' ' + f1(n.total.avg) + esc(T('점')) : esc(T('5곡 이상 필요')) + ' (' + n.songs + '/5)'}</span></div>
     <a class="big" style="text-decoration:none;color:inherit" href="${pos ? `player.html?tab=total&pg=${Math.ceil(pos / 50)}` : 'player.html?tab=total'}"><small>${esc(T('체급 순위'))}</small><b>${pos ? '#' + pos : '–'}</b><span>${pos ? N + esc(T('명 중')) + ' · ' : ''}${ok ? fmtN(n.total.score) + esc(T('점')) : esc(T('순위 미등록'))}</span></a>
-    <a class="big" style="text-decoration:none;color:inherit" href="${k.pos ? `player.html?tab=rank&pg=${Math.ceil(k.pos / 50)}` : 'player.html?tab=rank'}"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? '❔ ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></a>
+    <a class="big" style="text-decoration:none;color:inherit" href="${k.pos ? `player.html?tab=rank&pg=${Math.ceil(k.pos / 50)}` : 'player.html?tab=rank'}"><small>${esc(T('랭크 매치'))}</small><b class="rk">${placing ? (window.SRCUP && SRCUP.icon ? SRCUP.icon('help') : '') + ' ' + esc(T('배치 중')) : t[2] + ' ' + esc(T(t[1]))}</b><span>${placing ? k.games + '/5' : fmt(k.rating) + (k.pos ? ' · #' + k.pos : '')} · ${k.w}${esc(T('승'))} ${k.d}${esc(T('무'))} ${k.l}${esc(T('패'))}</span></div></a>
   ${ok ? (nx ? `<div class="nx"><div class="l"><span>${esc(T('다음 등급'))} <b>${esc(nx.nx)}</b> ${esc(T('기준: 평균'))} ${f1(nx.hi)}</span><span>${esc(T('지금'))} <b>${f1(nx.avg)}</b> · <b>+${f1(nx.need)}</b> ${esc(T('필요'))}</span></div><div class="pb"><i style="width:${nx.pct.toFixed(0)}%"></i></div>${tip}</div>` : `<div class="nx mt">${esc(T('최고 등급이에요!'))}</div>`) : ''}
   <div class="cmp"><div>${dtxt}${esc(T('30일 점수 변화'))}</div><div><b>${f1(n.acc)}%</b>${esc(T('평균 정확도'))}</div><div><b>${n.songs}</b>${esc(T('기록 곡 수'))}</div></div></section>
-  <div class="lnk"><a href="player.html">🔍 ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html">${esc(T('✏️ 프로필·칭호 편집'))}</a>` : ''}</div>`;
+  <div class="lnk"><a href="player.html" class="lk">${window.SRCUP && SRCUP.icon ? SRCUP.icon('search') : ''} ${esc(T('다른 플레이어 찾기'))}</a>${who.mine ? ` · <a href="profile.html" class="lk">${window.SRCUP && SRCUP.icon ? SRCUP.icon('pencil') : ''} ${esc(T('프로필·칭호 편집'))}</a>` : ''}</div>`;
 }
 function cmpCard() {
   if (who.mine || !me || me.now.songs < 5 || st.now.songs < 5) return '';

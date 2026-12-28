@@ -21,7 +21,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pfav{margin:4px}.decot{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--dim)}.decot input{width:18px;height:18px;accent-color:var(--ac)}
 .nm{min-width:0}.nm b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.devtag{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(109,124,255,.15);color:#b9c1ff;font-style:normal}
+.devtag{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(109,124,255,.15);color:#b9c1ff;font-style:normal}
 .eqh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:13px;font-weight:800;color:var(--dim)}.eqh span{color:var(--tx)}
 .eq{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:10px;border-radius:12px;background:var(--bg);border:1px dashed var(--bd)}
 .eq .none{color:var(--dim);font-size:13px;align-self:center}
@@ -37,7 +37,7 @@ button.ttl{font-family:inherit;cursor:pointer;min-height:40px;transition:transfo
 button.ttl.on{filter:brightness(1.35);border-width:2px;padding:6px 11px;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 14px -2px var(--tg)}
 button.ttl.on::after{content:"✓";font-size:13px;font-weight:900;margin-left:2px}
 button.ttl u{font-size:13px;font-weight:800;text-decoration:none;opacity:.75;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.1)}
-button.ttl.lock::after{content:"🔒";font-size:13px}
+button.ttl.lock::after{content:"";display:inline-block;width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
 button.ttl.lock{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
 .eq .ttl{cursor:pointer;font-family:inherit}
 .eq button.ttl.on{padding:7px 12px;border-width:1px;filter:none}.eq button.ttl.on::after{content:"✕";opacity:.6}
@@ -173,21 +173,21 @@ function draw() {
   $app.className = '';
   $app.innerHTML = `<section class="card"><h2>${esc(T('내 프로필'))}</h2>
     <div class="me" style="margin-top:10px">${srAv(me, 64, 'pfav')}
-    <div class="nm"><b>${esc(me.display_name)}</b><em class="devtag">${IS_PC ? esc(T('🖥️ PC 사용 중')) : esc(T('📱 모바일 사용 중'))}</em></div></div>
+    <div class="nm"><b>${esc(me.display_name)}</b><em class="devtag">${window.SRCUP && SRCUP.icon ? SRCUP.icon(IS_PC ? 'monitor' : 'phone') : ''} ${IS_PC ? esc(T('PC 사용 중')) : esc(T('모바일 사용 중'))}</em></div></div>
     ${me.avatar_deco ? `<label class="decot"><input type="checkbox" id="decot" ${me.show_deco !== false ? 'checked' : ''}> ${esc(T('디스코드 아바타 장식 표시'))}</label>` : ''}
     <div class="eqh">${esc(T('장착된 명예 칭호'))}<span>${sel.length} / ${MAX}</span></div>
     <div class="eq" id="eq">${eq.length ? eq.map(t => chip(t, T, 'on', 'button', 'data-un="' + t.id + '"')).join('') : `<span class="none">${esc(T('아래에서 칭호를 골라 보세요.'))}</span>`}</div></section>
   ${statCard()}
   <section class="card"><h2>${esc(T('아바타 테두리'))}</h2><p class="sub">${esc(T('랭크 티어를 달성하면 열려요. 선택한 테두리가 로비·대기실·랭크에서 보여요.'))}</p>
     <div class="frgrid">${['none', ...Object.keys(FRN)].map(k => { const un = k === 'none' || fr.unlocked.includes(k), on = (fr.equipped || 'none') === k;
-      return `<button type="button" class="frb${on ? ' on' : ''}${un ? '' : ' lock'}" data-fr="${k}"><span class="avd" style="width:48px;height:48px;font-size:20px">${srAvImg(Object.assign({}, me, { avatar_url: me.avatar_url }))}${k === 'none' ? '' : srDeco({ frame_id: k })}</span><b>${k === 'none' ? esc(T('없음')) : esc(T(FRN[k][0]))}</b>${un ? '' : `<small>🔒 ${FRN[k][1]}+</small>`}</button>`; }).join('')}</div></section>
-  <section class="card"><h2>${esc(T('명예 칭호 컬렉션'))}</h2><p class="sub">${esc(T('칭호를 눌러 장착/해제해요. 최대 3개까지 장착할 수 있어요. 🔒 칭호는 조건을 달성하거나 운영진이 부여하면 열려요.'))}</p>
+      return `<button type="button" class="frb${on ? ' on' : ''}${un ? '' : ' lock'}" data-fr="${k}"><span class="avd" style="width:48px;height:48px;font-size:20px">${srAvImg(Object.assign({}, me, { avatar_url: me.avatar_url }))}${k === 'none' ? '' : srDeco({ frame_id: k })}</span><b>${k === 'none' ? esc(T('없음')) : esc(T(FRN[k][0]))}</b>${un ? '' : `<small>${window.SRCUP && SRCUP.icon ? SRCUP.icon('lock') : ''} ${FRN[k][1]}+</small>`}</button>`; }).join('')}</div></section>
+  <section class="card"><h2>${esc(T('명예 칭호 컬렉션'))}</h2><p class="sub">${esc(T('칭호를 눌러 장착/해제해요. 최대 3개까지 장착할 수 있어요. 잠긴 칭호는 조건을 달성하거나 운영진이 부여하면 열려요.'))}</p>
     ${SERIES.map(s => { const list = TITLES.filter(t => t.category === s.id); if (!list.length) return '';
       const n = list.filter(t => owned.has(t.id)).length;
       return `<div class="ser" style="margin-top:14px"><h3>${esc(T(s.name))}<em>${n} / ${list.length}</em></h3><div class="grid">${list.map(t => {
         const has = owned.has(t.id), on = sel.includes(t.id);
         return chip(t, T, (has ? '' : 'lock ') + (on ? 'on' : ''), 'button', 'data-t="' + t.id + '" aria-pressed="' + on + '" title="' + esc(T(t.desc)) + '"'); }).join('')}</div></div>`; }).join('')}</section>`;
-  document.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { const k = b.dataset.fr; if (k !== 'none' && !fr.unlocked.includes(k)) { toast(T('🔒 랭크 티어를 달성하면 열려요.') + ' (' + FRN[k][1] + '+)'); return; } try { await rpc('set_frame', { p_id: k === 'none' ? null : k }); fr.equipped = k === 'none' ? null : k; me.frame_id = fr.equipped; draw(); toast(T('저장했어요.')); } catch (e) { $err.textContent = String(e.message || e); } });
+  document.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { const k = b.dataset.fr; if (k !== 'none' && !fr.unlocked.includes(k)) { toast(T('랭크 티어를 달성하면 열려요.') + ' (' + FRN[k][1] + '+)'); return; } try { await rpc('set_frame', { p_id: k === 'none' ? null : k }); fr.equipped = k === 'none' ? null : k; me.frame_id = fr.equipped; draw(); toast(T('저장했어요.')); } catch (e) { $err.textContent = String(e.message || e); } });
   document.querySelectorAll('[data-ax]').forEach(b => { b.onclick = () => openAxis(b.dataset.ax); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAxis(b.dataset.ax); } }; });
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => toggle(b.dataset.t));
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => toggle(b.dataset.un));
@@ -195,7 +195,7 @@ function draw() {
   $save.disabled = !dirty();
 }
 function toggle(id) {
-  if (!owned.has(id)) { { const t = window.SRTITLES.byId(id); toast(T('🔒 획득 조건:') + ' ' + (t ? T(t.desc) : '')); }; return; }
+  if (!owned.has(id)) { { const t = window.SRTITLES.byId(id); toast(T('획득 조건:') + ' ' + (t ? T(t.desc) : '')); }; return; }
   const i = sel.indexOf(id);
   if (i >= 0) sel.splice(i, 1);
   else { if (sel.length >= MAX) { toast(T('칭호는 최대 3개까지 장착할 수 있어요.')); return; } sel.push(id); }

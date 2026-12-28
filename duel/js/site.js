@@ -2,7 +2,7 @@
 (function () {
   const T = s => (window.SRI && SRI.T ? SRI.T(s) : s);
   if (window.SRI) SRI.add({
-    '📢 공지': ['📢 Notice', '📢 お知らせ'],
+    '공지': ['Notice', 'お知らせ'],
     '점검 중이에요': ['Under maintenance', 'メンテナンス中です'],
     '점검 중입니다. 잠시 후 다시 접속해 주세요.': ['We are under maintenance. Please come back later.', 'メンテナンス中です。しばらくしてからもう一度お試しください。'],
     '점검 모드 ON · 운영진만 이용할 수 있어요': ['Maintenance mode ON · staff only', 'メンテナンスモード ON・運営のみ利用可'],
@@ -26,13 +26,13 @@
     try {
       const r = await sb.rpc('site_status'); if (r.error || !r.data) return false; const s = r.data;
       if (s.maint && role !== 'admin') {
-        root.className = ''; root.innerHTML = '<div class="srmaint"><div class="ic">🛠️</div><h2>' + esc(T('점검 중이에요')) + '</h2><div>' + esc(s.maint_msg || T('점검 중입니다. 잠시 후 다시 접속해 주세요.')) + '</div><p><button onclick="location.reload()">' + esc(T('새로고침')) + '</button></p></div>';
+        root.className = ''; root.innerHTML = '<div class="srmaint"><div class="ic">' + ((window.SRCUP && SRCUP.icon) ? SRCUP.icon('wrench') : '') + '</div><h2>' + esc(T('점검 중이에요')) + '</h2><div>' + esc(s.maint_msg || T('점검 중입니다. 잠시 후 다시 접속해 주세요.')) + '</div><p><button onclick="location.reload()">' + esc(T('새로고침')) + '</button></p></div>';
         return true;
       }
-      if (s.maint) banner('mt', '<b>🛠️</b><span>' + esc(T('점검 모드 ON · 운영진만 이용할 수 있어요')) + '</span>');
+      if (s.maint) banner('mt', '<b>' + ((window.SRCUP && SRCUP.icon) ? SRCUP.icon('wrench') : '') + '</b><span>' + esc(T('점검 모드 ON · 운영진만 이용할 수 있어요')) + '</span>');
       if (s.notice_on && s.notice) {
         let seen = 0; try { seen = +localStorage.getItem('srNoticeSeen') || 0; } catch (_) {}
-        if (s.notice_id > seen) banner('', '<b>' + esc(T('📢 공지')) + '</b><span>' + esc(s.notice) + '</span>', () => { try { localStorage.setItem('srNoticeSeen', String(s.notice_id)); } catch (_) {} });
+        if (s.notice_id > seen) banner('', '<b>' + ((window.SRCUP && SRCUP.icon) ? SRCUP.icon('megaphone') : '') + ' ' + esc(T('공지')) + '</b><span>' + esc(s.notice) + '</span>', () => { try { localStorage.setItem('srNoticeSeen', String(s.notice_id)); } catch (_) {} });
       }
     } catch (_) {}
     return false;

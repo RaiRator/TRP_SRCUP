@@ -59,6 +59,7 @@
     { id: 'untouchable', label: '언터처블', category: 'rank', colorType: 'epic', rank: 0, rarity: '에픽', glow: true, icon: '🛡️', desc: '사설방 또는 랭크 매치 15연승 달성' },
     { id: 'veteran', label: '백전노장', category: 'rank', colorType: 'epic', rank: 0, rarity: '에픽', glow: true, icon: '🏆', desc: '사설방 + 랭크 매치 누적 300판 달성' },
   ];
+  const ico = e => (window.SRCUP && SRCUP.emojiIcon ? SRCUP.emojiIcon(e) : (e || ''));
   window.SRTITLES = {
     COLORS, SERIES, TITLES,
     byId: id => TITLES.find(t => t.id === id) || null,
@@ -66,12 +67,12 @@
     // 상세 팝업용 와이드 배너: 아이콘 / 풀 네임 + 등급 / 설명
     banner(t, T) {
       const c = COLORS[t.colorType] || COLORS.blue, tr = T || (x => x);
-      return '<div class="tban' + (t.glow ? ' glow' : '') + '" style="--tb:' + c.bg + ';--tc:' + c.bd + ';--tt:' + c.tx + ';--tg:' + c.glow + '"><span class="tbi">' + (t.icon || tr(t.label).slice(0, 1)) + '</span><span class="tbt"><b>' + tr(t.label) + (t.rarity ? ' <u>' + tr(t.rarity) + '</u>' : '') + '</b><small>' + tr(t.desc) + '</small></span></div>';
+      return '<div class="tban' + (t.glow ? ' glow' : '') + '" style="--tb:' + c.bg + ';--tc:' + c.bd + ';--tt:' + c.tx + ';--tg:' + c.glow + '"><span class="tbi">' + (t.icon ? ico(t.icon) : tr(t.label).slice(0, 1)) + '</span><span class="tbt"><b>' + tr(t.label) + (t.rarity ? ' <u>' + tr(t.rarity) + '</u>' : '') + '</b><small>' + tr(t.desc) + '</small></span></div>';
     },
     chip(t, T, extra, tag, attrs) {
       const c = COLORS[t.colorType] || COLORS.blue, tr = T || (x => x);
       tag = tag || 'span';
-      return '<' + tag + (tag === 'button' ? ' type="button"' : '') + (attrs ? ' ' + attrs : '') + ' class="ttl' + (t.glow ? ' glow' : '') + (extra ? ' ' + extra : '') + '" style="--tb:' + c.bg + ';--tc:' + c.bd + ';--tt:' + c.tx + ';--tg:' + c.glow + '">' + (t.icon ? '<i>' + t.icon + '</i>' : '') + '<b>' + tr(t.label) + '</b>' + (t.rarity ? '<u>' + tr(t.rarity) + '</u>' : '') + '</' + tag + '>';
+      return '<' + tag + (tag === 'button' ? ' type="button"' : '') + (attrs ? ' ' + attrs : '') + ' class="ttl' + (t.glow ? ' glow' : '') + (extra ? ' ' + extra : '') + '" style="--tb:' + c.bg + ';--tc:' + c.bd + ';--tt:' + c.tx + ';--tg:' + c.glow + '">' + (t.icon ? '<i>' + ico(t.icon) + '</i>' : '') + '<b>' + tr(t.label) + '</b>' + (t.rarity ? '<u>' + tr(t.rarity) + '</u>' : '') + '</' + tag + '>';
     },
   };
 })();
