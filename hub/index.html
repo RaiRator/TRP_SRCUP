@@ -100,20 +100,115 @@ footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-alig
 .px-more{display:inline-block;margin-top:14px;padding:8px 16px;border:1px solid #6d7cff;border-radius:10px;font-weight:700;font-size:14px;color:#cfd6ff;background:rgba(109,124,255,.12);transition:.15s}.px-card:hover .px-more{background:#6d7cff;color:#fff}
 .px-note{max-width:1344px;margin:0 auto;padding:0 48px 36px;color:#a3adc9;font-size:14px;display:flex;gap:10px;align-items:center}.px-note::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#26335a;color:#cfd6ff;font-weight:800;font-size:13px;flex:none}
 .px-foot{border-top:1px solid #26335a;padding:28px 48px;display:flex;justify-content:space-between;align-items:center;gap:20px;color:#a3adc9;font-size:13.5px;background:linear-gradient(180deg,transparent,rgba(18,26,48,.6))}.px-foot .srlogo.sm{width:96px}.px-foot nav a{margin-left:18px}
+
+/* ───── PC 메인 개편: 보라·파랑 다크 네온으로 통일 (아래는 위 규칙을 덮어씀) ───── */
+.pcx{--v:#8B5CF6;--n:#3B82F6;--grad:linear-gradient(135deg,#8B5CF6 0%,#3B82F6 100%);--bg0:#090A0F;--surf:#12141E;--surf2:#141624;--line:rgba(255,255,255,.08);--tx2:#A4A9BD;
+  word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.pcx p,.pcx b,.pcx h1,.pcx h2,.pcx span,.pcx small{word-break:keep-all}
+@media(min-width:1000px){
+  body{background:radial-gradient(90% 42% at 50% -8%,rgba(139,92,246,.20) 0%,rgba(9,10,15,0) 70%),radial-gradient(50% 30% at 92% 36%,rgba(59,130,246,.10),transparent 70%),#090A0F!important}
+}
+/* 상단 바 · 언어 선택 */
+.px-top{background:rgba(9,10,15,.82);border-bottom:1px solid var(--line)}
+.px-top::after{background:linear-gradient(90deg,transparent,#8B5CF6 30%,#3B82F6 70%,transparent);opacity:.55}
+.px-nav a:hover{background:rgba(255,255,255,.06)}
+.px-me{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surf)}
+.px-me:hover{border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.10)}
+.px-cta{background:var(--grad);box-shadow:0 6px 22px -8px rgba(99,102,241,.8)}
+.pcx .langsw{border:1px solid var(--line);background:var(--surf);border-radius:11px;padding:3px;gap:2px;overflow:visible}
+.pcx .lsb{height:30px;padding:0 12px;border-radius:8px;color:var(--tx2)}
+.pcx .lsb:hover{color:#fff}
+.pcx .lsb.on{background:var(--grad);color:#fff;box-shadow:0 0 14px rgba(139,92,246,.45)}
+/* 히어로 */
+.px-hero::before{background:repeating-linear-gradient(135deg,rgba(139,92,246,.07) 0 14px,transparent 14px 28px)}
+.px-kick{color:#A78BFA}.px-kick::before{background:var(--grad)}
+.px-hero h1 em{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.px-lead{color:#C3C7D9;text-wrap:pretty}
+.px-b1{display:inline-flex;align-items:center;gap:10px;background:var(--grad);box-shadow:0 10px 30px -10px rgba(99,102,241,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+.px-b2{border:1px solid var(--line);background:var(--surf)}.px-b2:hover{border-color:rgba(139,92,246,.6)}
+/* 마스코트: 테두리 상자 대신 배경으로 스며들게 */
+.px-art{aspect-ratio:1100/786;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:isolate}
+.px-art::before{content:"";position:absolute;inset:-8% -6% -12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(52% 50% at 56% 46%,rgba(139,92,246,.34),transparent 72%),radial-gradient(36% 38% at 88% 72%,rgba(59,130,246,.26),transparent 72%);filter:blur(14px)}
+.px-art::after{display:none}
+.px-art img{object-fit:cover;object-position:50% 30%;
+  -webkit-mask-image:linear-gradient(to bottom,#000 58%,transparent 99%),linear-gradient(to right,transparent 0,#000 13%,#000 88%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,#000 58%,transparent 99%),linear-gradient(to right,transparent 0,#000 13%,#000 88%,transparent 100%);mask-composite:intersect;
+  filter:drop-shadow(0 20px 40px rgba(139,92,246,.25))}
+/* 소개 띠 · 통계 바 */
+.px-strip>div:first-child{border:1px solid var(--line);background:var(--surf);box-shadow:none}
+.px-strip .c{border-right:1px solid var(--line)}
+.px-strip small{color:#A78BFA}
+.px-strip .live{border:1px solid var(--line);background:var(--surf);display:flex}
+.px-strip .live .c{flex:1 1 0}.px-strip .live .c.room{flex:1.25 1 0}
+.px-strip .live .c{padding:14px 22px;min-width:0}
+.px-strip .live small{display:flex;align-items:center;gap:7px;margin-bottom:4px;color:#8D93AA;font-size:11.5px}
+.px-strip .live b{font-size:28px;line-height:1.15;color:#fff}
+.px-strip .live span{color:var(--tx2)}
+.px-strip .live .c[hidden]{display:none}
+.px-strip .live .dot{display:none;width:7px;height:7px;border-radius:50%;background:#8B5CF6}
+.px-strip .live em{font-style:normal}
+/* 방 지표: 0일 땐 숫자 대신 은은한 상태 문구, LIVE는 방이 있을 때만 */
+.px-strip .live .room.idle b{font-size:15px;font-weight:700;color:#C3C7D9;line-height:1.5;margin-top:2px}
+.px-strip .live .room.idle span{font-size:12.5px;color:#8D93AA}
+.px-strip .live .room.on small{color:#fff}
+.px-strip .live .room.on small em{padding:2px 8px;border-radius:999px;background:var(--grad);color:#fff;font-weight:800;letter-spacing:.12em;box-shadow:0 0 14px rgba(139,92,246,.55)}
+.px-strip .live .room.on .dot{display:inline-block;box-shadow:0 0 0 0 rgba(139,92,246,.6);animation:rdPulse 1.8s ease-out infinite}
+.px-strip .live .room.on{background:linear-gradient(180deg,rgba(139,92,246,.10),transparent)}
+@keyframes rdPulse{0%{box-shadow:0 0 0 0 rgba(139,92,246,.6)}100%{box-shadow:0 0 0 9px rgba(139,92,246,0)}}
+.px-sec span{color:#A78BFA}.px-sec i{background:linear-gradient(90deg,rgba(255,255,255,.12),transparent)}
+/* 바로가기 카드 */
+.px-card{background:var(--surf);border:1px solid var(--line);box-shadow:0 18px 40px -26px #000;transition:transform .2s,border-color .2s,box-shadow .2s}
+.px-card:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.45);box-shadow:0 22px 50px -26px rgba(99,102,241,.55)}
+.px-img{background:var(--surf2)}
+.px-img::before,.px-img::after{display:none}
+.px-img{--g1:rgba(139,92,246,.42);--g2:rgba(59,130,246,.14);--p1:80% 58%;--p2:6% 96%}
+.px-img{background:radial-gradient(300px 230px at var(--p1),var(--g1),transparent 72%),radial-gradient(260px 200px at var(--p2),var(--g2),transparent 70%),var(--surf2)}
+.px-img.gl-v{--g1:rgba(139,92,246,.46);--g2:rgba(59,130,246,.12);--p1:80% 58%;--p2:4% 98%}
+.px-img.gl-b{--g1:rgba(59,130,246,.46);--g2:rgba(139,92,246,.14);--p1:82% 46%;--p2:6% 8%}
+.px-img.gl-c{--g1:rgba(34,211,238,.30);--g2:rgba(59,130,246,.16);--p1:78% 62%;--p2:10% 100%}
+.px-img.gl-m{--g1:rgba(139,92,246,.38);--g2:rgba(59,130,246,.30);--p1:76% 70%;--p2:96% 8%}
+.px-mas{top:auto;bottom:0;right:30px;width:auto;height:94%;max-width:48%;border:0;border-radius:0;box-shadow:none;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 12px 26px rgba(0,0,0,.45))}
+/* 장식 태그: 버튼처럼 보이지 않게 */
+.px-ui{gap:6px}
+.px-chip,.px-chip.w,.px-chip.t{padding:3px 9px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.01em;cursor:inherit}
+.px-room{padding:0;background:none;border:0;border-left:2px solid rgba(139,92,246,.6);padding-left:12px;gap:2px}
+.px-room b{font-size:16px;color:#fff}.px-room span{font-size:13px;color:rgba(255,255,255,.58)}
+.px-rad{padding:0;background:none;border:0;gap:10px}
+.px-rad small{color:rgba(255,255,255,.55)}
+.px-rad b{font-size:38px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.px-bt::before{background:var(--grad)}
+.px-no{color:#A78BFA}.px-k{letter-spacing:.24em;color:#8D93AA}
+.px-bt p{color:var(--tx2);text-wrap:pretty}
+/* 자세히 보기: 평소엔 절제, 호버 시 네온 */
+.px-more{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid transparent;border-radius:10px;font-size:14px;font-weight:700;color:#B3B8CC;
+  background:linear-gradient(var(--surf),var(--surf)) padding-box,linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) border-box;transition:color .2s,box-shadow .25s,background .25s}
+.px-more::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+.px-card:hover .px-more,.px-more:hover,.px-more:focus-visible{color:#fff;background:linear-gradient(var(--surf),var(--surf)) padding-box,var(--grad) border-box;box-shadow:0 0 18px rgba(139,92,246,.38),0 0 38px rgba(59,130,246,.18)}
+.px-card:hover .px-more::after{transform:translateX(3px)}
+.px-card:focus-visible{outline:2px solid #A78BFA;outline-offset:3px}
+.px-note::before{background:rgba(139,92,246,.2);color:#C4B5FD}
+.px-foot{border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,rgba(18,20,30,.6))}
 </style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css?v=20261225i">
 </head><body><div class="pcx" id="pcx">
 <header class="px-top"><a id="px-logo" href="./"></a>
  <nav class="px-nav"><a id="pn-random">랜덤 선곡</a><a id="pn-duel">대전</a><a id="pn-board">순위</a><a id="pn-songs">곡 열람</a></nav>
- <div id="px-lang"></div><a class="px-me" id="pn-profile">👤 내 프로필</a><a class="px-cta" id="px-discord" target="_blank" rel="noopener">디스코드 참여</a></header>
-<section class="px-hero"><div><div class="px-kick">SRCUP · TAIKO</div><h1>태고 플레이어를 위한<br><em>기록 · 대전 · 순위</em></h1><p class="px-lead">SRCUP은 태고의 달인 플레이어 커뮤니티입니다. 랜덤 선곡으로 기록을 쌓고, 사설방과 랭크 매치로 겨루고, 체급 순위에서 내 위치를 확인해 보세요.</p><div class="px-btns"><a class="px-b1" id="px-start"><span aria-hidden="true">👤</span> 내 프로필 보기</a><a class="px-b2" id="px-rank">체급 순위 보기</a></div></div>
- <div class="px-art"><span class="px-tag">SRCUP</span><img src="assets/mascot-face.webp" alt="SRCUP"></div></section>
-<section class="px-strip"><div><div class="c"><small>RECORD</small><b>기록 도전 · 체급에 반영</b></div><div class="c"><small>DUEL</small><b>디스코드 멤버 전용 대전</b></div><div class="c"><small>MOBILE</small><b>대전 참가는 모바일에서</b></div></div><div class="live livebox" id="live" hidden><div class="c"><small>LIVE</small><b data-k="rooms">–</b><span>열린 방</span></div><div class="c"><small>LIVE</small><b data-k="players">–</b><span>방에 있는 사람</span></div><div class="c"><small>TODAY</small><b data-k="today">–</b><span>오늘 제출된 기록</span></div><div class="c"><small>MEMBERS</small><b data-k="members">–</b><span>등록 멤버</span></div></div></section>
+ <div id="px-lang"></div><a class="px-me" id="pn-profile"><svg class="px-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>내 프로필</span></a><a class="px-cta" id="px-discord" target="_blank" rel="noopener">디스코드 참여</a></header>
+<section class="px-hero"><div><div class="px-kick">SRCUP · TAIKO</div><h1>태고 플레이어를 위한<br><em>기록 · 대전 · 순위</em></h1><p class="px-lead">SRCUP은 태고의 달인 플레이어 커뮤니티입니다. 랜덤 선곡으로 기록을 쌓고, 사설방과 랭크 매치로 겨루고, 체급 순위에서 내 위치를 확인해 보세요.</p><div class="px-btns"><a class="px-b1" id="px-start"><svg class="px-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>내 프로필 보기</span></a><a class="px-b2" id="px-rank">체급 순위 보기</a></div></div>
+ <div class="px-art"><img src="assets/mascot-face.webp" alt="SRCUP"></div></section>
+<section class="px-strip"><div><div class="c"><small>RECORD</small><b>기록 도전 · 체급에 반영</b></div><div class="c"><small>DUEL</small><b>디스코드 멤버 전용 대전</b></div><div class="c"><small>MOBILE</small><b>대전 참가는 모바일에서</b></div></div><div class="live livebox" id="live" hidden>
+ <div class="c" data-p="songs-c" hidden><small>SONGS</small><b data-p="songs">–</b><span>등록된 곡</span></div>
+ <div class="c" data-p="records-c" hidden><small>RECORDS</small><b data-p="records">–</b><span data-p="records-l">누적 기록</span></div>
+ <div class="c" data-p="members-c" hidden><small>MEMBERS</small><b data-p="members">–</b><span>등록 멤버</span></div>
+ <div class="c room" id="roomCell"><small><i class="dot" aria-hidden="true"></i><em data-p="room-k">ROOMS</em></small><b data-p="room-b">–</b><span data-p="room-s">&nbsp;</span></div>
+</div></section>
 <div class="px-sec"><h2>바로가기</h2><span>EXPLORE</span><i></i></div>
 <section class="px-grid">
- <a class="px-card" id="pc-random"><div class="px-img" style="background:linear-gradient(120deg,#1b2a6e,#3a4fb8)"><div class="px-ui"><span class="px-chip w">🎯 기록 도전</span><span class="px-chip">가 8개 이내</span><span class="px-chip">불가 6개 이내</span><span class="px-chip t">⏱ 12:00</span></div><img class="px-mas" src="assets/mascot-happy.webp" alt=""></div><div class="px-bt"><span class="px-no">01</span><span class="px-k">R A N D O M</span><b>랜덤 선곡</b><p>곡을 뽑고 목표 뽑기로 기록에 도전하세요. 클리어한 결과를 제출하면 내 프로필에서 체급을 확인할 수 있어요.</p><span class="px-more">자세히 보기</span></div></a>
- <a class="px-card" id="pc-duel"><div class="px-img" style="background:linear-gradient(120deg,#2a1a6e,#7a3fb8)"><div class="px-ui"><div class="px-room"><b>편하게 한 판</b><span>대기열 모드 · 가+불가</span><span>2/4명 · 방장 하루</span></div><span class="px-chip w">참가</span></div><img class="px-mas" src="assets/mascot-shock.webp" alt=""></div><div class="px-bt"><span class="px-no">02</span><span class="px-k">D U E L</span><b>사설방 · 랭크 매치</b><p>디스코드 멤버 전용 대전. 대기열·일반·랜덤 모드와 1:1 랭크 매치를 지원해요. 참가는 모바일에서만 가능해요.</p><span class="px-more">자세히 보기</span></div></a>
- <a class="px-card" id="pc-board"><div class="px-img" style="background:linear-gradient(120deg,#12404a,#2e8a8a)"><div class="px-ui"><div class="px-rad"><svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><polygon points="60,6 112,48 60,90 8,48" fill="none" stroke="#2c3a66"/><polygon points="60,26 92,48 60,74 26,48" fill="rgba(109,124,255,.35)" stroke="#8f9bff" stroke-width="2"/></svg><div><small>체급 등급</small><b>S</b><small>처리 · 체력 · 테크</small></div></div></div><img class="px-mas" src="assets/mascot-cheer.webp" alt=""></div><div class="px-bt"><span class="px-no">03</span><span class="px-k">R A N K I N G</span><b>체급 순위 · 플레이어</b><p>처리·체력·테크 축별 순위와 플레이어 프로필 검색. 내 체급과 능력치를 한눈에.</p><span class="px-more">자세히 보기</span></div></a>
- <a class="px-card" id="pc-songs"><div class="px-img" style="background:linear-gradient(120deg,#3a2410,#b8803a)"><div class="px-ui"><span class="px-chip">★10 오니</span><span class="px-chip">최상+</span><span class="px-chip">아케이드</span><span class="px-chip">서열표 보기</span></div><img class="px-mas" src="assets/mascot-full.webp" alt=""></div><div class="px-bt"><span class="px-no">04</span><span class="px-k">S O N G S</span><b>곡 열람</b><p>서열표와 검색으로 곡을 둘러보세요. 플랫폼·난이도·등급 필터를 지원해요.</p><span class="px-more">자세히 보기</span></div></a>
+ <a class="px-card" id="pc-random"><div class="px-img gl-v"><div class="px-ui"><span class="px-chip">기록 도전</span><span class="px-chip">가 8개 이내</span><span class="px-chip">불가 6개 이내</span><span class="px-chip">12:00</span></div><img class="px-mas" src="assets/mascot-happy.webp" alt=""></div><div class="px-bt"><span class="px-no">01</span><span class="px-k">RANDOM</span><b>랜덤 선곡</b><p>곡을 뽑고 목표 뽑기로 기록에 도전하세요. 클리어한 결과를 제출하면 내 프로필에서 체급을 확인할 수 있어요.</p><span class="px-more">자세히 보기</span></div></a>
+ <a class="px-card" id="pc-duel"><div class="px-img gl-b"><div class="px-ui"><div class="px-room"><b>편하게 한 판</b><span>대기열 모드 · 가+불가</span><span>2/4명 · 방장 하루</span></div><span class="px-chip">참가</span></div><img class="px-mas" src="assets/mascot-shock.webp" alt=""></div><div class="px-bt"><span class="px-no">02</span><span class="px-k">DUEL</span><b>사설방 · 랭크 매치</b><p>디스코드 멤버 전용 대전. 대기열·일반·랜덤 모드와 1:1 랭크 매치를 지원해요. 참가는 모바일에서만 가능해요.</p><span class="px-more">자세히 보기</span></div></a>
+ <a class="px-card" id="pc-board"><div class="px-img gl-c"><div class="px-ui"><div class="px-rad"><svg width="108" height="86" viewBox="0 0 120 96" aria-hidden="true"><polygon points="60,6 112,48 60,90 8,48" fill="none" stroke="rgba(255,255,255,.16)"/><polygon points="60,26 92,48 60,74 26,48" fill="rgba(139,92,246,.30)" stroke="#A78BFA" stroke-width="1.5"/></svg><div><small>체급 등급</small><b>S</b><small>처리 · 체력 · 테크</small></div></div></div><img class="px-mas" src="assets/mascot-cheer.webp" alt=""></div><div class="px-bt"><span class="px-no">03</span><span class="px-k">RANKING</span><b>체급 순위 · 플레이어</b><p>처리·체력·테크 축별 순위와 플레이어 프로필 검색. 내 체급과 능력치를 한눈에.</p><span class="px-more">자세히 보기</span></div></a>
+ <a class="px-card" id="pc-songs"><div class="px-img gl-m"><div class="px-ui"><span class="px-chip">★10 오니</span><span class="px-chip">최상+</span><span class="px-chip">아케이드</span><span class="px-chip">서열표</span></div><img class="px-mas" src="assets/mascot-full.webp" alt=""></div><div class="px-bt"><span class="px-no">04</span><span class="px-k">SONGS</span><b>곡 열람</b><p>서열표와 검색으로 곡을 둘러보세요. 플랫폼·난이도·등급 필터를 지원해요.</p><span class="px-more">자세히 보기</span></div></a>
 </section>
 <p class="px-note">PC에서는 방 생성이 막혀 있고 관전만 가능해요 (성과 촬영 공정성). 대전 참가는 모바일에서 해 주세요.</p>
 <footer class="px-foot"><span id="px-flogo"></span><nav id="px-flinks"></nav></footer>
@@ -137,6 +232,11 @@ footer{margin-top:28px;font-size:13px;color:var(--dim);line-height:1.6;text-alig
 <div id="links"></div>
 </main>
 <script>
+SRI.add({
+  '기록 도전': ['Record challenge','記録チャレンジ'], '12:00': ['12:00','12:00'], '서열표': ['Tier list','序列表'],
+  '등록된 곡': ['Songs','登録曲'], '누적 기록': ['Total records','累計記録'], '누적 기록 · 오늘 +{0}': ['Total records · +{0} today','累計記録・今日 +{0}'], '오늘 제출된 기록': ['Records today','今日の提出記録'],
+  '{0}개 방': ['{0} rooms','{0}ルーム'], '{0}명 참여 중': ['{0} playing','{0}人参加中'], '현재 대기 중인 방 없음': ['No rooms open right now','現在待機中のルームなし'], '방은 모바일에서 만들 수 있어요': ['Create a room on mobile','ルームはモバイルで作成できます'],
+});
 SRI.add({
   '👤 내 프로필': ['👤 My profile', '👤 マイプロフィール'], '내 프로필 보기': ['View my profile', 'マイプロフィールを見る'], '체급 순위 보기': ['View grade rankings', '体級ランキングを見る'],  '🎯 체급 올리는 법': ['🎯 How to raise your grade', '🎯 体級の上げ方'], '랜덤 선곡에서 기록 도전': ['Record challenge in Random Pick', 'ランダム選曲で記録チャレンジ'], '내 단위를 고르고 곡을 뽑아 플레이해요': ['Pick your tier, draw a song and play it', '自分の段位を選び、曲を引いてプレイします'],
   '결과 사진을 제출': ['Submit a result photo', '結果の写真を提出'], '검수가 끝나면 기록으로 인정돼요': ['Counts once it is verified', '検証が終わると記録として認められます'], '내 프로필에서 체급 확인': ['Check your grade on your profile', 'プロフィールで体級を確認'], '등급 · 순위 · 능력치를 볼 수 있어요': ['See grade, rank and abilities', '等級・順位・能力値が見られます'],
@@ -191,7 +291,25 @@ document.getElementById('g-3').href = SRCUP.sites.duel + 'player.html?id=me';
 // 공개 수치(개수만): 실패하면 줄을 숨긴 채 그대로 둡니다. (PC·모바일 공용)
 (function () {
   const boxes = document.querySelectorAll('.livebox'); if (!boxes.length) return;
-  const show = d => { Object.keys(d).forEach(k => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => { e.textContent = Number(d[k] || 0).toLocaleString(); })); boxes.forEach(b => { b.hidden = false; }); };
+  const pc = d => {
+    const n = v => Number(v || 0).toLocaleString(), has = v => v !== undefined && v !== null, q = k => document.querySelector('[data-p="' + k + '"]');
+    const cell = (k, on) => { const e = q(k + '-c'); if (e) e.hidden = !on; };
+    // 누적 지표를 앞에: 등록된 곡 · 누적 기록 · 등록 멤버
+    if (has(d.songs)) { q('songs').textContent = n(d.songs); } cell('songs', has(d.songs) && d.songs > 0);
+    if (has(d.records)) { q('records').textContent = n(d.records); q('records-l').textContent = Number(d.today) > 0 ? SRI.T('누적 기록 · 오늘 +{0}', n(d.today)) : SRI.T('누적 기록'); cell('records', d.records > 0); }
+    else if (Number(d.today) > 0) { q('records').textContent = n(d.today); q('records-l').textContent = SRI.T('오늘 제출된 기록'); cell('records', true); }
+    else cell('records', false);
+    if (has(d.members)) { q('members').textContent = n(d.members); cell('members', d.members > 0); }
+    // 실시간 방: 0이면 큰 숫자 대신 상태 문구, LIVE 표시는 방이 있을 때만
+    const rc = document.getElementById('roomCell'), rooms = Number(d.rooms || 0), players = Number(d.players || 0);
+    if (rc) {
+      rc.classList.toggle('on', rooms > 0); rc.classList.toggle('idle', rooms <= 0);
+      q('room-k').textContent = rooms > 0 ? 'LIVE' : 'ROOMS';
+      if (rooms > 0) { q('room-b').textContent = SRI.T('{0}개 방', n(rooms)); q('room-s').textContent = SRI.T('{0}명 참여 중', n(players)); }
+      else { q('room-b').textContent = SRI.T('현재 대기 중인 방 없음'); q('room-s').textContent = SRI.T('방은 모바일에서 만들 수 있어요'); }
+    }
+  };
+  const show = d => { try { pc(d); } catch (_) {} Object.keys(d).forEach(k => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => { e.textContent = Number(d[k] || 0).toLocaleString(); })); boxes.forEach(b => { b.hidden = false; }); };
   try { const c = JSON.parse(sessionStorage.getItem('srHubStats') || 'null'); if (c && Date.now() - c.t < 60e3) { show(c.d); return; } } catch (_) {}
   const C = window.DUEL_CONFIG; if (!C) return;
   fetch(C.SUPABASE_URL + '/rest/v1/rpc/hub_stats', { method: 'POST', headers: { apikey: C.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + C.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
