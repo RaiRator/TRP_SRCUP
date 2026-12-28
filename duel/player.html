@@ -277,7 +277,7 @@ function rowHtml(x, i, right, sub) {
   return `<button class="rs${x.id === myId ? ' me2' : ''}" data-id="${esc(x.id)}"><span class="rn">${i + 1}</span>${rowAv(x)}<b>${esc(x.name)}${sub ? `<small>${sub}</small>` : ''}</b><span class="r">${right}</span></button>`;
 }
 function bindRows(root, sel) { root.querySelectorAll(sel || '.rs').forEach(b => b.onclick = () => { location.href = 'player.html?id=' + encodeURIComponent(b.dataset.id); }); }
-let lbPg = {}, lbSort = 'total';
+let lbPg = {}, lbSort = 'total', lbScope = 'all';
 const lbAcc = a => f1(a) + '%';
 function chgHtml(c, has) {
   if (!has) return '<span class="c">–</span>';
@@ -293,14 +293,18 @@ function pager(pg, last, k) {
   a.forEach(x => { if (x - prev > 1) h += '<i>…</i>'; h += `<button data-pg="${x}" class="${x === pg ? 'on' : ''}">${x}</button>`; prev = x; });
   return `<div class="pgr">${h}<button data-pg="${pg + 1}" ${pg >= last ? 'disabled' : ''}>${esc(T('다음'))} ›</button></div>`;
 }
+const SCP = { ko: ['전체', '친구'], en: ['All', 'Friends'], ja: ['全体', 'フレンド'] }[SRI.lang || 'ko'] || ['전체', '친구'];
+function scopeBar() { return `<div class="tabs" style="margin:8px 0 4px">${[['all', SCP[0]], ['friends', SCP[1]]].map(([v, n]) => `<button class="tb${lbScope === v ? ' on' : ''}" data-sc="${v}">${esc(n)}</button>`).join('')}</div>`; }
+function bindScope(box, k) { box.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { lbScope = b.dataset.sc; lbPg[k] = 1; loadTab(k, box); }); }
 async function loadTab(k, box) {
   box.innerHTML = '<div class="mt" style="margin-top:10px">…</div>';
   const pg = lbPg[k] || 1, isRank = k === 'rank';
   try {
-    const r = isRank ? await rpc('rank_board_page', { p_page: pg, p_size: 50 }) : await rpc('stat_board_page', { p_axis: k, p_page: pg, p_size: 50 });
+    const fr = lbScope === 'friends';
+    const r = fr ? await rpc('friend_board', { p_axis: k }) : isRank ? await rpc('rank_board_page', { p_page: pg, p_size: 50 }) : await rpc('stat_board_page', { p_axis: k, p_page: pg, p_size: 50 });
     const rows = r.rows || [], last = Math.max(1, Math.ceil((r.total || 0) / r.size));
     if (!rows.length && pg > 1) { lbPg[k] = 1; return loadTab(k, box); }
-    if (!rows.length) { box.innerHTML = `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`; return; }
+    if (!rows.length) { box.innerHTML = scopeBar() + `<div class="mt" style="margin-top:10px">${esc(T('아직 순위가 없어요.'))}</div>`; bindScope(box, k); return; }
     const hdr = isRank
       ? `<div class="lbh"><span>${esc(T('순위'))}</span><span></span><span>${esc(T('플레이어'))}</span><span style="text-align:right">${esc(T('레이팅'))}</span><span class="hd2" style="text-align:right">${esc(T('경기'))}</span></div>`
       : `<div class="lbh"><span>${esc(T('순위'))}</span><span></span><span>${esc(T('플레이어'))}</span><span style="text-align:right;color:#fff">${esc(T(k === 'total' ? '체급 점수' : AXN[k]))}</span>`
@@ -314,11 +318,11 @@ async function loadTab(k, box) {
     }).join('');
     const myPg = r.me ? Math.ceil(r.me / r.size) : 0;
     const tool = `<div class="lbtool"><span class="mt">${fmtN(r.total)}${esc(T('명'))} · ${pg}/${last}</span>${r.me ? `<button id="gome">${esc(T('내 순위'))} #${r.me}</button>` : ''}</div>`;
-    box.innerHTML = tool + pager(pg, last, k) + `<div class="lbw">${hdr}${body}</div>` + pager(pg, last, k)
+    box.innerHTML = scopeBar() + tool + pager(pg, last, k) + `<div class="lbw">${hdr}${body}</div>` + pager(pg, last, k)
       + `<p class="mt" style="margin-top:6px">${esc(T(isRank ? '랭크 매치 배치를 마친 사람만 올라가요. ▲▼는 어제 대비 순위 변동이에요.' : '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신되고, ▲▼는 어제 대비 순위 변동이에요.'))}</p>`;
     box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { lbPg[k] = Number(b.dataset.pg); loadTab(k, box); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     const g = box.querySelector('#gome'); if (g) g.onclick = () => { lbPg[k] = myPg; loadTab(k, box); };
-    bindRows(box, '.lr');
+    bindRows(box, '.lr'); bindScope(box, k);
   } catch (e) { box.innerHTML = `<div class="mt" style="margin-top:10px">${esc(e.message || e)}</div>`; }
 }
 function showSearch(q0) {
@@ -354,7 +358,7 @@ function showSearch(q0) {
     if (window.srSite && await srSite(sb, pr.role, $app)) return;
     if (pr.status !== 'approved') { $app.textContent = T('이용 가능한 상태가 아니에요.'); return; }
     const sp = new URLSearchParams(location.search); let id = sp.get('id'); if (id === 'me') id = myId;
-    if (!id) { const tt = sp.get('tab'); if (['total', 'proc', 'stam', 'tech', 'rank'].includes(tt)) { tab = tt; lbPg[tt] = Math.max(1, parseInt(sp.get('pg')) || 1); } showSearch(sp.get('q') || ''); return; }
+    if (!id) { const tt = sp.get('tab'); if (['total', 'proc', 'stam', 'tech', 'rank'].includes(tt)) { tab = tt; lbPg[tt] = Math.max(1, parseInt(sp.get('pg')) || 1); if (sp.get('scope') === 'friends') lbScope = 'friends'; } showSearch(sp.get('q') || ''); return; }
     try { who = await rpc('player_public', { p_profile: id }); } catch (e) {
       if (/not found/.test(e.message || '')) { $app.className = 'msg'; $app.innerHTML = esc(T('찾을 수 없는 플레이어예요.')) + '<br><a href="player.html">' + esc(T('다른 플레이어 찾기')) + '</a>'; return; }
       throw e;
@@ -364,5 +368,5 @@ function showSearch(q0) {
     posI = pp; me = mm; showPlayer();
   } catch (e) { $app.className = 'msg'; $app.textContent = T('불러오지 못했어요. patch79.sql 이 적용됐는지 확인해 주세요.') + ' ' + (e.message || e); }
 })();
-</script><script src="../hub/nav.js?v=20261229a"></script>
+</script><script src="../hub/nav.js?v=20261229b"></script>
 </body></html>
