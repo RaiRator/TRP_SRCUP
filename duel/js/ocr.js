@@ -43,26 +43,36 @@
     }
     const out = await E.det.run({ [E.det.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, H, W]) });
     const p = out[E.det.outputNames[0]].data;
-    const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = p[i] > 0.3 ? 1 : 0;
-    const dm = new Uint8Array(N); // 2x2 팽창
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; dm[i] = m[i] | (x > 0 ? m[i - 1] : 0) | (y > 0 ? m[i - W] : 0) | (x > 0 && y > 0 ? m[i - W - 1] : 0); }
-    const seen = new Uint8Array(N), boxes = [], stack = [], sx = w / W, sy = h / H;
-    for (let s = 0; s < N; s++) {
-      if (!dm[s] || seen[s]) continue;
-      let x0 = W, y0 = H, x1 = 0, y1 = 0, sum = 0, cnt = 0; stack.length = 0; stack.push(s); seen[s] = 1;
-      while (stack.length) {
-        const i = stack.pop(), x = i % W, y = (i - x) / W; cnt++; sum += p[i];
-        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx;
-          if (dm[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+    // 같은 확률 지도에서 설정을 달리해 여러 번 뽑는다: 세로로 붙은 작은 숫자(가·불가)가 한 상자로 합쳐지는 것을 막기 위해 팽창 없는 판도 함께 쓴다.
+    const all = [];
+    for (const [thr, dil] of [[0.3, 1], [0.3, 0], [0.2, 0]]) {
+      const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = p[i] > thr ? 1 : 0;
+      let dm = m;
+      if (dil) { dm = new Uint8Array(N); // 2x2 팽창
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; dm[i] = m[i] | (x > 0 ? m[i - 1] : 0) | (y > 0 ? m[i - W] : 0) | (x > 0 && y > 0 ? m[i - W - 1] : 0); } }
+      const seen = new Uint8Array(N), stack = [], sx = w / W, sy = h / H;
+      for (let s = 0; s < N; s++) {
+        if (!dm[s] || seen[s]) continue;
+        let x0 = W, y0 = H, x1 = 0, y1 = 0, sum = 0, cnt = 0; stack.length = 0; stack.push(s); seen[s] = 1;
+        while (stack.length) {
+          const i = stack.pop(), x = i % W, y = (i - x) / W; cnt++; sum += p[i];
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx;
+            if (dm[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+          }
         }
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (bw < 3 || bh < 3 || sum / cnt < 0.5) continue;
+        const u = bw * bh * 1.6 / (2 * (bw + bh));
+        const bx = [Math.max(0, x0 - u) * sx, Math.max(0, y0 - u) * sy, Math.min(W, x0 + bw + u) * sx, Math.min(H, y0 + bh + u) * sy];
+        if (!all.some(o => iou(o, bx) > 0.8)) all.push(bx);
       }
-      const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (bw < 3 || bh < 3 || sum / cnt < 0.5) continue;
-      const u = bw * bh * 1.6 / (2 * (bw + bh));
-      boxes.push([Math.max(0, x0 - u) * sx, Math.max(0, y0 - u) * sy, Math.min(W, x0 + bw + u) * sx, Math.min(H, y0 + bh + u) * sy]);
     }
-    return boxes;
+    return all;
+  }
+  function iou(a, b) {
+    const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0;
+    const i = w * h; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i);
   }
 
   // 글자 영역 하나를 숫자로 읽기 (숫자 칸만 비교하는 CTC 디코딩)
@@ -91,7 +101,22 @@
     if (m[key]) return m[key];
     const pr = (async () => {
       const E = await engine(), img = await loadImage(file, big ? MAXS2 : MAXS), boxes = await detect(E, img), res = [];
-      for (const b of boxes) { const t = await recog(E, img, b); if (t && t.length <= 7) res.push({ t, n: +t, b }); }
+      // 세로로 쌓인 숫자(가·불가 등)가 한 상자로 합쳐졌을 수 있어, 키가 유난히 큰 상자는 2~3등분한 상자도 함께 읽는다.
+      const cand = [];
+      for (const b of boxes) {
+        cand.push(b); const w = b[2] - b[0], h = b[3] - b[1], r = h / Math.max(1, w);
+        if (r > 1.9 && r < 5) { const k = r < 3.3 ? 2 : 3; for (let i = 0; i < k; i++) cand.push([b[0], b[1] + h * i / k, b[2], b[1] + h * (i + 1) / k]); }
+      }
+      // 같은 상자를 여백만 달리해 여러 번 읽어(한 번 읽어 틀리는 1·0·6·8 등을 보완) 서로 다른 읽기를 모두 후보로 둔다.
+      for (const b of cand) {
+        const w = b[2] - b[0], h = b[3] - b[1], seen = new Map();
+        for (const f of [0, -0.12, 0.12, -0.22]) {
+          if (f && seen.size && [...seen.keys()][0].length > 4) break;   // 점수처럼 긴 숫자는 한 번만 읽는다 (시간 절약)
+          const bb = [b[0] - w * f, b[1] - h * f, b[2] + w * f, b[3] + h * f], t = await recog(E, img, bb);
+          if (t && t.length <= 7) seen.set(t, (seen.get(t) || 0) + 1);
+        }
+        for (const [t, v] of seen) res.push({ t, n: +t, b, v });   // v: 몇 번의 읽기에서 같은 값이 나왔는가
+      }
       return res;
     })();
     m[key] = pr; pr.catch(() => { delete m[key]; }); return pr;
@@ -111,7 +136,9 @@
 
   // 良·可·不可 세 숫자 찾기: 같은 열에 위→아래로 놓이고 합이 노트 수인 조합. 후보가 둘 이상이면(값이 다르면) 틀릴 위험이 있어 포기한다.
   function findTriple(res, notes) {
-    const found = new Map();
+    const found = new Map(), scs = res.filter(r => r.t.length >= 6 && r.n >= 100000 && r.n <= 1100000);
+    // 점수 ≈ 100만 × (량 + 가/2) / 노트 수 (+ 연타 보너스 0~4%) 로 어긋나는 조합은 버린다. 점수가 사진에서 안 읽히면 이 검사는 건너뛴다.
+    const scoreOk = (a, b, lo = -0.012, hi = 0.045) => !scs.length || scs.some(s => { const d = (s.n - 1e6 * (a + b / 2) / notes) / 1e6; return d >= lo && d <= hi; });
     for (const a of res) for (const b of res) {
       if (a === b) continue; const cn = notes - a.n - b.n; if (cn < 0) continue;
       for (const c of res) {
@@ -120,8 +147,33 @@
         if (!(ys[0] < ys[1] && ys[1] < ys[2])) continue; if (ys[2] - ys[0] > h * 8) continue;
         const xr = [a, b, c].map(r => r.b[2]); if (Math.max(...xr) - Math.min(...xr) > h * 1.2) continue;
         if (Math.max(...hh) > Math.min(...hh) * 1.8) continue;
+        if (!scoreOk(a.n, b.n)) continue;
         found.set(b.n + ':' + c.n, { ok: b.n, ng: c.n });
       }
+    }
+    if (found.size) return found.size === 1 ? [...found.values()][0] : null;
+    return derive(res, notes, scs, scoreOk);
+  }
+
+  // 세 숫자 중 두 개만 확실히 읽혔을 때: 나머지 하나는 노트 수에서 빼서 구한다.
+  // 읽힌 두 숫자가 같은 열에서 위아래로 놓여 있고, 구한 값이 점수 공식과도 맞고, 해석이 하나뿐일 때만 인정한다.
+  function derive(res, notes, scs, scoreOk) {
+    if (!scs.length) return null;   // 점수가 안 읽히면 검산할 수 없어 포기
+    const found = new Map(), c = res.filter(r => r.n <= notes && (r.v || 0) >= 2);   // 여러 번 읽어도 같게 나온 숫자만 믿는다
+    for (const p of c) for (const q of c) {
+      if (p === q) continue;
+      const hp = p.b[3] - p.b[1], hq = q.b[3] - q.b[1], h = (hp + hq) / 2, d = (q.b[1] + q.b[3]) / 2 - (p.b[1] + p.b[3]) / 2;
+      if (!(d > h * 0.6 && d < h * 4.5)) continue;                       // q가 p 바로 아래쪽 줄
+      if (Math.abs(p.b[2] - q.b[2]) > h * 1.2 || Math.max(hp, hq) > Math.min(hp, hq) * 1.8) continue;
+      const rest = notes - p.n - q.n; if (rest < 0) continue;
+      const tries = [[p.n, q.n, rest], [rest, p.n, q.n], [p.n, rest, q.n]];   // (량,가)→불가 / (가,불가)→량 / (량,불가)→가
+      tries.forEach((v, i) => {
+        if (i === 2 && d < h * 1.9) return;                              // 한 줄 건너뛴 배치는 간격이 충분히 클 때만
+        if (i < 2 && d > h * 3.2) return;
+        const [a, b, g] = v; if (a < b || a < g) return;                // 량이 가장 크다는 가정
+        if (!scoreOk(a, b, -0.005, 0.036)) return;
+        found.set(b + ':' + g, { ok: b, ng: g, derived: true });
+      });
     }
     return found.size === 1 ? [...found.values()][0] : null;
   }
