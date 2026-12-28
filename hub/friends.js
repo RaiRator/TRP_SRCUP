@@ -8,19 +8,19 @@
   var C = window.DUEL_CONFIG; if (!C || !C.SUPABASE_URL) return;
   var lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
   var L = {
-    ko: { fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
+    ko: { all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
       none_req: '받은 요청이 없어요', none_msg: '대화가 없어요', search: '닉네임으로 친구 찾기 (2자 이상)', add: '친구 추가', wait: '요청함', accept: '수락', decline: '거절', chat: '메시지', invite: '같이 하자', join: '참가',
       st_online: '접속 중', st_drill: '기록 도전 중', st_room: '사설방에 있어요', st_rank: '랭크 매치 중', st_off: '오프라인', send: '보내기', ph: '메시지를 입력하세요', back: '목록', settings: '설정',
       hide: '접속 숨기기 (아무에게도 안 보여요)', hidesong: '곡 이름 숨기기', blocks: '차단한 사람', unblock: '해제', block: '차단', remove: '친구 끊기', report: '신고', invited: '같이 하자고 했어요', invite_msg: '같이 하자!',
       confirm_block: '차단할까요? 서로 보이지 않고 친구도 끊겨요.', confirm_remove: '친구를 끊을까요?', reported: '신고했어요. 운영진이 확인해요', sent_req: '친구 요청을 보냈어요', now_fr: '친구가 됐어요', err: '잠시 후 다시 시도해 주세요',
       limit: '친구 수 한도(100명)에 도달했어요', slow: '너무 빨라요. 잠시 후 다시 해 주세요', new_msg: '새 메시지', new_req: '친구 요청이 왔어요', title: '친구', open: '친구 창 열기', close: '접기', online_n: '접속', you_invited: '같이 하자고 초대했어요', go: '방 보기' },
-    en: { fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
+    en: { all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
       none_req: 'No requests', none_msg: 'No conversations', search: 'Find by nickname (2+ chars)', add: 'Add friend', wait: 'Requested', accept: 'Accept', decline: 'Decline', chat: 'Message', invite: 'Play together', join: 'Join',
       st_online: 'Online', st_drill: 'On a record run', st_room: 'In a private room', st_rank: 'In a ranked match', st_off: 'Offline', send: 'Send', ph: 'Type a message', back: 'Back', settings: 'Settings',
       hide: 'Hide my presence (nobody sees me)', hidesong: 'Hide song names', blocks: 'Blocked', unblock: 'Unblock', block: 'Block', remove: 'Unfriend', report: 'Report', invited: 'Invited to play', invite_msg: "Let's play together!",
       confirm_block: 'Block this person? You will no longer see each other and the friendship ends.', confirm_remove: 'Remove this friend?', reported: 'Reported. Staff will review it', sent_req: 'Friend request sent', now_fr: 'You are now friends', err: 'Please try again shortly',
       limit: 'Friend limit (100) reached', slow: 'Too fast. Try again in a moment', new_msg: 'New message', new_req: 'New friend request', title: 'Friends', open: 'Open friends', close: 'Collapse', online_n: 'online', you_invited: 'invited you to play', go: 'View room' },
-    ja: { fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
+    ja: { all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
       none_req: 'リクエストはありません', none_msg: '会話はありません', search: 'ニックネームで検索(2文字以上)', add: 'フレンド追加', wait: '申請済み', accept: '承認', decline: '拒否', chat: 'メッセージ', invite: '一緒にやろう', join: '参加',
       st_online: 'オンライン', st_drill: '記録チャレンジ中', st_room: 'プライベートルーム', st_rank: 'ランクマッチ中', st_off: 'オフライン', send: '送信', ph: 'メッセージを入力', back: '一覧', settings: '設定',
       hide: 'オンラインを隠す(誰にも見えません)', hidesong: '曲名を隠す', blocks: 'ブロック中', unblock: '解除', block: 'ブロック', remove: 'フレンド解除', report: '通報', invited: '招待しました', invite_msg: '一緒にやろう!',
@@ -80,14 +80,16 @@
   var css = document.createElement('style');
   css.textContent = [
     '#srfr{position:fixed;z-index:95;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef1fb}',
-    '#srfr *{box-sizing:border-box}#srfr button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#srfr *{box-sizing:border-box}#srfr button,#srfr a.ib{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0;height:auto;width:auto;margin:0;line-height:1.3;letter-spacing:0;text-transform:none;box-shadow:none}',
+    '#srfr input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;padding:0;margin:0;flex:none;border-radius:3px;background:none;accent-color:#8B5CF6}',
+    '#srfr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;width:auto}#srfr .hd,#srfr .row,#srfr .flt{font-size:14px}',
     '#srfr .bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#12141E;border:1px solid #2a2f4a;color:#dfe4f7;width:100%;text-align:left}',
     '#srfr .bar b{font-weight:800}#srfr .bar .sub{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3adc9;font-size:13px}',
     '#srfr .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;flex:none}',
     '#srfr .badge{min-width:18px;height:18px;border-radius:9px;background:#FF4D6D;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;flex:none}#srfr .badge.on{display:inline-flex}',
     '#srfr .panel{display:none;flex-direction:column;background:#12141E;border:1px solid #2a2f4a;overflow:hidden}#srfr.open .panel{display:flex}',
     '#srfr .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #232842}#srfr .hd b{flex:1;font-size:15px}',
-    '#srfr .ib{background:none;border:1px solid #2a2f4a;border-radius:8px;padding:4px 9px;font-size:12px;color:#c7cee6}#srfr .ib:hover{border-color:#8B5CF6;color:#fff}',
+    '#srfr .ib,#srfr button.ib,#srfr a.ib{background:none;border:1px solid #2a2f4a;border-radius:8px;padding:4px 9px;font-size:12px;color:#c7cee6;display:inline-block}#srfr .ib:hover{border-color:#8B5CF6;color:#fff}',
     '#srfr .tabs{display:flex;border-bottom:1px solid #232842}#srfr .tabs button{flex:1;background:none;border:0;padding:9px 2px;color:#8f99b8;font-size:13px;font-weight:700;border-bottom:2px solid transparent;position:relative}',
     '#srfr .tabs button.on{color:#fff;border-bottom-color:#8B5CF6}#srfr .tabs .badge{margin-left:4px;vertical-align:1px}',
     '#srfr .body{flex:1;min-height:0;overflow:auto;padding:6px 0}',
@@ -97,16 +99,16 @@
     '#srfr .nm{flex:1;min-width:0}#srfr .nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srfr .nm span{display:block;font-size:12px;color:#8f99b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '#srfr .dv{font-style:normal;font-size:10px;font-weight:700;color:#8f99b8;border:1px solid #2a2f4a;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:1px}',
     '#srfr .nm span.act{color:#9ec3ff}',
-    '#srfr .ac{display:flex;gap:4px;flex:none}#srfr .pb{background:linear-gradient(135deg,#8B5CF6,#3B82F6);border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff}#srfr .pb.g{background:#232842;color:#c7cee6}',
+    '#srfr .ac{display:flex;gap:4px;flex:none}#srfr .pb,#srfr button.pb{background:linear-gradient(135deg,#8B5CF6,#3B82F6);border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff}#srfr .pb.g,#srfr button.pb.g{background:#232842;color:#c7cee6}',
     '#srfr .empty{padding:26px 16px;text-align:center;color:#8f99b8;font-size:13px}',
     '#srfr .srch{padding:8px 12px}#srfr .srch input,#srfr .cin input{width:100%;background:#0c0e16;border:1px solid #2a2f4a;border-radius:10px;padding:9px 11px;color:#eef1fb;font:inherit;font-size:14px;outline:0}',
-    '#srfr .srch input:focus,#srfr .cin input:focus{border-color:#8B5CF6}',
-    '#srfr .flt{display:flex;align-items:center;gap:8px;padding:6px 12px;color:#a3adc9;font-size:13px}#srfr .flt input{accent-color:#8B5CF6}',
+    '#srfr .srch input:not([type]):focus,#srfr .cin input:focus{border-color:#8B5CF6}',
+    '#srfr .flt{display:flex;align-items:center;gap:8px;padding:6px 12px;color:#a3adc9;font-size:13px}#srfr .flt label{flex:1}',
     '#srfr .msgs{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}',
     '#srfr .m{max-width:82%;padding:7px 11px;border-radius:12px;background:#232842;word-break:break-word;font-size:14px;align-self:flex-start}#srfr .m.me{align-self:flex-end;background:linear-gradient(135deg,#6d4fd8,#3b6fd6)}',
     '#srfr .m a{color:#fff;font-weight:800;text-decoration:underline}',
     '#srfr .cin{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #232842}#srfr .cin input{flex:1}',
-    '#srfr .set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .set label{display:flex;gap:8px;align-items:center}#srfr .set input{accent-color:#8B5CF6}',
+    '#srfr .set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .set label{line-height:1.3}',
     '#srfr .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
     /* 모바일: 하단 탭 바로 위에 항상 보이는 얇은 막대 → 누르면 시트 */
     '@media(max-width:999px){#srfr{left:0;right:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom))}',
@@ -114,6 +116,7 @@
     'body.has-nav{padding-bottom:calc(var(--nav-h,64px) + 62px + env(safe-area-inset-bottom))!important}}',
     /* PC: 오른쪽 접이식 패널 */
     '@media(min-width:1000px){#srfr{right:18px;bottom:18px;width:318px}#srfr .bar{border-radius:12px;box-shadow:0 8px 24px #0007}#srfr.open .bar{border-radius:0 0 12px 12px;border-top:0;box-shadow:none}',
+    '#srfr.topmode{top:76px;bottom:auto;right:18px}#srfr.topmode .bar{display:none}#srfr.topmode .panel{height:min(580px,calc(100vh - 100px));border-radius:14px;border-bottom:1px solid #2a2f4a}',
     '#srfr .panel{height:min(560px,calc(100vh - 110px));border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 12px 34px #0009}}'
   ].join('');
   var box = document.createElement('div'); box.id = 'srfr'; box.hidden = true;
@@ -147,8 +150,8 @@
     return '<div class="row">' + avatar(p, on) + '<div class="nm"><b>' + esc(p.name) + (on ? devChip(p) : '') + '</b><span' + (p.kind && p.kind !== 'online' && p.kind !== 'offline' ? ' class="act"' : '') + '>' + esc(kind === 'req' ? '' : line) + '</span></div><div class="ac">' + ac + '</div></div>';
   }
   function paint() {
-    if (!ctx.ok) { box.hidden = true; return; } box.hidden = false;
-    box.className = S.open ? 'open' : '';
+    if (!ctx.ok) { box.hidden = true; return; } box.hidden = false; decorate(); paintPill();
+    box.className = (S.open ? 'open' : '') + (topmode ? ' topmode' : '');
     var bn = badgeN(), body = '';
     if (S.chat) {
       body = '<div class="hd"><button class="ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b><button class="ib" data-a="invite">' + T.invite + '</button></div><div class="msgs" id="frmsgs">' + S.msgs.map(function (m) {
@@ -159,7 +162,7 @@
       var list = '';
       if (S.tab === 'on') {
         var a = S.online.filter(function (x) { return !S.only || x.friend === 'friend'; });
-        list = '<div class="flt"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" id="fronly"' + (S.only ? ' checked' : '') + '> ' + T.only + '</label><span>' + a.length + '</span></div>' + (a.length ? a.map(function (p) { return row(p); }).join('') : '<div class="empty">' + T.none_on + '</div>');
+        list = '<div class="flt"><label><input type="checkbox" id="fronly"' + (S.only ? ' checked' : '') + '> ' + T.only + '</label><span>' + a.length + '</span></div>' + (a.length ? a.map(function (p) { return row(p); }).join('') : '<div class="empty">' + T.none_on + '</div>');
       } else if (S.tab === 'fr') {
         list = '<div class="srch"><input id="frq" placeholder="' + esc(T.search) + '" value="' + esc(S.q) + '"></div>';
         if (S.q.trim().length >= 2) list += S.found.length ? S.found.map(function (p) { return row(p); }).join('') : '';
@@ -168,7 +171,7 @@
       else list = S.inbox.length ? S.inbox.map(function (p) { return '<div class="row" data-a="chat" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" style="cursor:pointer">' + avatar(p) + '<div class="nm"><b>' + esc(p.name) + '</b><span>' + esc((p.mine ? '↗ ' : '') + p.last) + '</span></div>' + (p.unread ? '<span class="badge on">' + p.unread + '</span>' : '') + '</div>'; }).join('') : '<div class="empty">' + T.none_msg + '</div>';
       var tb = function (k, n, b) { return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '">' + n + (b ? '<span class="badge on">' + b + '</span>' : '') + '</button>'; };
       var setH = S.showSet ? '<div class="set"><label><input type="checkbox" id="frhide"' + (S.hidden ? ' checked' : '') + '> ' + T.hide + '</label><label><input type="checkbox" id="frhsong"' + (S.hideSong ? ' checked' : '') + '> ' + T.hidesong + '</label>' + (S.blocks.length ? '<div>' + T.blocks + ': ' + S.blocks.map(function (b) { return esc(b.name) + ' <button class="ib" data-a="unblock" data-id="' + esc(b.id) + '">' + T.unblock + '</button>'; }).join(' · ') + '</div>' : '') + '</div>' : '';
-      body = '<div class="hd"><b>' + T.title + '</b><button class="ib" data-a="set">' + T.settings + '</button><button class="ib" data-a="toggle" aria-label="' + T.close + '">' + T.close + '</button></div>' + setH +
+      body = '<div class="hd"><b>' + T.title + '</b><a class="ib" href="' + duel + 'friends.html" style="text-decoration:none">' + T.all + '</a><button class="ib" data-a="set">' + T.settings + '</button><button class="ib" data-a="toggle" aria-label="' + T.close + '">' + T.close + '</button></div>' + setH +
         '<div class="tabs">' + tb('on', T.on + ' ' + S.online.length, 0) + tb('fr', T.mine, S.friends.reduce(function (n, f) { return n + (f.unread || 0); }, 0)) + tb('req', T.req, S.unread.requests) + tb('msg', T.msg, 0) + '</div><div class="body">' + list + '</div>';
     }
     var keep = box.querySelector('#frq'), fq = keep && document.activeElement === keep, ci = box.querySelector('#frin'), cv = ci ? ci.value : '', cf = ci && document.activeElement === ci;
@@ -177,6 +180,56 @@
     if (fq) { var n = box.querySelector('#frq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     if (ci) { var n2 = box.querySelector('#frin'); if (n2) { n2.value = cv; if (cf) n2.focus(); } }
     var ms2 = box.querySelector('#frmsgs'); if (ms2 && atBot) ms2.scrollTop = ms2.scrollHeight;
+  }
+
+
+  /* ── 상단 바: 메시지·알림 아이콘 + 프로필 메뉴(친구 항목). nav.js 상단 바(#srtop .me)와 허브 PC 헤더(.px-me) 둘 다 지원 ── */
+  var decoDone = false, pill = null, topmode = false;
+  var IC_MSG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  var IC_BELL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  var IC_USERS = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>';
+  var cs = document.createElement('style');
+  cs.textContent = '#srfp{display:none}@media(min-width:1000px){#srfp{display:inline-flex;align-items:center;gap:2px;height:38px;border:1px solid #3a4a86;border-radius:19px;padding:0 6px;margin-right:10px;background:#12141E;flex:none}'
+    + '#srfp button{min-height:0;min-width:0;width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:#c7cee6;font:inherit;font-weight:800;font-size:14px;height:30px;padding:0 9px;border-radius:15px;cursor:pointer}#srfp button:hover{background:#232842;color:#fff}#srfp button.has{color:#fff}#srfp button.has svg{color:#FF4D6D}'
+    + '#srfm{position:fixed;z-index:120;min-width:170px;background:#12141E;border:1px solid #2a2f4a;border-radius:12px;box-shadow:0 14px 34px #000a;padding:6px;display:none}#srfm.on{display:block}#srfm a{display:block;padding:9px 12px;border-radius:8px;color:#dfe4f7;text-decoration:none;font:700 14px system-ui,sans-serif}#srfm a:hover{background:#232842;color:#fff}}';
+  function decorate() {
+    if (decoDone || !ctx.ok || !document.body) return;
+    var me = [].slice.call(document.querySelectorAll('#srtop .me, .px-me')).filter(function (x) { return x.getClientRects().length; })[0]; if (!me) return; decoDone = true; document.head.appendChild(cs);
+    pill = document.createElement('div'); pill.id = 'srfp';
+    pill.innerHTML = '<button type="button" data-t="on" aria-label="' + T.on + '">' + IC_USERS + '<span class="n">0</span></button><button type="button" data-t="msg" aria-label="' + T.msg + '">' + IC_MSG + '<span class="n">0</span></button><button type="button" data-t="req" aria-label="' + T.req + '">' + IC_BELL + '<span class="n">0</span></button>';
+    me.parentNode.insertBefore(pill, me);
+    pill.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var t = b.dataset.t; if (S.open && !S.chat && S.tab === t) { S.open = false; lss('srfr:open', '0'); paint(); } else window.SRFriends.openTab(t); });
+    topmode = true; S.open = false; box.classList.add('topmode');
+    var menu = document.createElement('div'); menu.id = 'srfm';
+    var mh = (me.getAttribute('href') && me.getAttribute('href') !== '#') ? me.href : duel + 'player.html?id=me';
+    menu.innerHTML = '<a href="' + esc(mh) + '">' + T.m_prof + '</a><a href="' + duel + 'friends.html">' + T.m_fr + '</a><a href="' + duel + 'player.html?tab=total&scope=friends">' + T.m_rk + '</a>';
+    document.body.appendChild(menu);
+    var hideT; function show() { clearTimeout(hideT); var r = me.getBoundingClientRect(); menu.style.top = (r.bottom + 6) + 'px'; menu.style.left = Math.max(8, r.right - 170) + 'px'; menu.classList.add('on'); }
+    function hide() { hideT = setTimeout(function () { menu.classList.remove('on'); }, 180); }
+    me.addEventListener('mouseenter', show); me.addEventListener('mouseleave', hide); menu.addEventListener('mouseenter', function () { clearTimeout(hideT); }); menu.addEventListener('mouseleave', hide);
+    paintPill(); myAvatar(me);
+  }
+  /* 내 프로필 버튼에 내 디스코드 프로필 사진 */
+  function myAvatar(me) {
+    var t = token(), uid = ''; try { uid = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) {} if (!uid) return;
+    fetch(BASE + '/rest/v1/profiles?select=avatar_url&id=eq.' + encodeURIComponent(uid), { headers: { apikey: KEY, Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+      var u = a && a[0] && a[0].avatar_url; if (!u || !/^https:\/\//.test(u)) return;
+      var st = document.createElement('style'); st.textContent = '.srfav{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;vertical-align:middle;margin-right:8px;border:1px solid #3a4a86}.px-me .srfav{margin-right:0}';
+      document.head.appendChild(st);
+      var busy = false;
+      function apply() {
+        if (busy || me.querySelector('.srfav')) return; busy = true;
+        var im = document.createElement('img'); im.className = 'srfav'; im.alt = ''; im.src = u;
+        var ic = me.querySelector('svg.px-ic'); if (ic) ic.replaceWith(im); else { me.textContent = me.textContent.replace(/^\s*\u{1F464}\s*/u, ''); me.insertBefore(im, me.firstChild); me.style.display = 'inline-flex'; me.style.alignItems = 'center'; }
+        busy = false;
+      }
+      apply(); try { new MutationObserver(apply).observe(me, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+    }).catch(function () {});
+  }
+  function paintPill() {
+    if (!pill) return; var o = pill.children[0], m = pill.children[1], r = pill.children[2];
+    o.querySelector('.n').textContent = S.online.length; m.querySelector('.n').textContent = S.unread.n || 0; r.querySelector('.n').textContent = S.unread.requests || 0;
+    m.classList.toggle('has', !!S.unread.n); r.classList.toggle('has', !!S.unread.requests);
   }
 
   /* ── 데이터 ── */
@@ -256,7 +309,9 @@
 
   window.SRFriends = {
     activity: function (a) { window.SR_ACTIVITY = a || null; },
-    open: function () { S.open = true; paint(); pull(true); }
+    open: function () { S.open = true; paint(); pull(true); },
+    openChat: function (id, name) { openChat(id, name); },
+    openTab: function (t) { S.chat = null; S.tab = t; S.open = true; lss('srfr:open', '1'); paint(); pull(true); }
   };
 
   /* ── 시작 ── */
