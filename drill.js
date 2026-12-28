@@ -260,9 +260,21 @@
       $('drFB').classList.toggle('has', has);
       $('drFN').textContent = has ? T('photo_ok') : T('photo_take');
     };
-    if (f) { f.onchange = function () { if (cur) cur.pickedFile = (f.files && f.files[0]) || null; showPrev(); }; if (f.files && f.files[0]) showPrev(); }
+    if (f) { f.onchange = function () { if (cur) cur.pickedFile = (f.files && f.files[0]) || null; showPrev(); drAssist(f); }; if (f.files && f.files[0]) showPrev(); }
     if (p !== 'late') startTick();
     tick();
+  }
+
+  // 사진 → 점수·가·불가 자동 입력, 모두 사진에서 직접 읽히면 5초 뒤 자동 제출 (취소 가능). 클리어 체크가 필요한 목표는 채우기만 한다.
+  function drAssist(f) {
+    var file = f.files && f.files[0], mine = cur;
+    if (!file || !mine || !mine.id || mine.done || !window.SROcr || !SROcr.assist || !sb) return;
+    sb.from('song_grades').select('notes').eq('song_no', mine.songNo).eq('diff', mine.diff).maybeSingle().then(function (r) {
+      var notes = r && r.data && r.data.notes; if (!notes || cur !== mine) return;
+      SROcr.assist({ file: file, notes: notes, okI: $('drMiss'), ngI: $('drBad'), scI: $('drScore'), anchor: $('drBad').parentElement, canAuto: mine.kind !== 'clear',
+        valid: function () { return cur === mine && !mine.done && $('drFile') === f && f.files && f.files[0] === file; },
+        submit: function () { if (cur === mine && !mine.done) submit(); } });
+    }).catch(function () {});
   }
 
   function tick() {

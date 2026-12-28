@@ -148,11 +148,20 @@
         const xr = [a, b, c].map(r => r.b[2]); if (Math.max(...xr) - Math.min(...xr) > h * 1.2) continue;
         if (Math.max(...hh) > Math.min(...hh) * 1.8) continue;
         if (!scoreOk(a.n, b.n)) continue;
-        found.set(b.n + ':' + c.n, { ok: b.n, ng: c.n });
+        found.set(b.n + ':' + c.n, { ok: b.n, ng: c.n, a: a.n });
       }
     }
-    if (found.size) return found.size === 1 ? [...found.values()][0] : null;
-    return derive(res, notes, scs, scoreOk);
+    if (found.size) return found.size === 1 ? withScore([...found.values()][0], scs, notes) : null;
+    return withScore(derive(res, notes, scs, scoreOk), scs, notes);
+  }
+
+  // 점수: 구한 세 값과 공식이 맞는 점수 후보 중 값이 하나로 정해질 때만 돌려준다 (여러 번 읽혀 가장 일관된 값 우선).
+  function withScore(r, scs, notes) {
+    if (!r) return r; const w = new Map();
+    for (const s of scs) { const d = (s.n - 1e6 * (r.a + r.ok / 2) / notes) / 1e6; if (d >= -0.012 && d <= 0.045) w.set(s.n, Math.max(w.get(s.n) || 0, s.v || 1)); }
+    const arr = [...w.entries()].sort((x, y) => y[1] - x[1]);
+    r.score = arr.length === 1 || (arr.length > 1 && arr[0][1] > arr[1][1] && arr[0][1] >= 2) ? arr[0][0] : null;
+    delete r.a; return r;
   }
 
   // 세 숫자 중 두 개만 확실히 읽혔을 때: 나머지 하나는 노트 수에서 빼서 구한다.
@@ -172,7 +181,7 @@
         if (i < 2 && d > h * 3.2) return;
         const [a, b, g] = v; if (a < b || a < g) return;                // 량이 가장 크다는 가정
         if (!scoreOk(a, b, -0.005, 0.036)) return;
-        found.set(b + ':' + g, { ok: b, ng: g, derived: true });
+        found.set(b + ':' + g, { ok: b, ng: g, a, derived: true });
       });
     }
     return found.size === 1 ? [...found.values()][0] : null;
@@ -210,22 +219,57 @@
     }
   };
 
-  // 방 결과 제출: 사진을 고르면 가·불가를 사진에서 읽어 채운다 (틀리면 직접 고치면 됨, 제출 시 한 번 더 대조)
-  document.addEventListener('change', async ev => {
+  // 사진 → 가·불가·점수 자동 입력 + (조건이 맞으면) 5초 뒤 자동 제출. 세 화면(방·랭크·기록 도전)이 함께 쓴다.
+  //  cfg: { file, notes, okI, ngI, scI, anchor, canAuto, submit(), valid() }
+  //  - 사진에서 직접 읽은 값만 자동 제출 대상이다. 계산으로 구한 값이 섞이면 채우기만 하고 사용자가 확인해 제출한다.
+  const _T = s => (window.SRI ? SRI.T(s) : s);
+  const ev0 = (el, n) => el && el.dispatchEvent(new Event(n, { bubbles: true }));
+  async function assist(cfg) {
+    const { file, notes, okI, ngI, scI, anchor } = cfg;
+    if (!file || !(notes > 0) || !okI || !ngI || !anchor) return;
+    if (anchor._ocrBox) { if (anchor._ocrBox._stop) anchor._ocrBox._stop(); anchor._ocrBox.remove(); }
+    const box = document.createElement('div'); anchor._ocrBox = box; box.style.cssText = 'margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;line-height:1.5';
+    box.textContent = _T('📷 사진에서 값을 읽는 중…'); anchor.insertAdjacentElement('afterend', box);
+    const ok2 = () => (cfg.valid ? cfg.valid() : true) && anchor._ocrBox === box;
+    let r = null; try { r = await SROcr.auto(file, notes); } catch (_) {}
+    if (!ok2()) return;
+    if (!r) { box.textContent = _T('가·불가를 읽지 못했어요. 직접 입력해 주세요.'); return; }
+    const touched = [okI, ngI, scI].some(i => i && i.value !== '' && !i._ocrFilled);
+    if (!touched) {
+      okI.value = r.ok; ngI.value = r.ng; okI._ocrFilled = ngI._ocrFilled = true;
+      if (scI && r.score != null) { scI.value = r.score; scI._ocrFilled = true; }
+      [okI, ngI, scI].forEach(i => i && ev0(i, 'input'));
+    }
+    const sum = _T('가 {0} · 불가 {1}').replace('{0}', r.ok).replace('{1}', r.ng) + (scI && r.score != null ? ' · ' + _T('점수 {0}').replace('{0}', r.score.toLocaleString()) : '');
+    const full = !r.derived && (!scI || r.score != null);
+    if (touched || !cfg.canAuto || !full) {
+      box.textContent = '📷 ' + _T('사진에서 읽어 채웠어요') + ' (' + sum + '). ' + (r.derived ? _T('일부는 계산으로 구한 값이에요. 사진과 맞는지 확인하고 제출해 주세요.') : _T('사진과 맞는지 확인해 주세요.')); box.style.color = '#8ae65c'; return;
+    }
+    let n = 5, tm = null; const cancel = msg => { clearInterval(tm); box._stop = null; [okI, ngI, scI].forEach(i => i && i.removeEventListener('input', onEdit)); box.innerHTML = ''; box.textContent = msg; };
+    const onEdit = e => { if (e.isTrusted) cancel(_T('직접 수정해서 자동 제출을 멈췄어요. 확인 후 제출 버튼을 눌러 주세요.')); };
+    [okI, ngI, scI].forEach(i => i && i.addEventListener('input', onEdit)); box._stop = () => { clearInterval(tm); [okI, ngI, scI].forEach(i => i && i.removeEventListener('input', onEdit)); };
+    const line = document.createElement('div'), btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ghost'; btn.style.cssText = 'margin-top:6px;min-height:34px;padding:4px 14px'; btn.textContent = _T('취소 · 직접 확인');
+    box.innerHTML = ''; box.appendChild(line); box.appendChild(btn); box.style.color = '#8ae65c';
+    const draw = () => { line.textContent = '📷 ' + sum + ' — ' + _T('{0}초 뒤 자동으로 제출해요').replace('{0}', n); }; draw();
+    btn.onclick = () => cancel(_T('자동 제출을 취소했어요. 값을 확인하고 제출 버튼을 눌러 주세요.'));
+    tm = setInterval(async () => {
+      if (!ok2()) { clearInterval(tm); return; }
+      if (--n > 0) { draw(); return; }
+      clearInterval(tm); box._stop = null; [okI, ngI, scI].forEach(i => i && i.removeEventListener('input', onEdit));
+      box.textContent = _T('제출하는 중…'); try { await cfg.submit(); } catch (_) {}
+    }, 1000);
+  }
+  window.SROcr.assist = assist;
+
+  // 방 결과 제출
+  document.addEventListener('change', ev => {
     const inp = ev.target; if (!inp || inp.type !== 'file' || !/^ph-\d+$/.test(inp.id || '') || !inp.files[0]) return;
     const ord = inp.id.slice(3), okI = document.getElementById('ok-' + ord), ngI = document.getElementById('ng-' + ord); if (!okI || !ngI) return;
     const row = (window._sl || []).find(x => String(x.ord) === ord), gr = row && window.SRG ? SRG.get(row.song_no, row.difficulty) : null; if (!gr || !gr.notes) return;
-    let box = document.getElementById('oa-' + ord); if (box) box.remove();
-    box = document.createElement('div'); box.id = 'oa-' + ord; box.style.cssText = 'margin:6px 0;font-size:13px;color:var(--dim)';
-    const t = s => (window.SRI ? SRI.T(s) : s);
-    box.textContent = t('📷 사진에서 가·불가를 읽는 중…'); ngI.closest('.grid2') ? ngI.closest('.grid2').insertAdjacentElement('afterend', box) : ngI.insertAdjacentElement('afterend', box);
     const file = inp.files[0];
-    try {
-      const r = await SROcr.auto(file, gr.notes); if (inp.files[0] !== file) return;
-      if (!r) { box.textContent = t('가·불가를 읽지 못했어요. 직접 입력해 주세요.'); return; }
-      okI.value = r.ok; ngI.value = r.ng; okI.dispatchEvent(new Event('input', { bubbles: true })); ngI.dispatchEvent(new Event('input', { bubbles: true }));
-      box.textContent = t('📷 사진에서 읽어 채웠어요 (가 {0} · 불가 {1}). 사진과 맞는지 확인해 주세요.').replace('{0}', r.ok).replace('{1}', r.ng); box.style.color = '#8ae65c';
-    } catch (e) { box.remove(); }
+    assist({ file, notes: gr.notes, okI, ngI, scI: document.getElementById('sc-' + ord), anchor: (ngI.closest('.grid2') || ngI), canAuto: true,
+      valid: () => inp.files[0] === file, submit: () => { const b = document.querySelector('[data-sub="' + ord + '"]'); if (b && !b.disabled) b.click(); } });
   });
 
   // 점수 칩: 사진을 고르면 읽은 점수 후보를 보여 주고, 눌러야 입력된다. 실패해도 제출에는 영향 없음.

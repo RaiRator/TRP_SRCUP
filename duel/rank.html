@@ -105,7 +105,7 @@ h2{display:flex;align-items:center;gap:8px}h2:after{content:"";flex:1;height:1px
 <script src="js/site.js"></script>
 <script src="../share.js" charset="utf-8"></script>
 <script src="js/photo.js"></script>
-<script src="js/ocr.js"></script>
+<script src="js/ocr.js?v=20261225l"></script>
 <script src="js/grades.js"></script>
 <script src="js/arena.js"></script>
 <script>
@@ -396,7 +396,7 @@ async function act(fn) {
   try { await fn(); } catch (e) { fail(e); }
   busy = false; lastSig = ''; if (mode === 'match' && tickFn) await tickFn();
 }
-async function submitScore(fn) {
+async function submitScore(fn, auto) {
   const sc = document.getElementById('sc'), ph = document.getElementById('ph');
   const n = Number(sc.value);
   if (sc.value === '' || !Number.isInteger(n) || n < 0 || n > 1100000) return fail({ message: 'bad score' });
@@ -404,7 +404,7 @@ async function submitScore(fn) {
   if (nm === null || nb === null) return fail({ message: '가/불가를 입력해 주세요. (없으면 0)' });
   const file = (ph.files && ph.files[0]) || pendFile; if (!file) return fail({ message: '결과 사진을 올려 주세요.' });
   if (mv && mv.started_at) { const t = await photoTime(file); if (t && t < new Date(mv.started_at).getTime() - 60000) return fail({ message: '매치 시작 전에 찍은 사진이에요. 플레이 후 찍은 결과 사진을 올려 주세요.' }); }
-  if (!confirm(T('{0}점으로 제출할까요?', fmt(n)) + '\n' + T('제출 후에는 바꿀 수 없어요.'))) return;
+  if (!auto && !confirm(T('{0}점으로 제출할까요?', fmt(n)) + '\n' + T('제출 후에는 바꿀 수 없어요.'))) return;
   await act(async () => {
     const path = `${me.id}/rank_${mid}_${Date.now()}.jpg`;
     const up = await sb.storage.from('results').upload(path, await shrink(file), { upsert: false, contentType: 'image/jpeg' });
@@ -420,7 +420,17 @@ let pvUrl = null;
 function showPv(f) { const l = document.querySelector('.filebtn'); if (!l || !f) return; let im = document.getElementById('pv'); if (!im) { im = document.createElement('img'); im.id = 'pv'; im.className = 'ph'; im.style.cssText = 'display:block;margin-top:8px;cursor:zoom-in'; im.onclick = () => window.open(im.src, '_blank'); l.insertAdjacentElement('afterend', im); } if (pvUrl) URL.revokeObjectURL(pvUrl); pvUrl = URL.createObjectURL(f); im.src = pvUrl; }
 function restoreDraft() { if (pendFile) showPv(pendFile); try { const d = sessionStorage.getItem('rkdraft:' + mid), sc = document.getElementById('sc'); if (d && sc && !sc.value) sc.value = d; } catch (_) {} const l = document.querySelector('.filebtn'), n = document.getElementById('fn'); if (pendFile && l && n) { l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sc') { try { sessionStorage.setItem('rkdraft:' + mid, e.target.value); } catch (_) {} } });
-document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; showPv(pendFile); l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); } } });
+document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'ph') { const l = i.closest('.filebtn'), n = document.getElementById('fn'); if (i.files[0]) { pendFile = i.files[0]; showPv(pendFile); l.classList.add('has'); n.textContent = '✅ ' + SRI.T('사진 선택됨'); rkAssist(pendFile); } } });
+// 사진 → 점수·가·불가 자동 입력, 모두 사진에서 직접 읽히면 5초 뒤 자동 제출 (취소 가능)
+async function rkAssist(file) {
+  try {
+    if (!window.SROcr || !SROcr.assist || !mv || !mv.song_no) return; const sn = mv.song_no, df = mv.diff, m0 = mid;
+    const gr = (await sb.from('song_grades').select('notes').eq('song_no', sn).eq('diff', df).maybeSingle()).data; if (!gr || !gr.notes) return;
+    const sc = document.getElementById('sc'), mc = document.getElementById('mc'), bc = document.getElementById('bc'), sb_ = document.getElementById('sub'); if (!sc || !mc || !bc) return;
+    SROcr.assist({ file, notes: gr.notes, okI: mc, ngI: bc, scI: sc, anchor: bc.parentElement, canAuto: !!sb_, valid: () => pendFile === file && mid === m0 && document.getElementById('sc') === sc,
+      submit: () => (document.getElementById('sub') ? submitScore('rank_submit', true) : null) });
+  } catch (_) {}
+}
 boot();
 </script><script src="../hub/nav.js?v=20261225i"></script>
 </body></html>
