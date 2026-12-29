@@ -185,7 +185,7 @@ async function refreshRoom() {
         ${room.mode !== 'pick' ? `<div class="mkcap"><div><b>인원수</b><small>현재 ${players.length}명 · 현재 인원보다 적게는 못 줄여요</small></div><div class="stepper"><button type="button" id="s-capm" aria-label="줄이기">−</button><b id="s-capv" data-cap="${cap}">${cap}</b><button type="button" id="s-capp" aria-label="늘리기">+</button></div></div>` : ''}
       </div>
       <div class="sgroup"><div class="sh">대결 방식</div>
-        ${seg('s-mode', cm, [['random', '랜덤 선곡', '서버가 곡 추첨'], ['queue', '대기열 모드', '곡 예약 · 순서대로']].concat(cm === 'pick' ? [['pick', '자선곡 듀얼', '2인 · 각자 1곡']] : []))}
+        ${cm === 'queue' ? `<input type="radio" name="s-mode" value="queue" checked hidden><p class="mute" style="margin:0">${esc(T('곡을 예약해 순서대로 진행해요. 대기열에서 "랜덤 선곡"으로 곡을 뽑을 수도 있어요.'))}</p>` : seg('s-mode', cm, [['queue', '대기열 모드', '곡 예약 · 랜덤 선곡 포함'], ['random', '랜덤 선곡(구방식)', '서버가 곡 추첨']].concat(cm === 'pick' ? [['pick', '자선곡 듀얼', '2인 · 각자 1곡']] : []))}
         ${room.mode === 'queue' ? `<label class="checkrow" style="margin-top:10px"><input type="checkbox" id="s-ho" ${room.config.host_only ? 'checked' : ''}> ${esc(T('방장만 곡 선택'))}</label><label class="checkrow" style="margin-top:10px"><input type="checkbox" id="s-sq" ${room.config.spec_queue ? 'checked' : ''}> ${esc(T('관전자도 곡 예약 허용'))}</label>` : ''}
         <div class="pickonly-not fpanel" style="margin-top:10px">${filterUI(curFilter())}</div>
       </div>
@@ -214,13 +214,13 @@ async function refreshRoom() {
     if (room.status === 'waiting' && amIn && !isHost && canStart) h += `<button id="ready" data-on="${iReady ? 0 : 1}" class="btn-block ${iReady ? 'ghost' : ''}">${iReady ? '준비 취소' : '✅ 준비'}</button>`;
     if (isQueue && room.status !== 'done' && room.status !== 'void') {
       const roundDone = room.status === 'playing' && rounds.length && roundOver(rounds[rounds.length - 1]);
-      h += `<div class="card"><b>대기열</b> <span class="mute">${queue.length} / 16곡 · 먼저 고른 순서대로 진행</span>`;
+      window._queueNow = queue; h += `<div class="card"><b>대기열</b> <span class="mute">${queue.length} / 16곡 · 먼저 고른 순서대로 진행</span>`;
       if (queue.length) {
         h += `<div class="mute" style="margin-top:8px">다음 곡</div>` + songCard(queue[0].song_no, queue[0].difficulty, esc(pname(queue[0].picked_by)) + ' 선곡', true);
         h += '<div class="qlist">' + queue.map((it, i) => `<div class="qrow${i === 0 ? ' qnext' : ''}"><span class="qn">${i + 1}</span><span class="qd">${esc(T(it.difficulty === 'ura' ? '우라' : '오니'))}</span><span class="qs">${songHtml(it.song_no)}</span><span class="qb">${esc(pname(it.picked_by))}</span>${isHost || it.picked_by === me.id ? `<button class="ghost qx" data-qdel="${it.id}" aria-label="취소">✕</button>` : ''}</div>`).join('') + '</div>';
       } else h += '<p class="mute" style="margin:8px 0 0">아직 예약된 곡이 없어요.</p>';
       if (room.config.host_only && !isHost) h += `<p class="mute" style="margin:10px 0 0">${esc(T('방장이 곡을 골라요.'))}</p>`;
-      else if ((amIn || (isSpec && room.config.spec_queue)) && queue.length < 16) h += `<input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;
+      else if ((amIn || (isSpec && room.config.spec_queue)) && queue.length < 16) h += `<button id="qrnd" class="btn-block" style="margin-top:12px">${window.SRCUP && SRCUP.icon ? SRCUP.icon('dice') : ''} ${esc(T('랜덤 선곡'))} <small style="font-weight:500;opacity:.8">${esc(T('뽑고 확정 · 다시 뽑기'))}</small></button><input id="q" data-keep placeholder="🔍 곡 이름 검색해서 대기열에 추가" style="margin-top:10px"><div id="pk"></div>`;
       else if (queue.length >= 16) h += '<p class="mute">대기열이 가득 찼어요.</p>';
       h += '</div>';
     }

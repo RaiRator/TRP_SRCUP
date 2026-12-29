@@ -1,6 +1,6 @@
 const IS_PC = !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)), pcBlock = () => IS_PC && !(me && me.role === 'admin');
 const T = (...a) => (window.SRI ? SRI.T(...a) : a[0].replace(/\{(\d+)\}/g, (_, i) => a[+i + 1] ?? '')), SRI_KO = !window.SRI || SRI.lang === 'ko';
-let mkMode = 'random', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
+let mkMode = 'queue', pickHold = 0, moveSel = null, cardSel = null, cardPopTarget = null;
 // 바뀐 부분만 고쳐 그리기: 화면 전체를 갈아끼우지 않아 깜빡임·사진 재로딩·입력 초기화가 없다
 function morphInto(root, html) { const t = document.createElement('template'); t.innerHTML = html; if (window.SRI && SRI.walk) [...t.content.children].forEach(c => SRI.walk(c)); morphKids(root, t.content); }
 function morphKids(a, b) {

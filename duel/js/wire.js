@@ -156,6 +156,28 @@ function wire(room, sl) {
       box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!isRk()) qi.value = ''; draw(); rpc(room.mode === 'queue' ? 'queue_add' : room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }); });
     };
     qi.oninput = () => { if (isRk() && qi.value.trim()) PK.view = 'search'; PK.sc = 0; draw(); }; draw();
+
+    // 랜덤 선곡: 내 화면에서만 뽑고, 확정하면 대기열에 등록 / 마음에 안 들면 다시 뽑기
+    { const rb = q('#qrnd'); if (rb) rb.onclick = () => {
+      const inQ = new Set((window._queueNow || []).map(x => x.song_no + x.difficulty));
+      const pool = []; [...songs.values()].filter(okPlat).forEach(s => ['oni', 'ura'].forEach(d => { if (roomOk(s, d) && (PK.diff === 'any' || PK.diff === d) && (!PK.lv || s[d] === PK.lv)) pool.push({ song_no: s.song_no, diff: d }); }));
+      const fresh = pool.filter(x => !inQ.has(x.song_no + x.diff)), src = fresh.length ? fresh : pool;
+      const old = document.getElementById('rndm'); if (old) old.remove();
+      const m = document.createElement('div'); m.className = 'rmodal'; m.id = 'rndm';
+      m.innerHTML = `<div class="rbox rndbox"><b>${esc(T('랜덤 선곡'))}</b><div class="rndc"></div><div class="rndn mute"></div><div class="rndb"><button class="ghost" id="rnd-re">${esc(T('다시 뽑기'))}</button><button id="rnd-ok">${esc(T('확정 · 대기열에 추가'))}</button></div><button class="ghost" id="rnd-x" style="margin-top:8px;width:100%">${esc(T('닫기'))}</button></div>`;
+      document.body.appendChild(m);
+      const c = m.querySelector('.rndc'), n = m.querySelector('.rndn'), ok = m.querySelector('#rnd-ok'), re = m.querySelector('#rnd-re'); let cur = null, busy = false;
+      const close = () => { m.remove(); }; m.querySelector('#rnd-x').onclick = close; m.onclick = e => { if (e.target === m) close(); };
+      const roll = () => {
+        if (busy) return; if (!src.length) { c.innerHTML = ''; n.textContent = T('이 조건에 맞는 곡이 없어요.'); ok.disabled = re.disabled = true; return; }
+        busy = true; ok.disabled = re.disabled = true; let t = 0, step = 50;
+        const pick = () => src[Math.floor(Math.random() * src.length)];
+        const tick = () => { if (!document.body.contains(m)) return; const x = t >= 650 ? (cur = pick()) : pick(); c.innerHTML = songCard(x.song_no, x.diff, ''); if (t >= 650) { busy = false; ok.disabled = re.disabled = false; n.textContent = T('{0}곡 중에서 뽑았어요', src.length); return; } t += step; step += 14; setTimeout(tick, step); };
+        n.textContent = ''; tick();
+      };
+      re.onclick = roll; ok.onclick = () => { if (!cur || busy) return; ok.disabled = true; rpc('queue_add', { p_room: roomId, p_song: cur.song_no, p_diff: cur.diff }); close(); };
+      roll();
+    }; }
   }
 }
 setInterval(tick, 1000);
