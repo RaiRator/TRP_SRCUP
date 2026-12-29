@@ -13,17 +13,13 @@ async function renderLobby() {
   { const qs = new URLSearchParams(location.search); if (qs.get('match')) return renderMatch(qs.get('match')); if (qs.get('matches')) return renderMatches(); }
   clearInterval(timer);
   $app.innerHTML = `<div class="hello"><div class="who">${window.srAv ? srAv(me, 40, 'hav') : ''}<b>${esc(me.display_name)}</b><span> 님</span> <em class="devtag ${IS_PC ? 'pc' : 'mo'}">${window.SRCUP && SRCUP.icon ? SRCUP.icon(IS_PC ? 'monitor' : 'phone') : ''} ${IS_PC ? 'PC 사용 중' : '모바일 사용 중'}</em></div>${pcBlock() ? `<div class="mute" style="font-size:12px;margin-top:2px">${esc(T('PC 사용자는 성과 촬영에 대한 공정성을 위해 관전 모드만 지원합니다.'))}</div>` : `<div class="mute">방을 만들거나 열린 방에 참가하세요.</div>`}</div>
-  <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="lbtiles"><a class="lbt hot" id="rkpill" href="rank.html"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('trophy') : ''}</span><b>랭크 매치</b><small>${esc(T('1:1 정식 대전'))}</small></a><a class="lbt" href="?matches=1"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('scroll') : ''}</span><b>대전 내역</b><small>${esc(T('지난 결과'))}</small></a><a class="lbt" href="songs.html"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('music') : ''}</span><b>곡 열람</b><small>${esc(T('서열표·검색'))}</small></a>${me.role === 'admin' ? '<a class="lbt" href="admin.html"><span>' + (window.SRCUP && SRCUP.icon ? SRCUP.icon('wrench') : '') + '</span><b>운영</b><small>admin</small></a>' : ''}</div><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard"><b>방 만들기</b>
-    <div class="mkmodes">
-      <div class="mkm" style="border:0;padding:0"><span class="mi">${window.SRCUP && SRCUP.icon ? SRCUP.icon('clipboard') : ''}</span><span class="mt"><b>대기열 방</b><small>곡을 예약해 순서대로 진행해요. 정하기 귀찮으면 랜덤 선곡으로 뽑고 확정할 수 있어요.</small></span></div>
-      <label class="checkrow" id="mkho" style="margin:4px 4px 0 40px"><input type="checkbox" id="mkhoc"> ${esc(T('방장만 곡 선택'))}</label>
-    </div>
-    <div class="mkcap"><div><b>인원수</b><small>방 안에서도 바꿀 수 있어요</small></div><div class="stepper"><button type="button" id="capm" aria-label="줄이기">−</button><b id="capv">${mkCap}</b><button type="button" id="capp" aria-label="늘리기">+</button></div><input id="cap" type="hidden" value="${mkCap}"></div>
-    <details class="mkopt"><summary>방 이름 · 비밀번호 (선택)</summary>
-      <label class="field"><span>방 이름</span><input id="nm" placeholder="예: 편하게 한 판" maxlength="30"></label>
-      <label class="field" style="margin-top:10px"><span>비밀번호 (비우면 누구나 참가)</span><input id="pw" placeholder="비밀번호" maxlength="20"></label>
-    </details>
-    <button id="mk" class="btn-block">방 만들기</button><button id="mkx" class="ghost btn-block" style="margin-top:8px">닫기</button></div></div>
+  <button id="mkopen" class="btn-block mkbig">＋ 방 만들기</button><div class="lbtiles"><a class="lbt hot" id="rkpill" href="rank.html"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('trophy') : ''}</span><b>랭크 매치</b><small>${esc(T('1:1 정식 대전'))}</small></a><a class="lbt" href="?matches=1"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('scroll') : ''}</span><b>대전 내역</b><small>${esc(T('지난 결과'))}</small></a><a class="lbt" href="songs.html"><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('music') : ''}</span><b>곡 열람</b><small>${esc(T('서열표·검색'))}</small></a>${me.role === 'admin' ? '<a class="lbt" href="admin.html"><span>' + (window.SRCUP && SRCUP.icon ? SRCUP.icon('wrench') : '') + '</span><b>운영</b><small>admin</small></a>' : ''}</div><div class="rmodal" id="mkmodal" hidden><div class="rbox mkcard">
+    <div class="mkhd"><span class="mkhi">${window.SRCUP && SRCUP.icon ? SRCUP.icon('clipboard') : ''}</span><div><b>방 만들기</b><small>곡을 예약해 순서대로 진행하는 방이에요. 정하기 귀찮으면 대기열에서 <em>랜덤 선곡</em>을 쓸 수 있어요.</small></div></div>
+    <div class="mkrow"><div class="mkl"><b>인원수</b><small>방 안에서도 바꿀 수 있어요</small></div><div class="stepper"><button type="button" id="capm" aria-label="줄이기">−</button><b id="capv">${mkCap}</b><button type="button" id="capp" aria-label="늘리기">+</button></div><input id="cap" type="hidden" value="${mkCap}"></div>
+    <label class="mkrow mksw" for="mkhoc"><div class="mkl"><b>방장만 곡 선택</b><small>끄면 참가자도 곡을 예약해요</small></div><input type="checkbox" id="mkhoc"><span class="swt"></span></label>
+    <div class="mkfld"><label><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('wheel') : ''}</span><input id="nm" placeholder="방 이름 (선택)  예: 편하게 한 판" maxlength="30"></label>
+      <label><span>${window.SRCUP && SRCUP.icon ? SRCUP.icon('lock') : ''}</span><input id="pw" placeholder="비밀번호 (비우면 누구나 참가)" maxlength="20"></label></div>
+    <button id="mk" class="mkgo">방 만들기</button><button id="mkx" class="ghost btn-block" style="margin-top:8px">닫기</button></div></div>
   <h2>열린 방</h2><div id="rooms" class="mute">불러오는 중…</div>
   <h2>${window.SRCUP && SRCUP.icon ? SRCUP.icon('trophy') : ''}랭크 매치 라이브</h2><div id="rklive" class="mute">불러오는 중…</div>
   <div class="lbfoot"><button class="ghost" id="out">로그아웃</button></div>`;
@@ -39,7 +35,6 @@ async function renderLobby() {
   };
   loadRk(); window._rkt = setInterval(loadRk, 8000);
   document.getElementById('out').onclick = async () => { sessionStorage.clear(); await sb.auth.signOut(); location.reload(); };
-  document.querySelectorAll('input[name=mode]').forEach(r => { r.onchange = () => { mkMode = r.value; const h = document.getElementById('mkho'); if (h) h.style.display = mkMode === 'queue' ? '' : 'none'; }; });
   { const cv = document.getElementById('capv'), ci = document.getElementById('cap'), mv = d => { mkCap = Math.max(2, Math.min(16, mkCap + d)); cv.textContent = mkCap; ci.value = mkCap; }; document.getElementById('capm').onclick = () => mv(-1); document.getElementById('capp').onclick = () => mv(1); }
   if (pcBlock()) { const mkc = document.getElementById('mkmodal'), mkh = document.getElementById('mkopen'); if (mkc) mkc.remove(); if (mkh) mkh.remove(); }
   { const mm = document.getElementById('mkmodal'), mo = document.getElementById('mkopen'), mx = document.getElementById('mkx'); if (mm && mo) { mo.onclick = () => { mm.hidden = false; }; mx.onclick = () => { mm.hidden = true; }; mm.onclick = e => { if (e.target === mm) mm.hidden = true; }; } }

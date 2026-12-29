@@ -1,6 +1,7 @@
 // 사설방 번역 사전. 용어(오니/우라/카테고리/서열등급 등)는 랜덤 선곡 사이트의 번역을 따릅니다.
 // 형식: '한국어': ['English', '日本語']  ·  {0} {1} 은 이름·숫자 같은 바뀌는 부분
 if (window.SRI) SRI.add({
+  '이 곡으로 할까요?': ['Play this song?', 'この曲にしますか？'],
   '다시 뽑기': ['Reroll', 'もう一度引く'], '확정 · 대기열에 추가': ['Confirm · add to queue', '確定・キューに追加'], '뽑고 확정 · 다시 뽑기': ['draw, confirm or reroll', '引いて確定・引き直し'], '{0}곡 중에서 뽑았어요': ['Picked from {0} songs', '{0}曲の中から選びました'], '이 조건에 맞는 곡이 없어요.': ['No songs match this filter.', 'この条件に合う曲がありません。'],
   '📷 사진 자동 확인을 통과했어요. 바로 반영돼요': ['📷 Photo check passed. It counts right away', '📷 写真の自動確認を通過しました。すぐ反映されます'],
   '📷 운영진이 확인한 뒤 반영돼요': ['📷 It counts once the staff verify it', '📷 運営の確認後に反映されます'],
