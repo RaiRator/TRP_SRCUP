@@ -33,6 +33,9 @@
   try { const st = document.createElement('style'); st.textContent = '.sric{width:1em;height:1em;flex:none;vertical-align:-.125em}'; document.head.appendChild(st); } catch (e) {}
 
 
+
+  // 한국어 줄바꿈: 단어 중간에서 끊기지 않게(어절 단위), 마지막 줄에 한 글자만 남지 않게
+  (function () { const st = document.createElement('style'); st.textContent = 'body{word-break:keep-all;overflow-wrap:anywhere}p,small,li,.mute,h1,h2,h3,label{text-wrap:pretty}h1,h2,h3,.rbox>b,.mkhd b{text-wrap:balance}'; (document.head || document.documentElement).appendChild(st); })();
   // 곡 제목: 원제(크게) + 한국어/영어 부제(작게). 제목표는 한 번만 받아 캐시.
   (function () {
     let P = null;
