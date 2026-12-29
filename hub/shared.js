@@ -34,6 +34,26 @@
 
 
 
+
+  // 방을 나가지 않고 다른 페이지를 위에 창으로 보여준다 (iframe). 뒤로 가기·✕·바깥 터치로 닫힘.
+  (function () {
+    let box = null;
+    const css = document.createElement('style'); css.textContent = '#srsheet{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}#srsheet .sh{width:100%;max-width:760px;height:92vh;height:92dvh;background:#0b0d16;border:1px solid #2c3354;border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 50px rgba(0,0,0,.6);animation:srshup .22s ease-out}#srsheet .hd{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #262b44;color:#e9edf8;font-weight:800;font-size:15px}#srsheet .hd b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srsheet .hd button,#srsheet .hd a{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;border:1px solid #343c66;background:#1d2240;color:#dfe5ff;text-decoration:none;padding:0;min-height:0;font-size:18px}#srsheet iframe{flex:1;width:100%;border:0;background:#090A0F}@keyframes srshup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}';
+    (document.head || document.documentElement).appendChild(css);
+    function close(fromPop) { if (!box) return; box.remove(); box = null; if (!fromPop && history.state && history.state.srsheet) history.back(); }
+    window.addEventListener('popstate', function () { close(true); });
+    window.SRCUP.openSheet = function (url, title) {
+      close(true);
+      box = document.createElement('div'); box.id = 'srsheet';
+      box.innerHTML = '<div class="sh"><div class="hd"><b></b><a target="_blank" rel="noopener" aria-label="새 탭">' + window.SRCUP.icon('up') + '</a><button type="button" aria-label="닫기">' + '\u2715' + '</button></div><iframe></iframe></div>';
+      box.querySelector('b').textContent = title || 'SRCUP';
+      box.querySelector('a').href = url; box.querySelector('iframe').src = url;
+      box.querySelector('button').onclick = function () { close(false); };
+      box.onclick = function (e) { if (e.target === box) close(false); };
+      document.body.appendChild(box);
+      try { history.pushState({ srsheet: 1 }, ''); } catch (e) {}
+    };
+  })();
   // 한국어 줄바꿈: 단어 중간에서 끊기지 않게(어절 단위), 마지막 줄에 한 글자만 남지 않게
   (function () { const st = document.createElement('style'); st.textContent = 'body{word-break:keep-all;overflow-wrap:anywhere}p,small,li,.mute,h1,h2,h3,label{text-wrap:pretty}h1,h2,h3,.rbox>b,.mkhd b{text-wrap:balance}'; (document.head || document.documentElement).appendChild(st); })();
   // 곡 제목: 원제(크게) + 한국어/영어 부제(작게). 제목표는 한 번만 받아 캐시.

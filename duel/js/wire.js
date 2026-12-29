@@ -32,7 +32,7 @@ function wire(room, sl) {
   });
   document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { cardSel = b.dataset.card; $app.dataset.sig = ''; refreshRoom(); });
   { const cp = q('#cardpop'); if (cp) cp.onclick = ev => { if (ev.target === cp) { cardSel = null; $app.dataset.sig = ''; refreshRoom(); } }; const cc = q('#cardclose'); if (cc) cc.onclick = () => { cardSel = null; $app.dataset.sig = ''; refreshRoom(); }; }
-  document.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { window.open('player.html?id=' + encodeURIComponent(b.dataset.prof), '_blank', 'noopener'); }));
+  document.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { if (window.SRCUP && SRCUP.openSheet) SRCUP.openSheet('player.html?id=' + encodeURIComponent(b.dataset.prof), b.textContent.trim() || T('프로필')); else window.open('player.html?id=' + encodeURIComponent(b.dataset.prof), '_blank', 'noopener'); }));
   document.querySelectorAll('[data-closepop]').forEach(b => b.addEventListener('click', () => { cardSel = null; }));
   document.querySelectorAll('[data-specgo]').forEach(b => b.addEventListener('click', () => rpc('set_spectate', { p_room: roomId, p_on: true })));
   const redraw = () => { $app.dataset.sig = ''; refreshRoom(); };

@@ -1,6 +1,7 @@
 // SRCUP 하단 탭 (홈/랜덤/대전/순위/프로필). 페이지에 <script src=".../hub/nav.js"></script> 한 줄만 넣으면 됩니다.
 // 독립 실행: shared.js·i18n.js 없이도 동작합니다. 숨기기: SRNav.show(false)
 (function () {
+  if (window.self !== window.top) return; // 방 안에서 열린 보기 창(iframe)에서는 내비 숨김
   const src = document.currentScript.src, hub = src.replace(/nav\.js.*$/, ''), root = new URL('../', hub).href, duel = root + 'duel/';
   let lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
   const SL = { ko: '곡 열람', en: 'Songs', ja: '曲一覧' }[lang] || '곡 열람';
@@ -28,5 +29,13 @@
   // 친구·접속 현황 패널 (로그인한 멤버에게만 보임)
   function loadFr() { if (document.getElementById('srfr-js') || !window.DUEL_CONFIG) return; const sc = document.createElement('script'); sc.id = 'srfr-js'; sc.src = hub + 'friends.js?v=20261229f'; sc.async = true; document.head.appendChild(sc); }
   if (document.readyState === 'complete') loadFr(); else window.addEventListener('load', loadFr);
+  // 방 안에서 프로필·순위·곡 열람 등을 누르면 방을 나가지 않고 위에 창으로 띄운다
+  document.addEventListener('click', function (e) {
+    if (!document.getElementById('leave') || !window.SRCUP || !SRCUP.openSheet || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+    const a = e.target.closest && e.target.closest('#srnav a[href], #srtop a[href], #srfr a[href], #srfm a[href]'); if (!a) return;
+    const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && !u.search) return;
+    e.preventDefault(); e.stopPropagation(); SRCUP.openSheet(u.href, (a.textContent || '').trim());
+  }, true);
   window.SRNav = { show(b) { el.hidden = !b; document.body && document.body.classList.toggle('has-nav', !!b); } };
 })();
