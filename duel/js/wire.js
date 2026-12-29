@@ -166,7 +166,8 @@ function wire(room, sl) {
       const start = () => {
         const old = document.getElementById('rndm'); if (old) old.remove();
         const cur = src[Math.floor(Math.random() * src.length)];
-        fxDraw('rnd' + Date.now(), src.map(x => ({ song_no: x.song_no, diff: x.diff })), cur, (no, df) => songCard(no, df, ''), () => {
+        const run = typeof fxDraw === 'function' ? fxDraw : (k, p, s, c, d) => d();
+        run('rnd' + Date.now(), src.map(x => ({ song_no: x.song_no, diff: x.diff })), cur, (no, df) => songCard(no, df, ''), () => {
           const m = document.createElement('div'); m.className = 'rmodal'; m.id = 'rndm';
           m.innerHTML = `<div class="rbox rndbox"><b>${esc(T('이 곡으로 할까요?'))}</b><div class="rndc">${songCard(cur.song_no, cur.diff, '')}</div><div class="rndn mute">${esc(T('{0}곡 중에서 뽑았어요', src.length))}</div><div class="rndb"><button class="ghost" id="rnd-re">${esc(T('다시 뽑기'))}</button><button id="rnd-ok">${esc(T('확정 · 대기열에 추가'))}</button></div><button class="ghost" id="rnd-x" style="margin-top:8px;width:100%">${esc(T('닫기'))}</button></div>`;
           document.body.appendChild(m);
