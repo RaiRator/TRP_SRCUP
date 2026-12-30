@@ -8,19 +8,19 @@
   var C = window.DUEL_CONFIG; if (!C || !C.SUPABASE_URL) return;
   var lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
   var L = {
-    ko: { none_bar: '접속 중인 멤버 없음', all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
+    ko: { cancel: '취소', none_bar: '접속 중인 멤버 없음', all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
       none_req: '받은 요청이 없어요', none_msg: '대화가 없어요', search: '닉네임으로 친구 찾기 (2자 이상)', add: '친구 추가', wait: '요청함', accept: '수락', decline: '거절', chat: '메시지', invite: '같이 하자', join: '참가',
       st_online: '접속 중', st_drill: '기록 도전 중', st_room: '사설방에 있어요', st_rank: '랭크 매치 중', st_off: '오프라인', send: '보내기', ph: '메시지를 입력하세요', back: '목록', settings: '설정',
       hide: '접속 숨기기 (아무에게도 안 보여요)', hidesong: '곡 이름 숨기기', blocks: '차단한 사람', unblock: '해제', block: '차단', remove: '친구 끊기', report: '신고', invited: '같이 하자고 했어요', invite_msg: '같이 하자!',
       confirm_block: '차단할까요? 서로 보이지 않고 친구도 끊겨요.', confirm_remove: '친구를 끊을까요?', reported: '신고했어요. 운영진이 확인해요', sent_req: '친구 요청을 보냈어요', now_fr: '친구가 됐어요', err: '잠시 후 다시 시도해 주세요',
       limit: '친구 수 한도(100명)에 도달했어요', slow: '너무 빨라요. 잠시 후 다시 해 주세요', new_msg: '새 메시지', new_req: '친구 요청이 왔어요', title: '친구', open: '친구 창 열기', close: '접기', online_n: '접속', you_invited: '같이 하자고 초대했어요', go: '방 보기' },
-    en: { none_bar: 'No one online', all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
+    en: { cancel: 'Cancel', none_bar: 'No one online', all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
       none_req: 'No requests', none_msg: 'No conversations', search: 'Find by nickname (2+ chars)', add: 'Add friend', wait: 'Requested', accept: 'Accept', decline: 'Decline', chat: 'Message', invite: 'Play together', join: 'Join',
       st_online: 'Online', st_drill: 'On a record run', st_room: 'In a private room', st_rank: 'In a ranked match', st_off: 'Offline', send: 'Send', ph: 'Type a message', back: 'Back', settings: 'Settings',
       hide: 'Hide my presence (nobody sees me)', hidesong: 'Hide song names', blocks: 'Blocked', unblock: 'Unblock', block: 'Block', remove: 'Unfriend', report: 'Report', invited: 'Invited to play', invite_msg: "Let's play together!",
       confirm_block: 'Block this person? You will no longer see each other and the friendship ends.', confirm_remove: 'Remove this friend?', reported: 'Reported. Staff will review it', sent_req: 'Friend request sent', now_fr: 'You are now friends', err: 'Please try again shortly',
       limit: 'Friend limit (100) reached', slow: 'Too fast. Try again in a moment', new_msg: 'New message', new_req: 'New friend request', title: 'Friends', open: 'Open friends', close: 'Collapse', online_n: 'online', you_invited: 'invited you to play', go: 'View room' },
-    ja: { none_bar: 'オンラインなし', all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
+    ja: { cancel: 'キャンセル', none_bar: 'オンラインなし', all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
       none_req: 'リクエストはありません', none_msg: '会話はありません', search: 'ニックネームで検索(2文字以上)', add: 'フレンド追加', wait: '申請済み', accept: '承認', decline: '拒否', chat: 'メッセージ', invite: '一緒にやろう', join: '参加',
       st_online: 'オンライン', st_drill: '記録チャレンジ中', st_room: 'プライベートルーム', st_rank: 'ランクマッチ中', st_off: 'オフライン', send: '送信', ph: 'メッセージを入力', back: '一覧', settings: '設定',
       hide: 'オンラインを隠す(誰にも見えません)', hidesong: '曲名を隠す', blocks: 'ブロック中', unblock: '解除', block: 'ブロック', remove: 'フレンド解除', report: '通報', invited: '招待しました', invite_msg: '一緒にやろう!',
@@ -111,6 +111,10 @@
     '#srfr .fr-set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .fr-set label{line-height:1.3}',
     '#srfr .fr-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
     /* 모바일: 하단 탭 바로 위에 항상 보이는 얇은 막대 → 누르면 시트 */
+    '#srfmenu{position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#srfmenu .fm-sh{width:100%;max-width:440px;margin:0 8px calc(8px + env(safe-area-inset-bottom));background:#12141E;border:1px solid #2c3354;border-radius:18px;padding:8px;display:grid;gap:6px;animation:frup .18s ease-out}#srfmenu .fm-t{padding:10px 12px 6px;text-align:center}#srfmenu .fm-t b{display:block;font-size:16px;color:#e9edf8}#srfmenu .fm-t small{display:block;margin-top:6px;color:#9aa4c4;font-size:13px;line-height:1.5;word-break:keep-all}#srfmenu button{min-height:50px;border-radius:13px;border:1px solid #2c3354;background:#1a1e33;color:#e9edf8;font-size:15px;font-weight:700;width:auto;padding:0 12px}#srfmenu button.dg{color:#ff7b8f;border-color:#5a2a3a}#srfmenu button.ca{background:transparent;color:#9aa4c4}@keyframes frup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}',
+    '#srfr input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:0!important;padding:0!important;margin:0!important;flex:none;border-radius:3px;background:none!important;accent-color:#8B5CF6}',
+    'body:has(#leave) #srfr:not(.topmode),body:has(.rmodal:not([hidden])) #srfr:not(.topmode),body.fxon #srfr:not(.topmode),body:has(#drawfx) #srfr:not(.topmode){display:none!important}',
+    '@media(max-width:999px){body:not(.has-nav) #srfr{bottom:env(safe-area-inset-bottom)}}',
     '@media(max-width:999px){#srfr{left:0;right:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom))}',
     '#srfr .fr-bar{border-left:0;border-right:0;border-radius:0}#srfr .fr-panel{position:absolute;left:0;right:0;bottom:40px;height:min(62vh,520px);border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -10px 30px #0009}',
     'body.has-nav{padding-bottom:calc(var(--nav-h,64px) + 62px + env(safe-area-inset-bottom))!important}}',
@@ -293,8 +297,10 @@
     else if (a === 'dec') rpc('friend_respond', { p_id: +el.dataset.fid, p_accept: false }).then(function () { pull(true); }).catch(function (er) { toast(errMsg(er)); });
     else if (a === 'unblock') rpc('user_unblock', { p_target: id }).then(function () { S.blocks = S.blocks.filter(function (b) { return b.id !== id; }); paint(); });
     else if (a === 'more') {
-      var c = el.dataset.fr === '1' ? (confirm(el.dataset.name + ' — ' + T.remove + '?  (OK = ' + T.remove + ' / Cancel = ' + T.block + ')') ? 'rm' : (confirm(T.confirm_block) ? 'bl' : '')) : (confirm(T.confirm_block) ? 'bl' : '');
-      if (c === 'rm') rpc('friend_remove', { p_other: id }).then(function () { pull(true); }); else if (c === 'bl') rpc('user_block', { p_target: id }).then(function () { pull(true); });
+      var nm = el.dataset.name || '', isF = el.dataset.fr === '1', items = [];
+      if (isF) items.push({ t: T.remove, run: function () { rpc('friend_remove', { p_other: id }).then(function () { pull(true); }); } });
+      items.push({ t: T.block, danger: true, ask: T.confirm_block, run: function () { rpc('user_block', { p_target: id }).then(function () { pull(true); }); } });
+      menu(nm, items);
     }
   });
   box.addEventListener('change', function (e) {
@@ -302,6 +308,20 @@
     if (t.id === 'fronly') { S.only = t.checked; lss('srfr:only', S.only ? '1' : '0'); paint(); }
     else if (t.id === 'frhide' || t.id === 'frhsong') { S.hidden = box.querySelector('#frhide').checked; S.hideSong = box.querySelector('#frhsong').checked; rpc('presence_set', { p_hidden: S.hidden, p_hide_song: S.hideSong }).catch(function () {}); }
   });
+
+  // 친구 메뉴(브라우저 기본 확인창 대신 앱 안의 시트)
+  function menu(name, items) {
+    var old = document.getElementById('srfmenu'); if (old) old.remove();
+    var m = document.createElement('div'); m.id = 'srfmenu';
+    function draw(list, title, sub) {
+      m.innerHTML = '<div class="fm-sh"><div class="fm-t"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' + list.map(function (it, i) { return '<button type="button" data-i="' + i + '" class="' + (it.danger ? 'dg' : '') + '">' + esc(it.t) + '</button>'; }).join('') + '<button type="button" class="ca">' + esc(T.cancel) + '</button></div>';
+      m.querySelectorAll('button[data-i]').forEach(function (b) { b.onclick = function () { var it = list[+b.dataset.i]; if (it.ask) draw([{ t: it.t, danger: true, run: it.run }], it.t, it.ask); else { m.remove(); it.run(); } }; });
+      m.querySelector('.ca').onclick = function () { m.remove(); };
+    }
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    draw(items, name, '');
+    document.body.appendChild(m);
+  }
   var st;
   function search() { var q = S.q.trim(); if (q.length < 2) { S.found = []; paint(); return; } rpc('friend_search', { p_q: q }).then(function (r) { if (S.q.trim() === q) { S.found = r || []; paint(); } }).catch(function () {}); }
   box.addEventListener('input', function (e) { if (e.target.id === 'frq') { S.q = e.target.value; clearTimeout(st); st = setTimeout(search, 300); } });
