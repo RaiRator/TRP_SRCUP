@@ -62,6 +62,11 @@ async function refreshRoom() {
       ranking = rankOf(room.config.win, players.map(p => ({ id: p.profile_id, name: p.profiles?.display_name || '?' })), rounds.map(s => s.ord), subs.map(x => ({ ord: x.ord, pid: x.profile_id, score: x.score, ok: x.ok, ng: x.ng, ff: x.forfeit })), skipOrd);
       if (!isFree || roundOver(rounds[rounds.length - 1])) finishable = true;
     }
+    // 랜덤 방식(구방식): 모든 곡이 끝나면 방장 화면이 알아서 결과를 확정한다 (방장이 확정 버튼을 누를 필요 없음)
+    if (isHost && finishable && !isFree && room.status === 'playing' && window._autoFin !== roomId + ':' + rounds.length) {
+      window._autoFin = roomId + ':' + rounds.length;
+      sb.rpc('finish_room', { p_room: roomId, p_void: false }).then(() => { $app.dataset.sig = ''; refreshRoom(); }, () => { window._autoFin = null; });
+    }
     if (room.status === 'playing') sawPlaying = true;
     if (room.status === 'playing' && rounds.length) liveOrd = rounds[rounds.length - 1].ord;
     if (isFree && room.status === 'playing' && rounds.length && (amIn || isSpec) && roundOver(rounds[rounds.length - 1]) && advOrd !== rounds[rounds.length - 1].ord) {
@@ -258,7 +263,8 @@ async function refreshRoom() {
       h += '</div>';
     });
     if (isHost && room.status !== 'done' && room.status !== 'void' && room.status !== 'picking') {
-      if (finishable) h += '<button class="btn-block" id="fin">경기 종료하고 결과 확정</button> ';
+      if (finishable && !isFree) h += '<button class="btn-block" id="fin">경기 종료하고 결과 확정</button> ';
+      else if (finishable && isFree && rounds.length) h += '<button class="ghost btn-block" id="fin" style="margin-top:14px">' + esc(T('여기까지 하고 방 종료 · 최종 결과')) + '</button> ';
       if (rounds.length && !finishable && !preview) h += '<button class="ghost btn-block" id="void">경기 무효 처리 · 대기 화면으로</button>';
     }
     if (ranking) {

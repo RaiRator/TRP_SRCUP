@@ -8,19 +8,19 @@
   var C = window.DUEL_CONFIG; if (!C || !C.SUPABASE_URL) return;
   var lang = 'ko'; try { lang = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (e) {}
   var L = {
-    ko: { cancel: '취소', none_bar: '접속 중인 멤버 없음', all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
+    ko: { off: '오프라인', login: '로그인', out_sub: '로그인하면 친구·접속 현황을 볼 수 있어요', me_on: '온라인', me_hid: '접속 숨김', cancel: '취소', none_bar: '접속 중인 멤버 없음', all: '전체 보기', m_prof: '내 프로필', m_fr: '친구', m_rk: '친구 순위', fr: '친구', on: '접속 중', mine: '친구', req: '요청', msg: '메시지', only: '친구만 보기', none_on: '지금 접속 중인 멤버가 없어요', none_fr: '아직 친구가 없어요. 접속 중인 멤버나 검색으로 친구를 추가해 보세요',
       none_req: '받은 요청이 없어요', none_msg: '대화가 없어요', search: '닉네임으로 친구 찾기 (2자 이상)', add: '친구 추가', wait: '요청함', accept: '수락', decline: '거절', chat: '메시지', invite: '같이 하자', join: '참가',
       st_online: '접속 중', st_drill: '기록 도전 중', st_room: '사설방에 있어요', st_rank: '랭크 매치 중', st_off: '오프라인', send: '보내기', ph: '메시지를 입력하세요', back: '목록', settings: '설정',
       hide: '접속 숨기기 (아무에게도 안 보여요)', hidesong: '곡 이름 숨기기', blocks: '차단한 사람', unblock: '해제', block: '차단', remove: '친구 끊기', report: '신고', invited: '같이 하자고 했어요', invite_msg: '같이 하자!',
       confirm_block: '차단할까요? 서로 보이지 않고 친구도 끊겨요.', confirm_remove: '친구를 끊을까요?', reported: '신고했어요. 운영진이 확인해요', sent_req: '친구 요청을 보냈어요', now_fr: '친구가 됐어요', err: '잠시 후 다시 시도해 주세요',
       limit: '친구 수 한도(100명)에 도달했어요', slow: '너무 빨라요. 잠시 후 다시 해 주세요', new_msg: '새 메시지', new_req: '친구 요청이 왔어요', title: '친구', open: '친구 창 열기', close: '접기', online_n: '접속', you_invited: '같이 하자고 초대했어요', go: '방 보기' },
-    en: { cancel: 'Cancel', none_bar: 'No one online', all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
+    en: { off: 'Offline', login: 'Log in', out_sub: 'Log in to see friends and who is online', me_on: 'Online', me_hid: 'Hidden', cancel: 'Cancel', none_bar: 'No one online', all: 'View all', m_prof: 'My profile', m_fr: 'Friends', m_rk: 'Friend ranks', fr: 'Friends', on: 'Online', mine: 'Friends', req: 'Requests', msg: 'Messages', only: 'Friends only', none_on: 'No one is online right now', none_fr: 'No friends yet. Add someone from the online list or search',
       none_req: 'No requests', none_msg: 'No conversations', search: 'Find by nickname (2+ chars)', add: 'Add friend', wait: 'Requested', accept: 'Accept', decline: 'Decline', chat: 'Message', invite: 'Play together', join: 'Join',
       st_online: 'Online', st_drill: 'On a record run', st_room: 'In a private room', st_rank: 'In a ranked match', st_off: 'Offline', send: 'Send', ph: 'Type a message', back: 'Back', settings: 'Settings',
       hide: 'Hide my presence (nobody sees me)', hidesong: 'Hide song names', blocks: 'Blocked', unblock: 'Unblock', block: 'Block', remove: 'Unfriend', report: 'Report', invited: 'Invited to play', invite_msg: "Let's play together!",
       confirm_block: 'Block this person? You will no longer see each other and the friendship ends.', confirm_remove: 'Remove this friend?', reported: 'Reported. Staff will review it', sent_req: 'Friend request sent', now_fr: 'You are now friends', err: 'Please try again shortly',
       limit: 'Friend limit (100) reached', slow: 'Too fast. Try again in a moment', new_msg: 'New message', new_req: 'New friend request', title: 'Friends', open: 'Open friends', close: 'Collapse', online_n: 'online', you_invited: 'invited you to play', go: 'View room' },
-    ja: { cancel: 'キャンセル', none_bar: 'オンラインなし', all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
+    ja: { off: 'オフライン', login: 'ログイン', out_sub: 'ログインするとフレンドを確認できます', me_on: 'オンライン', me_hid: '非表示', cancel: 'キャンセル', none_bar: 'オンラインなし', all: 'すべて見る', m_prof: 'マイプロフィール', m_fr: 'フレンド', m_rk: 'フレンド順位', fr: 'フレンド', on: 'オンライン', mine: 'フレンド', req: 'リクエスト', msg: 'メッセージ', only: 'フレンドのみ', none_on: '今オンラインのメンバーはいません', none_fr: 'まだフレンドがいません。オンラインの人や検索から追加してみましょう',
       none_req: 'リクエストはありません', none_msg: '会話はありません', search: 'ニックネームで検索(2文字以上)', add: 'フレンド追加', wait: '申請済み', accept: '承認', decline: '拒否', chat: 'メッセージ', invite: '一緒にやろう', join: '参加',
       st_online: 'オンライン', st_drill: '記録チャレンジ中', st_room: 'プライベートルーム', st_rank: 'ランクマッチ中', st_off: 'オフライン', send: '送信', ph: 'メッセージを入力', back: '一覧', settings: '設定',
       hide: 'オンラインを隠す(誰にも見えません)', hidesong: '曲名を隠す', blocks: 'ブロック中', unblock: '解除', block: 'ブロック', remove: 'フレンド解除', report: '通報', invited: '招待しました', invite_msg: '一緒にやろう!',
@@ -37,20 +37,37 @@
   function devChip(p) { var d = (p.devices || []).filter(function (x) { return DN[x]; }); return d.length ? ' <i class="fr-dv">' + d.map(function (x) { return DN[x]; }).join(' · ') + '</i>' : ''; }
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function token() {
+  function sess() {
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue;
-        var j = JSON.parse(localStorage.getItem(k)); var s = j && (j.currentSession || j);
-        if (s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() - 5000)) return s.access_token;
+        var j = JSON.parse(localStorage.getItem(k)), w = !!(j && j.currentSession), s = w ? j.currentSession : j;
+        if (s && (s.access_token || s.refresh_token)) return { k: k, j: j, w: w, s: s };
       }
     } catch (e) {} return null;
   }
+  function token() { var x = sess(); var s = x && x.s; return (s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 15000)) ? s.access_token : null; }
+  /* 만료된 로그인 토큰을 조용히 갱신 (허브처럼 supabase 라이브러리가 없는 화면에서도 로그인이 풀리지 않게) */
+  var rp = null;
+  function refreshTok() {
+    if (rp) return rp; var x = sess(); if (!x || !x.s.refresh_token) return Promise.resolve(null);
+    rp = fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ refresh_token: x.s.refresh_token }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (n) {
+        rp = null; if (!n || !n.access_token) return null;
+        var y = sess() || x; var s = y.s; s.access_token = n.access_token; if (n.refresh_token) s.refresh_token = n.refresh_token; s.expires_in = n.expires_in; s.expires_at = n.expires_at || (Math.floor(Date.now() / 1000) + (n.expires_in || 3600)); s.token_type = n.token_type || s.token_type; if (n.user) s.user = n.user;
+        try { localStorage.setItem(y.k, JSON.stringify(y.w ? { currentSession: s, expiresAt: s.expires_at } : s)); } catch (e) {} return n.access_token;
+      }).catch(function () { rp = null; return null; });
+    return rp;
+  }
+  function withTok() { var t = token(); if (t) return Promise.resolve(t); return refreshTok(); }
   var dead = false, failN = 0;
   function rpc(fn, args) {
-    var t = token(); if (!t) return Promise.reject(new Error('no session'));
-    return fetch(BASE + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(args || {}) })
-      .then(function (r) { return r.text().then(function (x) { var j = null; try { j = x ? JSON.parse(x) : null; } catch (e) {} if (!r.ok) { var m = (j && (j.message || j.hint)) || ('http ' + r.status); var er = new Error(m); er.status = r.status; throw er; } return j; }); });
+    return withTok().then(function (t) {
+      if (!t) throw new Error('no session');
+      return fetch(BASE + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(args || {}) })
+        .then(function (r) { return r.text().then(function (x) { var j = null; try { j = x ? JSON.parse(x) : null; } catch (e) {} if (!r.ok) { var m = (j && (j.message || j.hint)) || ('http ' + r.status); var er = new Error(m); er.status = r.status; throw er; } return j; }); });
+    });
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function errMsg(e) { var m = String(e && e.message || ''); if (/limit/.test(m)) return T.limit; if (/slow/.test(m)) return T.slow; return T.err; }
@@ -111,6 +128,8 @@
     '#srfr .fr-set{padding:10px 14px;border-bottom:1px solid #232842;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7cee6}#srfr .fr-set label{line-height:1.3}',
     '#srfr .fr-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h,64px) + 62px);background:#1a1d2e;border:1px solid #8B5CF6;border-radius:12px;padding:9px 14px;font-size:13px;box-shadow:0 8px 28px #0008;z-index:96;max-width:86vw;cursor:pointer}',
     /* 모바일: 하단 탭 바로 위에 항상 보이는 얇은 막대 → 누르면 시트 */
+    '#srfr .fr-login{display:flex;align-items:center;gap:8px;text-decoration:none;color:#c7cee6}#srfr .fr-dot.off{background:#6b7391!important;box-shadow:none!important}#srfr .fr-lg{flex:none;background:linear-gradient(135deg,#8B5CF6,#3B82F6);color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px}',
+    '#srfl{display:none}@media(min-width:1000px){#srfl{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;margin-right:10px;border:1px solid #3a4a86;border-radius:19px;background:#12141E;color:#c7cee6;font:800 14px system-ui;text-decoration:none;flex:none}#srfl:hover{background:#232842;color:#fff}#srfl i{width:9px;height:9px;border-radius:50%;background:#6b7391}}',
     '#srfmenu{position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#srfmenu .fm-sh{width:100%;max-width:440px;margin:0 8px calc(8px + env(safe-area-inset-bottom));background:#12141E;border:1px solid #2c3354;border-radius:18px;padding:8px;display:grid;gap:6px;animation:frup .18s ease-out}#srfmenu .fm-t{padding:10px 12px 6px;text-align:center}#srfmenu .fm-t b{display:block;font-size:16px;color:#e9edf8}#srfmenu .fm-t small{display:block;margin-top:6px;color:#9aa4c4;font-size:13px;line-height:1.5;word-break:keep-all}#srfmenu button{min-height:50px;border-radius:13px;border:1px solid #2c3354;background:#1a1e33;color:#e9edf8;font-size:15px;font-weight:700;width:auto;padding:0 12px}#srfmenu button.dg{color:#ff7b8f;border-color:#5a2a3a}#srfmenu button.ca{background:transparent;color:#9aa4c4}@keyframes frup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}',
     '#srfr input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:0!important;padding:0!important;margin:0!important;flex:none;border-radius:3px;background:none!important;accent-color:#8B5CF6}',
     'body:has(#leave) #srfr:not(.topmode),body:has(.rmodal:not([hidden])) #srfr:not(.topmode),body.fxon #srfr:not(.topmode),body:has(#drawfx) #srfr:not(.topmode){display:none!important}',
@@ -138,6 +157,7 @@
     var p = f.find(function (x) { return x.kind !== 'online'; }) || f[0], st = status(p);
     return p.name + ' · ' + st.text + (st.song ? ' · ' + st.song : '');
   }
+  function myState() { return S.hidden ? T.me_hid : T.me_on; }
   function row(p, kind) {
     var st = status(p), on = p.online !== false && p.kind !== 'offline', isF = p.friend === 'friend' || kind === 'fr';
     var line = st.text + (st.song ? ' · ' + st.song : '');
@@ -153,8 +173,20 @@
     }
     return '<div class="fr-row">' + avatar(p, on) + '<div class="fr-nm"><b>' + esc(p.name) + (on ? devChip(p) : '') + '</b><span' + (p.kind && p.kind !== 'online' && p.kind !== 'offline' ? ' class="act"' : '') + '>' + esc(kind === 'req' ? '' : line) + '</span></div><div class="fr-ac">' + ac + '</div></div>';
   }
+
+  /* 로그인이 안 되어 있으면 첫 화면에서 바로 알려 준다 */
+  var loginUrl = duel + 'index.html?login=1';
+  function paintOut() {
+    box.className = ''; box.hidden = window.innerWidth >= 1000;
+    box.innerHTML = '<a class="fr-bar fr-login" href="' + loginUrl + '"><span class="fr-dot off"></span><b>' + T.off + '</b><span class="frsub">' + esc(T.out_sub) + '</span><span class="fr-lg">' + T.login + '</span></a>';
+    if (!document.getElementById('srfl') && document.body) {
+      var me = [].slice.call(document.querySelectorAll('#srtop .me, .px-me')).filter(function (x) { return x.getClientRects().length; })[0];
+      if (me) { if (!cs.parentNode) document.head.appendChild(cs); var a = document.createElement('a'); a.id = 'srfl'; a.href = loginUrl; a.innerHTML = '<i></i>' + esc(T.off) + ' · ' + esc(T.login); me.parentNode.insertBefore(a, me); }
+    }
+  }
+  function clearOut() { var a = document.getElementById('srfl'); if (a) a.remove(); }
   function paint() {
-    if (!ctx.ok) { box.hidden = true; return; } box.hidden = false; decorate(); paintPill();
+    if (!ctx.ok) { if (ctx.out) paintOut(); else box.hidden = true; return; } box.hidden = false; clearOut(); decorate(); paintPill();
     box.className = (S.open ? 'open' : '') + (topmode ? ' topmode' : '');
     var bn = badgeN(), body = '';
     if (S.chat) {
@@ -180,7 +212,7 @@
     }
     var keep = box.querySelector('#frq'), fq = keep && document.activeElement === keep, ci = box.querySelector('#frin'), cv = ci ? ci.value : '', cf = ci && document.activeElement === ci;
     var ms = box.querySelector('#frmsgs'), atBot = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40;
-    box.innerHTML = '<div class="fr-panel">' + body + '</div><button class="fr-bar" data-a="toggle" aria-label="' + T.open + '"><span class="fr-dot"></span><b>' + T.title + '</b><span class="frsub">' + esc(barSub()) + '</span><span class="fr-badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="fr-toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
+    box.innerHTML = '<div class="fr-panel">' + body + '</div><button class="fr-bar" data-a="toggle" aria-label="' + T.open + '"><span class="fr-dot"></span><b>' + T.title + '</b><span class="frsub">' + esc(myState() + ' · ' + barSub()) + '</span><span class="fr-badge' + (bn ? ' on' : '') + '">' + bn + '</span></button>' + (S.toast ? '<div class="fr-toast" data-a="toast">' + esc(S.toast) + '</div>' : '');
     if (fq) { var n = box.querySelector('#frq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     if (ci) { var n2 = box.querySelector('#frin'); if (n2) { n2.value = cv; if (cf) n2.focus(); } }
     var ms2 = box.querySelector('#frmsgs'); if (ms2 && atBot) ms2.scrollTop = ms2.scrollHeight;
@@ -243,10 +275,10 @@
     return { kind: ['drill', 'room', 'rank'].indexOf(a.kind) >= 0 ? a.kind : 'online', song: a.song || null, diff: a.diff || null, room: a.room || null };
   }
   function ping() {
-    if (document.hidden || !token()) return Promise.resolve();
+    if (document.hidden) return Promise.resolve();
     var a = act();
-    return rpc('presence_ping', { p_kind: a.kind, p_song: a.song, p_diff: a.diff, p_room: a.room, p_device: DEV }).then(function (r) { ctx.ok = true; S.hidden = !!(r && r.hidden); S.hideSong = !!(r && r.hide_song); failN = 0; })
-      .catch(function (e) { if (e.status === 401 || /not approved|no session/.test(e.message)) { ctx.ok = false; } failN++; });
+    return rpc('presence_ping', { p_kind: a.kind, p_song: a.song, p_diff: a.diff, p_room: a.room, p_device: DEV }).then(function (r) { ctx.ok = true; if (ctx.out) { ctx.out = false; clearOut(); } S.hidden = !!(r && r.hidden); S.hideSong = !!(r && r.hide_song); failN = 0; })
+      .catch(function (e) { if (e.status === 401 || /not approved|no session/.test(e.message)) { ctx.ok = false; ctx.out = !/not approved/.test(e.message); paint(); } failN++; });
   }
   function pull(full) {
     if (!ctx.ok || document.hidden) return Promise.resolve();
@@ -351,5 +383,5 @@
   window.addEventListener('storage', function (e) { if (e.key && /auth-token$/.test(e.key)) { tick(); } });
   document.addEventListener('sr:activity', function () { ping(); });
   loadSongs();
-  (function boot() { if (!token()) { setTimeout(boot, 5000); return; } ping().then(function () { if (!ctx.ok) { setTimeout(boot, 20000); return; } pull(true); }); })();
+  (function boot() { withTok().then(function (t) { if (!t) { ctx.out = true; paint(); setTimeout(boot, 5000); return; } ping().then(function () { if (!ctx.ok) { setTimeout(boot, 20000); return; } pull(true); }); }); })();
 })();
