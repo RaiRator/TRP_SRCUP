@@ -102,6 +102,8 @@ async function boot() {
 
 function renderLogin(msg) {
   document.body.classList.remove('sub');
+  // 로그인 후 돌아왔는데 오류가 주소에 실려 있으면(예: error_description) 화면에 보여 준다
+  if (!msg) { try { const q = new URLSearchParams((location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, '')); const ed = q.get('error_description') || q.get('error'); if (ed) { msg = '로그인 오류: ' + ed.replace(/\+/g, ' ').slice(0, 160); history.replaceState(null, '', location.pathname + (roomId ? '?room=' + encodeURIComponent(roomId) : '')); } } catch (_) {} }
   $app.innerHTML = '<div class="card loginc"><a class="joinlink" href="' + esc((window.SRCUP && SRCUP.links && SRCUP.links.discord) || '#') + '" target="_blank" rel="noopener">SRCUP 디스코드에 참여하세요!</a><button id="go" class="btn-block">디스코드로 로그인</button><p class="mute" style="font-size:12px;margin-top:10px">만 14세 이상 이용 가능합니다.</p>' + srLinks() + '<p class="mute">' + esc(msg || '') + '</p></div>';
   document.getElementById('go').onclick = () => sb.auth.signInWithOAuth({ provider: 'discord', options: { scopes: 'identify guilds guilds.members.read', redirectTo: location.origin + location.pathname } });
 }
