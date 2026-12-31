@@ -52,25 +52,27 @@ function songBlk(no, diff) {
   const ura = diff === 'ura', jp = s.title || nm;
   return { t: 'song', level: s[ura ? 'ura' : 'oni'] ?? '?', diff: T(ura ? '우라' : '오니'), diffColor: ura ? '#7b4fd6' : '#e0559c', main: jp, sub: nm !== jp ? nm : '' };
 }
+const stepT = (p, name, ms) => { window.__bootStep = name; return Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error('응답 없음: ' + name)), ms || 15000))]); };
 async function boot() {
   try {
     try { const m = sessionStorage.getItem('duelMsg'); if (m) { sessionStorage.removeItem('duelMsg'); fail({ message: m }); } } catch (_) {}
-    const { data: { session } } = await sb.auth.getSession();
+    const { data: { session } } = await stepT(sb.auth.getSession(), '로그인 정보 확인', 10000);
+    window.__bootStep = '';
     if (!session) return renderLogin();
     const u = session.user, meta = u.user_metadata || {};
     if (C.USE_VERIFY_FUNCTION) {
       if (sessionStorage.getItem('guildOk') !== '1') {
         if (!session.provider_token) {
           // 로그인 직후가 아니면(토큰 갱신·새 탭·브라우저 재시작) 디스코드 토큰이 없다. 이미 가입 확인이 끝난 계정(프로필 있음)이면 그대로 이용하게 해서 로그인이 반복되지 않게 한다.
-          const pr0 = await sb.from('profiles').select('id').eq('id', u.id).maybeSingle();
+          const pr0 = await stepT(sb.from('profiles').select('id').eq('id', u.id).maybeSingle(), '프로필 확인');
           if (!pr0.data) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
         } else {
-          const r = await sb.functions.invoke('verify-guild', { body: { provider_token: session.provider_token } });
+          const r = await stepT(sb.functions.invoke('verify-guild', { body: { provider_token: session.provider_token } }), '디스코드 서버 멤버 확인', 20000);
           if (r.error) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
         }
         sessionStorage.setItem('guildOk', '1');
       }
-      const pr = await sb.from('profiles').select('*').eq('id', u.id).single();
+      const pr = await stepT(sb.from('profiles').select('*').eq('id', u.id).single(), '내 프로필 불러오기');
       if (pr.error) throw pr.error;
       me = pr.data;
     } else {
@@ -92,7 +94,7 @@ async function boot() {
     if (window.srSite && await srSite(sb, me.role, $app)) return;
     { const av0 = meta.avatar_url || meta.picture; if (av0 && /^https:\/\/cdn\.discordapp\.com\//.test(av0)) { const av = av0.split('?')[0] + '?size=256'; if (me.avatar_url !== av) sb.rpc('set_avatar', { p_url: av }).then(() => {}, () => {}); } }
     if (me.status !== 'approved') { await renderBlocked(); return; }
-    await loadSongs();
+    await stepT(loadSongs(), '곡 목록 불러오기', 30000); window.__bootStep = '';
     document.body.classList.add('sub');
     roomId ? renderRoom() : renderLobby();
   } catch (e) { fail(e); }

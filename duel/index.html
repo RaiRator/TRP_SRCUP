@@ -17,7 +17,7 @@
     if (a && a.querySelector('.loading') && !a.querySelector('.card')) {
       var d = document.createElement('div'); d.className = 'card'; d.style.marginTop = '12px';
       d.innerHTML = '<b>불러오기가 오래 걸리고 있어요</b><div style="margin:6px 0;word-break:break-all;opacity:.8;font-size:13px">' +
-        (typeof supabase === 'undefined' ? '필수 스크립트(supabase)를 받지 못했어요. 네트워크를 확인해 주세요. ' : '') + (last ? '오류: ' + last.replace(/</g, '&lt;') : '') +
+        (typeof supabase === 'undefined' ? '필수 스크립트(supabase)를 받지 못했어요. 네트워크를 확인해 주세요. ' : '') + (window.__bootStep ? '멈춘 단계: ' + window.__bootStep + '. ' : '') + (last ? '오류: ' + last.replace(/</g, '&lt;') : '') +
         '</div><button class="btn-block" onclick="location.reload()">새로고침</button>';
       a.appendChild(d);
     }
@@ -50,7 +50,7 @@
 <script defer src="../share.js?v=20261231b" charset="utf-8"></script>
 <script defer src="js/avatar.js?v=20261231f"></script>
 <script defer src="js/titles.js?v=20261231b"></script>
-<script defer src="js/core.js?v=20261231g"></script>
+<script defer src="js/core.js?v=20261231h"></script>
 <script defer src="js/match.js?v=20261231b"></script>
 <script defer src="js/photo.js?v=20261231b"></script>
 <script defer src="js/ocr.js?v=20261225l"></script>
