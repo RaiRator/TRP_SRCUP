@@ -379,8 +379,12 @@
   /* 새 메시지·요청 확인(가벼운 호출 1개)은 패널이 닫혀 있어도 5초마다, 목록은 열려 있으면 15초 / 닫혀 있으면 30초마다 */
   var listAt = 0;
   function tick() { ping().then(function () { if (ctx.ok) pull(true); listAt = Date.now(); }); }
+  /* 3분 넘게 아무 조작이 없으면 확인 간격을 3배로 늘려 서버 요청을 줄인다 (조작하면 바로 원래대로) */
+  var lastIn = Date.now(), qn = 0;
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) { window.addEventListener(ev, function () { lastIn = Date.now(); }, { passive: true, capture: true }); });
   function quick() {
     if (!ctx.ok || document.hidden) return;
+    if (Date.now() - lastIn > 180000 && !S.open && (++qn % 3)) return;
     if (Date.now() - listAt > (S.open ? 15000 : 30000)) { listAt = Date.now(); pull(S.open); return; }
     rpc('dm_unread').then(function (u) { var o = JSON.stringify(S.unread); S.unread = u || S.unread; notify(); if (JSON.stringify(S.unread) !== o) paint(); }).catch(function () {});
   }
