@@ -25,6 +25,11 @@
     })().catch(e => { sess = null; throw e; }));
   }
 
+  // 곡 이름 전용 인식 모델 (가타카나·히라가나·일본 한자를 추가로 학습한 것). 숫자 읽기용 rec.onnx 는 그대로 둔다.
+  let sessT = null;
+  function titleEngine() {
+    return sessT || (sessT = engine().then(async E => ({ det: E.det, rec: await ort.InferenceSession.create(MODELS + 'rec_title.onnx?v=1', { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }) })).catch(e => { sessT = null; throw e; }));
+  }
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   async function loadImage(file, MAXS) {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -196,7 +201,7 @@
 
   // ───── 곡 제목 읽기 (선곡 화면 사진 → 맨 윗줄 일본어 원제) ─────
   let KEYS = null;
-  function keys() { return KEYS || (KEYS = fetch(MODELS + 'keys.txt').then(r => { if (!r.ok) throw new Error('keys'); return r.text(); }).then(t => t.split('\n')).catch(e => { KEYS = null; throw e; })); }
+  function keys() { return KEYS || (KEYS = fetch(MODELS + 'keys_title.txt?v=1').then(r => { if (!r.ok) throw new Error('keys'); return r.text(); }).then(t => t.split('\n')).catch(e => { KEYS = null; throw e; })); }
   // 글자 영역 하나를 모든 글자(한자·가나·영문·숫자)로 읽기
   async function recogText(E, K, img, b, mode) {
     const x0 = Math.max(0, Math.trunc(b[0])), y0 = Math.max(0, Math.trunc(b[1])), x1 = Math.min(img.width, Math.trunc(b[2])), y1 = Math.min(img.height, Math.trunc(b[3]));
@@ -216,7 +221,7 @@
   }
   // 노란 테두리 박스(목록 화면) 또는 위쪽 제목칸(난이도 화면)을 찾아 그 안의 글자를 위에서부터 읽는다. 반환: { lines:[글자…], oni:숫자|null }
   async function titleRead(file) {
-    const E = await engine(), K = await keys(), img = await loadImage(file, 1920), W = img.width, H = img.height;
+    const E = await titleEngine(), K = await keys(), img = await loadImage(file, 1920), W = img.width, H = img.height;
     const px = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, cov = new Uint32Array(H);
     for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; if (r > 130 && g > 150 && b < 115 && g - b > 80 && g > r + 5 && Math.abs(r - g) < 70) n++; } cov[y] = n; }
     // 노란 행들을 연속 구간(틈 ≤14px)으로 묶고, 위·아래 테두리 쌍(간격 8~30% H) 중 합이 가장 큰 것을 선택 (무지개 버튼 연두색 오검출 방지)
@@ -246,7 +251,8 @@
     const rows = []; for (const b of raw) { const r = rows.find(r => Math.min(r[3], b[3]) - Math.max(r[1], b[1]) > 0.5 * Math.min(r[3] - r[1], b[3] - b[1])); if (r) { r[0] = Math.min(r[0], b[0]); r[1] = Math.min(r[1], b[1]); r[2] = Math.max(r[2], b[2]); r[3] = Math.max(r[3], b[3]); } else rows.push(b.slice()); }
     rows.sort((a, b) => a[1] - b[1]); rows.length = Math.min(rows.length, 3);
     window.SROcr && (window.SROcr._last = { top: top.slice(), ya, yb, W, H, raw: raw.map(b => b.slice()), rows: rows.map(b => b.slice()) });
-    const lines = []; for (const b of rows) { let t = (await recogText(E, K, tc, b)).trim(); try { const t2 = (await recogText(E, K, tc, b, 1)).trim(); if (t2.replace(/\s/g, '').length > t.replace(/\s/g, '').length) t = t2; } catch (_) {}
+    const lines = []; for (const b of rows) { const hh = b[3] - b[1], pb = [b[0] - hh * 0.25, b[1] - hh * 0.18, b[2] + hh * 0.25, b[3] + hh * 0.12];   // 상자가 글자에 딱 붙어 있어서 여백을 조금 줘야 잘 읽는다
+      let t = (await recogText(E, K, tc, pb)).trim(); try { const t2 = (await recogText(E, K, tc, pb, 1)).trim(); if (t2.replace(/\s/g, '').length > t.replace(/\s/g, '').length) t = t2; } catch (_) {}
       if (t.replace(/\s/g, '').length >= 2) lines.push(t); }
     // 오니 ★ 숫자: 난이도 영역에서 숫자 상자를 읽어 가장 오른쪽 1~10 값
     let oni = null;

@@ -4016,7 +4016,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         function ld(src) { return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
         var go = function () { SRFind.open({ songs: ((window.SR && SR.songs && SR.songs()) || []).map(function (x) { return { title: x.titleJp, title_ko: x.titleKr, title_en: x.titleEn, oni: x.oniLevel === '' ? null : +x.oniLevel }; }), onPick: function (c) { q.value = c.title || ''; q.dispatchEvent(new Event('input')); } }); };
         if (window.SRFind) return go();
-        ld('duel/js/ocr.js?v=20261231p').then(function () { return ld('duel/js/songfind.js?v=20261231p'); }).then(go).catch(function () { alert('불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+        ld('duel/js/ocr.js?v=20261231q').then(function () { return ld('duel/js/songfind.js?v=20261231p'); }).then(go).catch(function () { alert('불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
       };
       m.onclick = function (e) { if (e.target === m) closePick(); };
       setTimeout(function () { try { q.focus(); } catch (_) {} }, 50);
