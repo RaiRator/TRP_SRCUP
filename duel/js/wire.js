@@ -54,6 +54,7 @@ function wire(room, sl) {
   document.querySelectorAll('input[type=file]').forEach(i => { i.onclick = () => { pickHold = Date.now() + 180000; }; i.onchange = () => { pickHold = 0;
     const ord = i.id.replace('ph-', ''), lab = document.getElementById('fb-' + ord), nm = document.getElementById('fn-' + ord); let f = i.files[0];
     if (f) photoStale(f, ord).then(bad => { if (bad) { i.value = ''; i._up = null; if (lab) lab.classList.remove('has'); if (nm) nm.textContent = T('📷 결과 화면 사진 찍기 / 고르기'); fail(new Error(T('경기 시작 전에 찍은 사진이에요. 방금 플레이한 결과 화면을 직접 촬영해 주세요.'))); } });
+    if (f) setTimeout(() => { const tgt = document.getElementById('ok-' + ord) || document.getElementById('sc-' + ord) || document.querySelector('[data-sub="' + ord + '"]'); if (tgt && tgt.scrollIntoView) tgt.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
     if (lab) lab.classList.toggle('has', !!f); if (nm) nm.textContent = f ? T('✅ 사진 선택됨 · {0}', f.name.length > 22 ? f.name.slice(0, 10) + '…' + f.name.slice(-8) : f.name) : T('📷 결과 화면 사진 찍기 / 고르기');
   }; });
   document.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = async () => {
@@ -181,3 +182,16 @@ function wire(room, sl) {
   }
 }
 setInterval(tick, 1000);
+
+// 플레이 중 결과 제출 카드가 화면 밖이면 아래에 '결과 제출' 버튼을 띄워 바로 그 위치로 이동
+(function () {
+  const bar = document.createElement('button'); bar.id = 'subbar'; bar.type = 'button'; bar.hidden = true; bar.textContent = '📷 결과 사진·점수 제출하기 ↓';
+  document.body.appendChild(bar);
+  bar.onclick = () => { const b = document.querySelector('[data-sub]'); const t = b ? (b.closest('.card') || b) : null; if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  setInterval(() => {
+    const b = document.querySelector('[data-sub]'); let show = !!b;
+    if (b) { const r = b.getBoundingClientRect(); if (r.top < innerHeight - 40 && r.bottom > 60) show = false; }
+    if (document.querySelector('.modal-bg,.overlay,#sheet')) show = false;
+    bar.hidden = !show;
+  }, 700);
+})();

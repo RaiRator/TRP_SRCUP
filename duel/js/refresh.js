@@ -284,7 +284,7 @@ async function refreshRoom() {
         ? '<button id="again" class="btn-block">계속하기 (같은 방에서 이어서)</button><button id="closeroom" class="ghost btn-block">방 닫고 나가기</button><div class="mute" style="margin-top:8px">방을 닫으면 상대도 로비로 나갑니다.</div>'
         : '<div class="mute" style="margin:8px 0">방장이 계속할지 정하는 중입니다.</div>' + '<button id="byebye" class="ghost btn-block">나가기</button>') + '</div>';
     }
-    if (rounds.length) {
+    if (rounds.length && (room.status === 'done' || room.status === 'void')) { // 진행 중에는 지난 곡 기록을 숨겨 화면을 간결하게(종료 후에만 표시)
       h += '<h2>경기 기록</h2>' + rounds.map(s => {
         const meta = esc(T('{0}곡', s.ord)) + (s.picked_by ? ' · ' + esc(T('{0} 선곡', pname(s.picked_by))) : '');
         const got = players.map(p => ({ p, x: subs.find(y => y.ord === s.ord && y.profile_id === p.profile_id) }));
