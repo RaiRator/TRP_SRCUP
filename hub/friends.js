@@ -51,6 +51,8 @@
   var rp = null;
   function refreshTok() {
     if (rp) return rp; var x = sess(); if (!x || !x.s.refresh_token) return Promise.resolve(null);
+    /* supabase 라이브러리가 있는 화면은 그쪽이 갱신한다 (두 곳이 동시에 갱신하면 로그인이 풀리거나 멈출 수 있음) */
+    if (window.supabase && window.supabase.createClient) return Promise.resolve(null);
     /* supabase-js 와 같은 잠금을 써서, 두 곳이 동시에 갱신하다 로그인이 풀리는 일을 막는다 */
     function run() {
       var cur = token(); if (cur) return Promise.resolve(cur); // 잠금을 기다리는 사이 다른 쪽이 이미 갱신함
@@ -63,7 +65,7 @@
           try { localStorage.setItem(y.k, JSON.stringify(y.w ? { currentSession: s, expiresAt: s.expires_at } : s)); } catch (e) {} return n.access_token;
         });
     }
-    var job = (navigator.locks && navigator.locks.request) ? navigator.locks.request('lock:' + x.k, run) : run();
+    var job; if (navigator.locks && navigator.locks.request && window.AbortController) { var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 6000); job = navigator.locks.request('lock:' + x.k, { signal: ac.signal }, function () { clearTimeout(to); return run(); }); } else job = run();
     rp = Promise.resolve(job).then(function (t) { rp = null; return t; }, function () { rp = null; return null; });
     return rp;
   }
