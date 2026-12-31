@@ -51,13 +51,20 @@
   var rp = null;
   function refreshTok() {
     if (rp) return rp; var x = sess(); if (!x || !x.s.refresh_token) return Promise.resolve(null);
-    rp = fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ refresh_token: x.s.refresh_token }) })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (n) {
-        rp = null; if (!n || !n.access_token) return null;
-        var y = sess() || x; var s = y.s; s.access_token = n.access_token; if (n.refresh_token) s.refresh_token = n.refresh_token; s.expires_in = n.expires_in; s.expires_at = n.expires_at || (Math.floor(Date.now() / 1000) + (n.expires_in || 3600)); s.token_type = n.token_type || s.token_type; if (n.user) s.user = n.user;
-        try { localStorage.setItem(y.k, JSON.stringify(y.w ? { currentSession: s, expiresAt: s.expires_at } : s)); } catch (e) {} return n.access_token;
-      }).catch(function () { rp = null; return null; });
+    /* supabase-js 와 같은 잠금을 써서, 두 곳이 동시에 갱신하다 로그인이 풀리는 일을 막는다 */
+    function run() {
+      var cur = token(); if (cur) return Promise.resolve(cur); // 잠금을 기다리는 사이 다른 쪽이 이미 갱신함
+      var y0 = sess(); if (!y0 || !y0.s.refresh_token) return Promise.resolve(null);
+      return fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ refresh_token: y0.s.refresh_token }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (n) {
+          if (!n || !n.access_token) return null;
+          var y = sess() || y0; var s = y.s; s.access_token = n.access_token; if (n.refresh_token) s.refresh_token = n.refresh_token; s.expires_in = n.expires_in; s.expires_at = n.expires_at || (Math.floor(Date.now() / 1000) + (n.expires_in || 3600)); s.token_type = n.token_type || s.token_type; if (n.user) s.user = n.user;
+          try { localStorage.setItem(y.k, JSON.stringify(y.w ? { currentSession: s, expiresAt: s.expires_at } : s)); } catch (e) {} return n.access_token;
+        });
+    }
+    var job = (navigator.locks && navigator.locks.request) ? navigator.locks.request('lock:' + x.k, run) : run();
+    rp = Promise.resolve(job).then(function (t) { rp = null; return t; }, function () { rp = null; return null; });
     return rp;
   }
   function withTok() { var t = token(); if (t) return Promise.resolve(t); return refreshTok(); }
