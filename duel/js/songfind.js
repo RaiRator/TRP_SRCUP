@@ -3,7 +3,9 @@
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\u0000-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u00bf\u2000-\u206f\u3000-\u303f★☆]+/g, '');
-  const kan = s => (String(s || '').match(/[\u4e00-\u9fff]/g) || []).join('');
+  // 번체·간체·일본 신자체 차이(예: 德/徳, 錄/录/録)를 하나로 맞춰 한자끼리 비교
+  const VAR = { '德': '徳', '錄': '録', '录': '録', '统': '統', '學': '学', '圖': '図', '國': '国', '園': '園', '园': '園', '圜': '園', '圈': '園', '飛': '飛', '鳥': '鳥', '島': '鳥', '岛': '鳥', '為': '為', '为': '為', '傑': '傑', '梅': '梅', '龍': '竜', '龙': '竜', '戰': '戦', '战': '戦', '體': '体', '体': '体', '樂': '楽', '乐': '楽', '歲': '歳', '岁': '歳', '關': '関', '关': '関', '閉': '閉', '门': '門', '開': '開', '開': '開', '帶': '帯', '带': '帯', '會': '会', '会': '会', '傳': '伝', '传': '伝', '黑': '黒', '黒': '黒', '澤': '沢', '泽': '沢', '亂': '乱', '乱': '乱', '當': '当', '当': '当', '來': '来', '来': '来', '燈': '灯', '灯': '灯', '覺': '覚', '觉': '覚', '擊': '撃', '击': '撃', '聲': '声', '声': '声', '號': '号', '号': '号', '嶽': '岳', '鬱': '鬱', '郁': '鬱', '憂': '憂', '忧': '憂', '傷': '傷', '伤': '傷', '悲': '悲', '哀': '哀', '壞': '壊', '坏': '壊', '實': '実', '实': '実', '寫': '写', '写': '写', '氣': '気', '气': '気', '點': '点', '点': '点', '總': '総', '总': '総', '藝': '芸', '艺': '芸', '處': '処', '处': '処', '變': '変', '变': '変', '舊': '旧', '旧': '旧', '證': '証', '证': '証', '轉': '転', '转': '転', '遊': '遊', '游': '遊', '遲': '遅', '迟': '遅', '長': '長', '长': '長', '難': '難', '难': '難', '願': '願', '愿': '願', '鐵': '鉄', '铁': '鉄', '鋼': '鋼', '钢': '鋼' };
+  const kan = s => (String(s || '').match(/[\u4e00-\u9fff]/g) || []).map(c => VAR[c] || c).join('');
   // Ratcliff/Obershelp 유사도 (파이썬 difflib.SequenceMatcher.ratio 와 같은 방식)
   function matches(a, b) {
     if (!a.length || !b.length) return 0;
@@ -24,6 +26,8 @@
     for (const f of [s.title, s.title_en]) if (f) best = Math.max(best, ratio(t, norm(f)));
     const k1 = kan(text), k2 = kan(s.title);
     if (k1.length >= 2 && k2.length >= 2) best = Math.max(best, 0.9 * ratio(k1, k2));
+    // 읽은 줄에 DB 제목의 한자가 순서대로 대부분 들어 있으면(읽기에서 글자가 덧붙은 경우) 보조 점수
+    if (k2.length >= 4 && k1.length >= 3) { const c = matches(k1, k2) / k2.length; if (c >= 0.75) best = Math.max(best, 0.7 * c); }
     if (oni && s.oni && s.oni === oni) best += 0.06;
     return best;
   }
@@ -54,8 +58,9 @@
         const r = await Promise.race([SROcr.titleRead(f), new Promise((_, j) => setTimeout(() => j(new Error('시간이 너무 오래 걸려요. 다시 시도해 주세요.')), 60000))]);
         const cands = rank(songs, r.lines, r.oni);
         const seen = r.lines.length ? '<div class="mute" style="font-size:12px;margin-bottom:6px">읽은 글자: ' + esc(r.lines[0]) + '</div>' : '';
+        const weak = cands.length && cands[0].sc < 0.45;
         if (!cands.length) { R.innerHTML = seen + '<div>곡을 찾지 못했어요. 노란 테두리 안의 제목이 크게 보이게 다시 찍거나, 이름으로 검색해 주세요.</div>'; return; }
-        R.innerHTML = seen + '<div style="margin-bottom:6px">이 곡이 맞나요?</div>' + cands.map((c, i) => '<button class="ghost sfc" data-i="' + i + '" style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px"><b>' + esc(c.s.title) + '</b>' + (c.s.title_ko ? '<br><span class="mute" style="font-size:13px">' + esc(c.s.title_ko) + '</span>' : '') + '<span class="mute" style="font-size:12px"> · 오니 ★' + esc(c.s.oni == null ? '?' : c.s.oni) + (i === 0 && c.sc >= 0.6 ? ' · 유력' : '') + '</span></button>').join('');
+        R.innerHTML = seen + (weak ? '<div class="mute" style="margin-bottom:6px">확실한 후보가 없어요. 신곡이라 목록에 없을 수도 있어요. 비슷한 곡:</div>' : '<div style="margin-bottom:6px">이 곡이 맞나요?</div>') + cands.map((c, i) => '<button class="ghost sfc" data-i="' + i + '" style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px"><b>' + esc(c.s.title) + '</b>' + (c.s.title_ko ? '<br><span class="mute" style="font-size:13px">' + esc(c.s.title_ko) + '</span>' : '') + '<span class="mute" style="font-size:12px"> · 오니 ★' + esc(c.s.oni == null ? '?' : c.s.oni) + (i === 0 && c.sc >= 0.6 ? ' · 유력' : '') + '</span></button>').join('');
         R.querySelectorAll('.sfc').forEach(b => b.onclick = () => { const c = cands[+b.dataset.i]; close(); if (opt.onPick) opt.onPick(c.s); });
       } catch (err) { R.innerHTML = '<div style="color:#ff8a8a">' + esc(err.message || err) + '</div>'; }
       e.target.value = '';

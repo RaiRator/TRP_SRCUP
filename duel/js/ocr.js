@@ -84,6 +84,12 @@
     const nw = Math.min(320, Math.max(8, Math.ceil(48 * cw / ch))), rc = cv(nw, 48), rx = rc.getContext('2d', { willReadFrequently: true });
     rx.imageSmoothingQuality = 'high'; rx.drawImage(c, 0, 0, nw, 48);
     const d = rx.getImageData(0, 0, nw, 48).data, N = nw * 48, f = new Float32Array(3 * N);
+    if (mode === 1) {   // 초록 채널만 쓰고 대비를 늘려 (붉은 테두리 글자 vs 분홍 줄무늬 배경) 글자 윤곽을 또렷하게
+      const h = new Uint32Array(256); for (let i = 0; i < N; i++) h[d[i * 4 + 1]]++;
+      let a = 0, lo = 0, hi = 255; while (lo < 255 && (a += h[lo]) < N * 0.02) lo++; a = 0; while (hi > 0 && (a += h[hi]) < N * 0.3) hi--;
+      const sp = Math.max(30, hi - lo);
+      for (let i = 0; i < N; i++) { const v = Math.max(0, Math.min(255, (d[i * 4 + 1] - lo) * 255 / sp)); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; }
+    }
     for (let i = 0; i < N; i++) { f[i] = (d[i * 4 + 2] / 255 - 0.5) / 0.5; f[N + i] = (d[i * 4 + 1] / 255 - 0.5) / 0.5; f[2 * N + i] = (d[i * 4] / 255 - 0.5) / 0.5; }
     const out = await E.rec.run({ [E.rec.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, 48, nw]) });
     const o = out[E.rec.outputNames[0]], T = o.dims[1], V = o.dims[2], data = o.data; let s = '', last = -1;
@@ -192,7 +198,7 @@
   let KEYS = null;
   function keys() { return KEYS || (KEYS = fetch(MODELS + 'keys.txt').then(r => { if (!r.ok) throw new Error('keys'); return r.text(); }).then(t => t.split('\n')).catch(e => { KEYS = null; throw e; })); }
   // 글자 영역 하나를 모든 글자(한자·가나·영문·숫자)로 읽기
-  async function recogText(E, K, img, b) {
+  async function recogText(E, K, img, b, mode) {
     const x0 = Math.max(0, Math.trunc(b[0])), y0 = Math.max(0, Math.trunc(b[1])), x1 = Math.min(img.width, Math.trunc(b[2])), y1 = Math.min(img.height, Math.trunc(b[3]));
     const cw = x1 - x0, ch = y1 - y0; if (cw < 4 || ch < 4) return '';
     const c = cv(cw, ch); c.getContext('2d').drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
@@ -212,10 +218,20 @@
   async function titleRead(file) {
     const E = await engine(), K = await keys(), img = await loadImage(file, 1920), W = img.width, H = img.height;
     const px = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, cov = new Uint32Array(H);
-    for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; if (r > 170 && g > 200 && b < 90 && Math.abs(r - g) < 90) n++; } cov[y] = n; }
-    let ya = -1, yb = -1, cnt = 0; for (let y = 0; y < H; y++) if (cov[y] > W * 0.25) { if (ya < 0) ya = y; yb = y; cnt++; }
+    for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; if (r > 130 && g > 150 && b < 115 && g - b > 80 && g > r + 5 && Math.abs(r - g) < 70) n++; } cov[y] = n; }
+    // 노란 행들을 연속 구간(틈 ≤14px)으로 묶고, 위·아래 테두리 쌍(간격 8~30% H) 중 합이 가장 큰 것을 선택 (무지개 버튼 연두색 오검출 방지)
+    const runs = []; { let rs = -1, rl = -1, rn = 0; for (let y = 0; y <= H; y++) { const on = y < H && cov[y] > W * 0.15; if (on) { if (rs < 0) { rs = y; rn = 0; } rl = y; rn++; } else if (rs >= 0 && (y >= H || y - rl > 14)) { runs.push([rs, rl, rn]); rs = -1; } } }
+    let ya = -1, yb = -1, cnt = 0, bestN = 0;
+    for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) { const g = runs[j][0] - runs[i][1]; if (g < H * 0.08 || g > H * 0.3) continue; const n = runs[i][2] + runs[j][2]; if (n > bestN) { bestN = n; ya = runs[i][0]; yb = runs[j][1]; cnt = n; } }
+    if (ya < 0) for (const r of runs) if (r[2] > bestN) { bestN = r[2]; ya = r[0]; yb = r[1]; cnt = r[2]; }
     let top, bot;   // top: 제목 영역, bot: 난이도(★ 숫자) 영역
-    if (cnt > 40) { const h = yb - ya; top = [0, ya, W, ya + h * 0.55]; bot = [0, ya + h * 0.5, W, yb]; }
+    if (cnt > 30 && yb - ya > H * 0.08) {
+      const h = yb - ya, cc = new Uint32Array(W);   // 노란 테두리의 좌우 범위(양옆 플레이어 패널 제외)
+      for (let y = ya; y <= yb; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; if (r > 130 && g > 150 && b < 115 && g - b > 80 && g > r + 5 && Math.abs(r - g) < 70) cc[x]++; }
+      let xa = 0, xb = W - 1; while (xa < W && cc[xa] < h * 0.1) xa++; while (xb > xa && cc[xb] < h * 0.1) xb--;
+      const bw = xb - xa, ok = bw > W * 0.4, x0 = ok ? xa + bw * 0.13 : 0, x1 = ok ? xb - bw * 0.13 : W;
+      top = [x0, ya, x1, ya + h * 0.55]; bot = [x0, ya + h * 0.5, x1, yb];
+    }
     else {   // 난이도 선택 화면: 연보라색 제목 패널(가로로 넓은 띠)을 찾아 그 안을 읽는다. 못 찾으면 위쪽 45%
       const lc = new Uint32Array(H);
       for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2], d = b - g; if (b > 150 && r > 140 && g > 130 && d > 12 && d < 70 && b >= r - 5 && b - r < 50) n++; } lc[y] = n; }
@@ -225,11 +241,13 @@
       else { top = [0, 0, W, H * 0.45]; bot = [0, H * 0.4, W, H * 0.9]; }
     }
     const crop = (r) => { const x = Math.max(0, r[0]), y = Math.max(0, r[1]), w = Math.min(W, r[2]) - x, h = Math.min(H, r[3]) - y, k = r.k || 1, c = cv(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, x, y, w, h, 0, 0, c.width, c.height); return c; };
-    top.k = 1.6; const tc = crop(top), raw = (await detect(E, tc, [[0.3, 1]])).filter(b => (b[2] - b[0]) > 10 && (b[3] - b[1]) > 7).sort((a, b) => a[1] - b[1]);
+    top.k = 1.6; const tc = crop(top), raw = (await detect(E, tc, [[0.3, 1]])).filter(b => (b[2] - b[0]) > 10 && (b[3] - b[1]) > 7 && !((b[2] - b[0]) < (b[3] - b[1]) * 1.8 && b[0] < tc.width * 0.22)).sort((a, b) => a[1] - b[1]);
     // 같은 줄(세로로 많이 겹치는) 상자는 한 줄로 합쳐서, 위에서부터 최대 3줄
     const rows = []; for (const b of raw) { const r = rows.find(r => Math.min(r[3], b[3]) - Math.max(r[1], b[1]) > 0.5 * Math.min(r[3] - r[1], b[3] - b[1])); if (r) { r[0] = Math.min(r[0], b[0]); r[1] = Math.min(r[1], b[1]); r[2] = Math.max(r[2], b[2]); r[3] = Math.max(r[3], b[3]); } else rows.push(b.slice()); }
     rows.sort((a, b) => a[1] - b[1]); rows.length = Math.min(rows.length, 3);
-    const lines = []; for (const b of rows) { const t = (await recogText(E, K, tc, b)).trim(); if (t.replace(/\s/g, '').length >= 2) lines.push(t); }
+    window.SROcr && (window.SROcr._last = { top: top.slice(), ya, yb, W, H, raw: raw.map(b => b.slice()), rows: rows.map(b => b.slice()) });
+    const lines = []; for (const b of rows) { let t = (await recogText(E, K, tc, b)).trim(); try { const t2 = (await recogText(E, K, tc, b, 1)).trim(); if (t2.replace(/\s/g, '').length > t.replace(/\s/g, '').length) t = t2; } catch (_) {}
+      if (t.replace(/\s/g, '').length >= 2) lines.push(t); }
     // 오니 ★ 숫자: 난이도 영역에서 숫자 상자를 읽어 가장 오른쪽 1~10 값
     let oni = null;
     try {
