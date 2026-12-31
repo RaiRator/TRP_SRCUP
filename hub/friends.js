@@ -200,7 +200,7 @@
     box.className = (S.open ? 'open' : '') + (topmode ? ' topmode' : '');
     var bn = badgeN(), body = '';
     if (S.chat) {
-      body = '<div class="fr-hd"><button class="fr-ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b><button class="fr-ib" data-a="invite">' + T.invite + '</button></div><div class="fr-msgs" id="frmsgs">' + S.msgs.map(function (m) {
+      body = '<div class="fr-hd"><button class="fr-ib" data-a="back">‹ ' + T.back + '</button><b>' + esc(S.chat.name) + '</b>' + ((function () { var q = act(); return q.kind === 'room' && q.room; })() ? '<button class="fr-ib" data-a="invite">' + T.invite + '</button>' : '') + '</div><div class="fr-msgs" id="frmsgs">' + S.msgs.map(function (m) {
         var inner = esc(m.body); if (m.kind === 'invite' && m.room) inner += '<br><a href="' + esc(duel + 'index.html?room=' + encodeURIComponent(m.room)) + '">' + T.go + '</a>';
         return '<div class="fr-m' + (m.mine ? ' me' : '') + '" data-id="' + m.id + '">' + inner + '</div>';
       }).join('') + '</div><div class="fr-cin"><input id="frin" maxlength="500" placeholder="' + esc(T.ph) + '"><button class="fr-pb" data-a="send">' + T.send + '</button></div>';
@@ -332,7 +332,7 @@
     else if (a === 'set') { S.showSet = !S.showSet; if (S.showSet) rpc('user_blocks_list').then(function (b) { S.blocks = b || []; paint(); }).catch(function () {}); paint(); }
     else if (a === 'chat') openChat(id, el.dataset.name);
     else if (a === 'send') { var i = box.querySelector('#frin'), v = i && i.value.trim(); if (v) { i.value = ''; doSend('text', v); } }
-    else if (a === 'invite') { var ac = act(); doSend(ac.kind === 'room' && ac.room ? 'invite' : 'text', T.invite_msg, ac.kind === 'room' ? ac.room : null); }
+    else if (a === 'invite') { var ac = act(); if (!(ac.kind === 'room' && ac.room)) { toast(T.invited_need || '방에 들어가 있을 때만 쓸 수 있어요'); return; } S.invAt = S.invAt || {}; var ik = S.chat && S.chat.id, now = Date.now(); if (ik && S.invAt[ik] && now - S.invAt[ik] < 60000) { toast(T.invited); return; } if (ik) S.invAt[ik] = now; doSend('invite', T.invite_msg, ac.room); }
     else if (a === 'join') location.href = duel + 'index.html?room=' + encodeURIComponent(el.dataset.room);
     else if (a === 'add') rpc('friend_request', { p_to: id }).then(function (r) { toast(r === 'friend' ? T.now_fr : T.sent_req); pull(true); if (S.q) search(); }).catch(function (er) { toast(errMsg(er)); });
     else if (a === 'acc') rpc('friend_respond', { p_id: +el.dataset.fid, p_accept: true }).then(function () { toast(T.now_fr); pull(true); }).catch(function (er) { toast(errMsg(er)); });
