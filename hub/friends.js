@@ -57,7 +57,8 @@
     function run() {
       var cur = token(); if (cur) return Promise.resolve(cur); // 잠금을 기다리는 사이 다른 쪽이 이미 갱신함
       var y0 = sess(); if (!y0 || !y0.s.refresh_token) return Promise.resolve(null);
-      return fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ refresh_token: y0.s.refresh_token }) })
+      var fa = window.AbortController ? new AbortController() : null; if (fa) setTimeout(function () { fa.abort(); }, 8000);
+      return fetch(BASE + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', signal: fa ? fa.signal : undefined, headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ refresh_token: y0.s.refresh_token }) })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (n) {
           if (!n || !n.access_token) return null;
