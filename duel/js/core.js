@@ -56,7 +56,13 @@ const stepT = (p, name, ms) => { window.__bootStep = name; return Promise.race([
 async function boot() {
   try {
     try { const m = sessionStorage.getItem('duelMsg'); if (m) { sessionStorage.removeItem('duelMsg'); fail({ message: m }); } } catch (_) {}
-    const { data: { session } } = await stepT(sb.auth.getSession(), '로그인 정보 확인', 10000);
+    let session;
+    try { session = (await stepT(sb.auth.getSession(), '로그인 정보 확인', 8000)).data.session; }
+    catch (e) {
+      // 저장된 로그인 정보를 읽거나 갱신하다 멈춘 경우: 망가진 로그인 정보를 지우고 로그인 화면으로 보낸다(무한 로딩 방지).
+      try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+      window.__bootStep = ''; return renderLogin('로그인 정보를 확인하지 못해 초기화했어요. 다시 로그인해 주세요.');
+    }
     window.__bootStep = '';
     if (!session) return renderLogin();
     const u = session.user, meta = u.user_metadata || {};

@@ -21,6 +21,13 @@ window.DUEL_CONFIG = {
     S.createClient = function (url, key, opts) {
       opts = opts || {}; opts.auth = opts.auth || {};
       if (!opts.auth.lock && opts.auth.persistSession !== false) opts.auth.lock = lock;
+      // 응답 없는 요청이 끝없이 기다리지 않도록 모든 요청에 15초 제한
+      if (!opts.global) opts.global = {};
+      if (!opts.global.fetch && window.AbortController) opts.global.fetch = function (u, o) {
+        o = o || {}; if (o.signal) return fetch(u, o);
+        var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 15000);
+        o.signal = ac.signal; return fetch(u, o).finally(function () { clearTimeout(t); });
+      };
       return orig.call(S, url, key, opts);
     };
     S.__srLock = true;
