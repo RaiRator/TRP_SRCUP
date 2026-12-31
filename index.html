@@ -3647,33 +3647,8 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     els.settingsPanel.style.display = 'block';
   }
 
-  // ── 랜덤 뽑기 ────────────────────────────────────────────
-  let rolling = false;
-
-  function pickRandom() {
-    if (rolling) return;
-    const total = poolIndices(currentPoolMode).length;
-    if (total === 0) return;
-    // 도전(타이머)이 진행 중이면 포기할지 먼저 확인
-    if (window.SRDrill && !SRDrill.confirmAbandon()) return;
-
-    if (remainingIdx.length === 0) {
-      remainingIdx = poolIndices(currentPoolMode).slice();
-    }
-
-    rolling = true;
-    els.drumBtn.disabled = true;
-    els.drumBtn.classList.add('rolling');
-    els.drumBtnLabel.textContent = t('drum_btn_rolling');
-    els.drumHint.textContent = t('drum_hint_picking');
-
-    setTimeout(() => {
-      const pickPos = Math.floor(Math.random() * remainingIdx.length);
-      const songIdx = remainingIdx[pickPos];
-      remainingIdx.splice(pickPos, 1);
-
-      const song = allSongs[songIdx];
-      const diffInfo = resolveDrawnDifficulty(song, currentPoolMode);
+  // 뽑힌(또는 직접 고른) 곡을 화면에 보여주고 목표 뽑기까지 이어서 실행
+  function presentSong(song, diffInfo) {
 
       // 목표 뽑기가 참조할 난이도 정보 계산 (오니/우라 기준일 때만 유효).
       // 어려움(hard) 난이도로 뽑힌 경우, 단위도장 목표 체계와 성격이 달라 목표 뽑기를 비활성화한다.
@@ -3733,6 +3708,38 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         if (lastDrawnGoalContext && selectedUnitKey) rollGoal();
         else if (!selectedUnitKey) els.goalHint.textContent = SRDrill.needUnitText();
       }
+
+    renderPoolCount();
+    renderHistory();
+  }
+
+  // ── 랜덤 뽑기 ────────────────────────────────────────────
+  let rolling = false;
+
+  function pickRandom() {
+    if (rolling) return;
+    const total = poolIndices(currentPoolMode).length;
+    if (total === 0) return;
+    // 도전(타이머)이 진행 중이면 포기할지 먼저 확인
+    if (window.SRDrill && !SRDrill.confirmAbandon()) return;
+
+    if (remainingIdx.length === 0) {
+      remainingIdx = poolIndices(currentPoolMode).slice();
+    }
+
+    rolling = true;
+    els.drumBtn.disabled = true;
+    els.drumBtn.classList.add('rolling');
+    els.drumBtnLabel.textContent = t('drum_btn_rolling');
+    els.drumHint.textContent = t('drum_hint_picking');
+
+    setTimeout(() => {
+      const pickPos = Math.floor(Math.random() * remainingIdx.length);
+      const songIdx = remainingIdx[pickPos];
+      remainingIdx.splice(pickPos, 1);
+
+      const song = allSongs[songIdx];
+      presentSong(song, resolveDrawnDifficulty(song, currentPoolMode));
 
       renderPoolCount();
       renderHistory();
@@ -3831,6 +3838,14 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
   // drill.js 가 쓰는 연결 지점
   window.SR = {
     lang: () => currentLang,
+    songs: () => allSongs,
+    pickDirect: (songNo, diffKey) => {
+      const song = allSongs.find((x) => x.songNo === songNo); if (!song) return false;
+      if (window.SRDrill && !SRDrill.confirmAbandon()) return false;
+      const isU = diffKey === 'ura';
+      presentSong(song, isU ? { diffKey: 'ura', level: song.uraLevel, rank: song.uraRank } : { diffKey: 'oni', level: song.oniLevel, rank: song.oniRank });
+      return true;
+    },
     songTitle: (no) => { const s = allSongs.find((x) => x.songNo === no); return s ? (s.titleKr || s.titleJp) : ''; },
     refreshGoalBtn: () => {
       // 도전이 진행 중일 때는 목표 뽑기 버튼을 잠근다
@@ -3945,9 +3960,9 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
     var bar = document.getElementById('drillBar'), drum = document.getElementById('drumBtn'), sel = document.getElementById('unitSelect'), goal = document.getElementById('goalSection');
     if (!bar || !drum || !sel) return;
     var rows = [].slice.call(goal.querySelectorAll('.goal-unit-row'));
-    var D = { ko: ['기록 도전', '기록 도전', '그냥 뽑기', ['내 단위', '뽑기', '플레이', '결과 제출'], '먼저 내 단위를 골라 주세요', '단위 목록을 불러오는 중이에요. 잠시만요', '내 프로필에서 체급 확인'],
-              en: ['Record challenge', 'Challenge', 'Just draw', ['Rank', 'Draw', 'Play', 'Submit'], 'Pick your rank first', 'Loading rank list… one moment', 'Check my rank on profile'],
-              ja: ['記録チャレンジ', 'チャレンジ', 'ただ引く', ['段位', '引く', 'プレイ', '提出'], '先に段位を選んでください', '段位リストを読み込み中です', 'マイプロフィールで階級を確認'] };
+    var D = { ko: ['기록 도전', '랜덤 뽑기', '곡 직접 선택', ['내 단위', '뽑기', '플레이', '결과 제출'], '먼저 내 단위를 골라 주세요', '단위 목록을 불러오는 중이에요. 잠시만요', '내 프로필에서 체급 확인'],
+              en: ['Record challenge', 'Random draw', 'Pick a song', ['Rank', 'Draw', 'Play', 'Submit'], 'Pick your rank first', 'Loading rank list… one moment', 'Check my rank on profile'],
+              ja: ['記録チャレンジ', 'ランダム', '曲を選ぶ', ['段位', '引く', 'プレイ', '提出'], '先に段位を選んでください', '段位リストを読み込み中です', 'マイプロフィールで階級を確認'] };
     function t(i) { var l = 'ko'; try { l = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (_) {} return (D[l] || D.ko)[i]; }
     var card = document.createElement('div'); card.id = 'goalCard'; card.className = 'goal-card';
     var head = document.createElement('div'); head.className = 'gc-head';
@@ -3968,16 +3983,44 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       var st = t(3); [].forEach.call(steps.children, function (li, k) { li.textContent = st[k]; });
       var u = !!sel.value && !sel.disabled, ds = window.SRDrill && SRDrill.step ? SRDrill.step() : 0, now = ds >= 3 ? ds : (u ? 2 : 1);
       [].forEach.call(steps.children, function (li, k) { li.classList.toggle('done', now === 5 || k + 1 < now); li.classList.toggle('now', k + 1 === now && now !== 5); });
-      head.querySelector('#gcOn').classList.toggle('on', on()); head.querySelector('#gcOff').classList.toggle('on', !on());
+      head.querySelector('#gcOn').classList.toggle('on', !direct); head.querySelector('#gcOff').classList.toggle('on', direct);
     }
     function sync() { stage.classList.toggle('goal-on', on()); if (!on()) need.hidden = true; paint(); }
     function setMode(v) { if (cb && cb.checked !== v) { cb.checked = v; cb.dispatchEvent(new Event('change', { bubbles: true })); } sync(); }
-    head.querySelector('#gcOn').onclick = function () { setMode(true); };
-    head.querySelector('#gcOff').onclick = function () { setMode(false); };
+    var direct = false;
+    var PL = { ko: ['곡 이름 검색 (일본어·한국어)', '검색 결과가 없어요', '곡 목록을 불러오는 중이에요', '닫기', '오니', '우라'], en: ['Search a song', 'No results', 'Loading the song list…', 'Close', 'Oni', 'Ura'], ja: ['曲名で検索', '見つかりません', '曲リストを読み込み中です', '閉じる', '鬼', '裏'] };
+    function pl(i) { var l = 'ko'; try { l = localStorage.getItem('taikoRandom:lang') || 'ko'; } catch (_) {} return (PL[l] || PL.ko)[i]; }
+    function closePick() { var m = document.getElementById('srPick'); if (m) m.remove(); direct = false; paint(); }
+    function openPick() {
+      closePick(); direct = true; paint();
+      if (!document.getElementById('srPickCss')) { var st = document.createElement('style'); st.id = 'srPickCss'; st.textContent = '#srPick{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}#srPick .pk{width:100%;max-width:560px;height:82dvh;background:var(--bg-card,#12141E);border:1px solid var(--border,#262b44);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}#srPick .ph{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--border,#262b44)}#srPick input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--border,#262b44);background:var(--bg-surface,#0e1018);color:inherit;padding:0 14px;font-size:16px}#srPick .px{flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border,#262b44);background:transparent;color:inherit;font-weight:700}#srPick .pl{flex:1;overflow:auto;padding:6px 12px 20px}#srPick .pr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border,#262b44)}#srPick .pt{flex:1;min-width:0}#srPick .pt b{display:block;font-size:15px;word-break:break-all}#srPick .pt small{display:block;color:var(--text-dim,#8d97b5);font-size:12.5px;margin-top:2px}#srPick .pb{flex:none;min-width:58px;height:40px;border-radius:11px;border:1px solid var(--border,#262b44);background:var(--bg-surface,#1a1e33);color:inherit;font-weight:800;font-size:13px;line-height:1.1}#srPick .pb:active{background:var(--blue,#3da5e6);color:#fff}#srPick .pe{padding:30px 10px;text-align:center;color:var(--text-dim,#8d97b5)}'; document.head.appendChild(st); }
+      var m = document.createElement('div'); m.id = 'srPick';
+      m.innerHTML = '<div class="pk"><div class="ph"><input type="search" id="srPickQ" autocomplete="off" placeholder="' + pl(0) + '"><button type="button" class="px">' + pl(3) + '</button></div><div class="pl" id="srPickL"></div></div>';
+      document.body.appendChild(m);
+      var q = m.querySelector('#srPickQ'), list = m.querySelector('#srPickL');
+      function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function draw() {
+        var all = (window.SR && SR.songs && SR.songs()) || [];
+        if (!all.length) { list.innerHTML = '<div class="pe">' + pl(2) + '</div>'; return; }
+        var k = q.value.trim().toLowerCase(), r = all.filter(function (x) { return x.songNo && (x.oniLevel !== '' || (x.hasUra && x.uraLevel !== '')) && (!k || (x.titleJp + ' ' + x.titleKr + ' ' + x.titleEn).toLowerCase().indexOf(k) >= 0); }).slice(0, 40);
+        list.innerHTML = r.length ? r.map(function (x) {
+          return '<div class="pr"><div class="pt"><b>' + esc(x.titleJp) + '</b>' + (x.titleKr && x.titleKr !== x.titleJp ? '<small>' + esc(x.titleKr) + '</small>' : '') + '</div>' +
+            (x.oniLevel !== '' ? '<button type="button" class="pb" data-n="' + x.songNo + '" data-d="oni">' + pl(4) + '<br>★' + esc(x.oniLevel) + '</button>' : '') +
+            (x.hasUra && x.uraLevel !== '' ? '<button type="button" class="pb" data-n="' + x.songNo + '" data-d="ura">' + pl(5) + '<br>★' + esc(x.uraLevel) + '</button>' : '') + '</div>';
+        }).join('') : '<div class="pe">' + pl(1) + '</div>';
+      }
+      q.addEventListener('input', draw); draw();
+      list.addEventListener('click', function (e) { var b = e.target.closest('.pb'); if (!b) return; if (window.SR && SR.pickDirect && SR.pickDirect(+b.dataset.n, b.dataset.d)) { m.remove(); paint(); } });
+      m.querySelector('.px').onclick = closePick; m.onclick = function (e) { if (e.target === m) closePick(); };
+      setTimeout(function () { try { q.focus(); } catch (_) {} }, 50);
+      if (!((window.SR && SR.songs && SR.songs()) || []).length) { var iv = setInterval(function () { if (!document.getElementById('srPick')) return clearInterval(iv); if (SR.songs().length) { clearInterval(iv); draw(); } }, 600); }
+    }
+    head.querySelector('#gcOn').onclick = function () { setMode(true); closePick(); };
+    head.querySelector('#gcOff').onclick = function () { setMode(true); openPick(); };
     if (cb) cb.addEventListener('change', sync);
     document.addEventListener('sr:drill', paint); document.addEventListener('change', function () { setTimeout(paint, 0); }); document.addEventListener('input', function (e) { if (e.target && /^dr/.test(e.target.id || '')) paint(); });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.lang-btn')) setTimeout(paint, 60); });
-    sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
+    setMode(true); sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
     sel.addEventListener('change', function () { if (sel.value) need.hidden = true; paint(); });
     new MutationObserver(paint).observe(sel, { childList: true, attributes: true });
     document.addEventListener('click', function (e) {
