@@ -34,7 +34,7 @@
   }
 
   // 글자 영역 찾기 (DB 후처리: 임계값 → 팽창 → 연결 덩어리 → 바깥 여백)
-  async function detect(E, img) {
+  async function detect(E, img, cfgs) {
     const h = img.height, w = img.width, H = Math.max(32, Math.round(h / 32) * 32), W = Math.max(32, Math.round(w / 32) * 32);
     const rc = cv(W, H), rx = rc.getContext('2d', { willReadFrequently: true }); rx.imageSmoothingQuality = 'high'; rx.drawImage(img, 0, 0, W, H);
     const d = rx.getImageData(0, 0, W, H).data, f = new Float32Array(3 * H * W), mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], N = H * W;
@@ -45,7 +45,7 @@
     const p = out[E.det.outputNames[0]].data;
     // 같은 확률 지도에서 설정을 달리해 여러 번 뽑는다: 세로로 붙은 작은 숫자(가·불가)가 한 상자로 합쳐지는 것을 막기 위해 팽창 없는 판도 함께 쓴다.
     const all = [];
-    for (const [thr, dil] of [[0.3, 1], [0.3, 0], [0.2, 0]]) {
+    for (const [thr, dil] of (cfgs || [[0.3, 1], [0.3, 0], [0.2, 0]])) {
       const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = p[i] > thr ? 1 : 0;
       let dm = m;
       if (dil) { dm = new Uint8Array(N); // 2x2 팽창
@@ -187,8 +187,53 @@
     return found.size === 1 ? [...found.values()][0] : null;
   }
 
+
+  // ───── 곡 제목 읽기 (선곡 화면 사진 → 맨 윗줄 일본어 원제) ─────
+  let KEYS = null;
+  function keys() { return KEYS || (KEYS = fetch(MODELS + 'keys.txt').then(r => { if (!r.ok) throw new Error('keys'); return r.text(); }).then(t => t.split('\n')).catch(e => { KEYS = null; throw e; })); }
+  // 글자 영역 하나를 모든 글자(한자·가나·영문·숫자)로 읽기
+  async function recogText(E, K, img, b) {
+    const x0 = Math.max(0, Math.trunc(b[0])), y0 = Math.max(0, Math.trunc(b[1])), x1 = Math.min(img.width, Math.trunc(b[2])), y1 = Math.min(img.height, Math.trunc(b[3]));
+    const cw = x1 - x0, ch = y1 - y0; if (cw < 4 || ch < 4) return '';
+    const c = cv(cw, ch); c.getContext('2d').drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+    const nw = Math.min(1200, Math.max(16, Math.ceil(48 * cw / ch))), rc = cv(nw, 48), rx = rc.getContext('2d', { willReadFrequently: true });
+    rx.imageSmoothingQuality = 'high'; rx.drawImage(c, 0, 0, nw, 48);
+    const d = rx.getImageData(0, 0, nw, 48).data, N = nw * 48, f = new Float32Array(3 * N);
+    for (let i = 0; i < N; i++) { f[i] = (d[i * 4 + 2] / 255 - 0.5) / 0.5; f[N + i] = (d[i * 4 + 1] / 255 - 0.5) / 0.5; f[2 * N + i] = (d[i * 4] / 255 - 0.5) / 0.5; }
+    const out = await E.rec.run({ [E.rec.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, 48, nw]) });
+    const o = out[E.rec.outputNames[0]], T = o.dims[1], V = o.dims[2], data = o.data; let s = '', last = -1;
+    for (let t = 0; t < T; t++) {
+      let bi = 0, bv = -Infinity; for (let k = 0; k < V; k++) { const v = data[t * V + k]; if (v > bv) { bv = v; bi = k; } }
+      if (bi !== last && bi !== 0) s += bi <= K.length ? K[bi - 1] : ' '; last = bi;
+    }
+    return s;
+  }
+  // 노란 테두리 박스(목록 화면) 또는 위쪽 제목칸(난이도 화면)을 찾아 그 안의 글자를 위에서부터 읽는다. 반환: { lines:[글자…], oni:숫자|null }
+  async function titleRead(file) {
+    const E = await engine(), K = await keys(), img = await loadImage(file, 1920), W = img.width, H = img.height;
+    const px = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, cov = new Uint32Array(H);
+    for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; if (r > 170 && g > 200 && b < 90 && Math.abs(r - g) < 90) n++; } cov[y] = n; }
+    let ya = -1, yb = -1, cnt = 0; for (let y = 0; y < H; y++) if (cov[y] > W * 0.25) { if (ya < 0) ya = y; yb = y; cnt++; }
+    let top, bot;   // top: 제목 영역, bot: 난이도(★ 숫자) 영역
+    if (cnt > 40) { const h = yb - ya; top = [0, ya, W, ya + h * 0.55]; bot = [0, ya + h * 0.5, W, yb]; }
+    else { top = [0, 0, W, H * 0.45]; bot = [0, H * 0.4, W, H * 0.9]; }
+    const crop = (r) => { const x = Math.max(0, r[0]), y = Math.max(0, r[1]), w = Math.min(W, r[2]) - x, h = Math.min(H, r[3]) - y, k = r.k || 1, c = cv(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, x, y, w, h, 0, 0, c.width, c.height); return c; };
+    top.k = 1.6; const tc = crop(top), raw = (await detect(E, tc, [[0.3, 1]])).filter(b => (b[2] - b[0]) > 10 && (b[3] - b[1]) > 7).sort((a, b) => a[1] - b[1]);
+    // 같은 줄(세로로 많이 겹치는) 상자는 한 줄로 합쳐서, 위에서부터 최대 3줄
+    const rows = []; for (const b of raw) { const r = rows.find(r => Math.min(r[3], b[3]) - Math.max(r[1], b[1]) > 0.5 * Math.min(r[3] - r[1], b[3] - b[1])); if (r) { r[0] = Math.min(r[0], b[0]); r[1] = Math.min(r[1], b[1]); r[2] = Math.max(r[2], b[2]); r[3] = Math.max(r[3], b[3]); } else rows.push(b.slice()); }
+    rows.sort((a, b) => a[1] - b[1]); rows.length = Math.min(rows.length, 3);
+    const lines = []; for (const b of rows) { const t = (await recogText(E, K, tc, b)).trim(); if (t.replace(/\s/g, '').length >= 2) lines.push(t); }
+    // 오니 ★ 숫자: 난이도 영역에서 숫자 상자를 읽어 가장 오른쪽 1~10 값
+    let oni = null;
+    try {
+      const bc = crop(bot), bb = (await detect(E, bc)).filter(b => (b[3] - b[1]) > 10 && (b[2] - b[0]) < (b[3] - b[1]) * 3.2); let bx = -1;
+      for (const b of bb) { const t = await recog(E, bc, b); const n = +t; if (t && n >= 1 && n <= 10 && b[0] > bx) { bx = b[0]; oni = n; } }
+    } catch (_) {}
+    return { lines, oni };
+  }
+
   window.SROcr = {
-    read, _findTriple: findTriple,
+    read, _findTriple: findTriple, titleRead,
     // 사진만으로 가·불가를 읽는다. 노트 수와 맞는 한 가지 조합이 있을 때만 값을 돌려주고, 아니면 null.
     auto: function (file, notes) {
       return Promise.race([(async () => {

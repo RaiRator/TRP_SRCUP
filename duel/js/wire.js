@@ -100,6 +100,11 @@ function wire(room, sl) {
     } catch (e) { r.disabled = false; fail(e); }
   };
   const qi = q('#q');
+  if (qi && window.SRFind && !(qi.previousElementSibling && qi.previousElementSibling.id === 'qcam')) {
+    const cb = document.createElement('button'); cb.id = 'qcam'; cb.type = 'button'; cb.className = 'ghost btn-block'; cb.style.cssText = 'margin-top:10px'; cb.textContent = '📷 사진으로 곡 찾기';
+    cb.onclick = () => SRFind.open({ songs: [...songs.values()], onPick: s => { qi.value = s.title || ''; qi.dispatchEvent(new Event('input', { bubbles: true })); try { qi.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} } });
+    qi.parentNode.insertBefore(cb, qi);
+  }
   if (qi) {
     // 곡 고르기: 수록 환경 필터(없는 곡 방지) + 이름 검색 + 서열표 둘러보기
     const PLAT = [['NAC', '아케이드'], ['DF', '콘솔 (동더풀)'], ['NS2', '스위치2']], RK = ['졸업+', '졸업', '최상+', '최상', '상', '중상', '중', '중하', '하', '개인차', '등급없음'];
