@@ -3995,7 +3995,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       closePick(); direct = true; paint();
       if (!document.getElementById('srPickCss')) { var st = document.createElement('style'); st.id = 'srPickCss'; st.textContent = '#srPick{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}#srPick .pk{width:100%;max-width:560px;height:82dvh;background:var(--bg-card,#12141E);border:1px solid var(--border,#262b44);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}#srPick .ph{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--border,#262b44)}#srPick input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--border,#262b44);background:var(--bg-surface,#0e1018);color:inherit;padding:0 14px;font-size:16px}#srPick .px{flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border,#262b44);background:transparent;color:inherit;font-weight:700}#srPick .pl{flex:1;overflow:auto;padding:6px 12px 20px}#srPick .pr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border,#262b44)}#srPick .pt{flex:1;min-width:0}#srPick .pt b{display:block;font-size:15px;word-break:break-all}#srPick .pt small{display:block;color:var(--text-dim,#8d97b5);font-size:12.5px;margin-top:2px}#srPick .pb{flex:none;min-width:58px;height:40px;border-radius:11px;border:1px solid var(--border,#262b44);background:var(--bg-surface,#1a1e33);color:inherit;font-weight:800;font-size:13px;line-height:1.1}#srPick .pb:active{background:var(--blue,#3da5e6);color:#fff}#srPick .pe{padding:30px 10px;text-align:center;color:var(--text-dim,#8d97b5)}'; document.head.appendChild(st); }
       var m = document.createElement('div'); m.id = 'srPick';
-      m.innerHTML = '<div class="pk"><div class="ph"><input type="search" id="srPickQ" autocomplete="off" placeholder="' + pl(0) + '"><button type="button" class="px">' + pl(3) + '</button></div><div class="pl" id="srPickL"></div></div>';
+      m.innerHTML = '<div class="pk"><div class="ph"><input type="search" id="srPickQ" autocomplete="off" placeholder="' + pl(0) + '"><button type="button" class="px" id="srPickCam" aria-label="photo">📷</button><button type="button" class="px" id="srPickX">' + pl(3) + '</button></div><div class="pl" id="srPickL"></div></div>';
       document.body.appendChild(m);
       var q = m.querySelector('#srPickQ'), list = m.querySelector('#srPickL');
       function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -4011,7 +4011,14 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       }
       q.addEventListener('input', draw); draw();
       list.addEventListener('click', function (e) { var b = e.target.closest('.pb'); if (!b) return; if (window.SR && SR.pickDirect && SR.pickDirect(+b.dataset.n, b.dataset.d)) { m.remove(); paint(); } });
-      m.querySelector('.px').onclick = closePick; m.onclick = function (e) { if (e.target === m) closePick(); };
+      m.querySelector('#srPickX').onclick = closePick;
+      m.querySelector('#srPickCam').onclick = function () {   // 선곡 화면 사진으로 곡 찾기 (읽기 기능은 처음 누를 때 불러온다)
+        function ld(src) { return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+        var go = function () { SRFind.open({ songs: ((window.SR && SR.songs && SR.songs()) || []).map(function (x) { return { title: x.titleJp, title_ko: x.titleKr, title_en: x.titleEn, oni: x.oniLevel === '' ? null : +x.oniLevel }; }), onPick: function (c) { q.value = c.title || ''; q.dispatchEvent(new Event('input')); } }); };
+        if (window.SRFind) return go();
+        ld('duel/js/ocr.js?v=20261231o').then(function () { return ld('duel/js/songfind.js?v=20261231o'); }).then(go).catch(function () { alert('불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+      };
+      m.onclick = function (e) { if (e.target === m) closePick(); };
       setTimeout(function () { try { q.focus(); } catch (_) {} }, 50);
       if (!((window.SR && SR.songs && SR.songs()) || []).length) { var iv = setInterval(function () { if (!document.getElementById('srPick')) return clearInterval(iv); if (SR.songs().length) { clearInterval(iv); draw(); } }, 600); }
     }

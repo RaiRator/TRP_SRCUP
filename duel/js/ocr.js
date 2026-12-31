@@ -216,7 +216,14 @@
     let ya = -1, yb = -1, cnt = 0; for (let y = 0; y < H; y++) if (cov[y] > W * 0.25) { if (ya < 0) ya = y; yb = y; cnt++; }
     let top, bot;   // top: 제목 영역, bot: 난이도(★ 숫자) 영역
     if (cnt > 40) { const h = yb - ya; top = [0, ya, W, ya + h * 0.55]; bot = [0, ya + h * 0.5, W, yb]; }
-    else { top = [0, 0, W, H * 0.45]; bot = [0, H * 0.4, W, H * 0.9]; }
+    else {   // 난이도 선택 화면: 연보라색 제목 패널(가로로 넓은 띠)을 찾아 그 안을 읽는다. 못 찾으면 위쪽 45%
+      const lc = new Uint32Array(H);
+      for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2], d = b - g; if (b > 150 && r > 140 && g > 130 && d > 12 && d < 70 && b >= r - 5 && b - r < 50) n++; } lc[y] = n; }
+      let s0 = -1, e0 = -1, last = -1;
+      for (let y = 0; y < H; y++) { if (lc[y] > W * 0.35) { if (s0 < 0) s0 = y; else if (y - last > 45) { if (last - s0 > 50) break; s0 = y; } last = y; } }
+      if (s0 >= 0 && last - s0 > 50) { e0 = last; top = [0, Math.max(0, s0 - 6), W, Math.min(H, e0 + 6)]; bot = [0, e0, W, Math.min(H, e0 + H * 0.5)]; }
+      else { top = [0, 0, W, H * 0.45]; bot = [0, H * 0.4, W, H * 0.9]; }
+    }
     const crop = (r) => { const x = Math.max(0, r[0]), y = Math.max(0, r[1]), w = Math.min(W, r[2]) - x, h = Math.min(H, r[3]) - y, k = r.k || 1, c = cv(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, x, y, w, h, 0, 0, c.width, c.height); return c; };
     top.k = 1.6; const tc = crop(top), raw = (await detect(E, tc, [[0.3, 1]])).filter(b => (b[2] - b[0]) > 10 && (b[3] - b[1]) > 7).sort((a, b) => a[1] - b[1]);
     // 같은 줄(세로로 많이 겹치는) 상자는 한 줄로 합쳐서, 위에서부터 최대 3줄

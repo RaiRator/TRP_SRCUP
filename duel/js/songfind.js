@@ -41,12 +41,12 @@
 
   function open(opt) {
     const songs = opt.songs || [];
-    const m = document.createElement('div'); m.className = 'modal-bg sfmodal'; m.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px';
-    m.innerHTML = '<div class="rbox" style="max-width:420px;width:100%;max-height:88dvh;overflow:auto"><b>사진으로 곡 찾기</b><p class="mute" style="margin:6px 0 10px;font-size:13px">선곡 화면에서 곡을 고른 채로, 노란 테두리의 곡 이름이 잘 보이게 찍어 주세요. 사진은 폰 안에서만 처리돼요.</p><label class="filebtn" style="display:block"><span class="sfn">📷 사진 찍기 / 고르기</span><input type="file" accept="image/*" class="sff"></label><div class="sfr" style="margin-top:12px"></div><button class="ghost sfx" style="margin-top:10px;width:100%">닫기</button></div>';
+    const m = document.createElement('div'); m.className = 'modal-bg sfmodal'; m.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px';
+    m.innerHTML = '<div class="rbox" style="max-width:420px;width:100%;max-height:88dvh;overflow:auto"><b>사진으로 곡 찾기</b><p class="mute" style="margin:6px 0 10px;font-size:13px">선곡 화면에서 곡을 고른 채로, 노란 테두리의 곡 이름이 잘 보이게 찍어 주세요. 사진은 폰 안에서만 처리돼요.</p><div style="display:flex;gap:8px"><label class="filebtn" style="flex:1;margin:0;text-align:center"><span>📷 카메라로 찍기</span><input type="file" accept="image/*" capture="environment" class="sff sfcam"></label><label class="filebtn" style="flex:1;margin:0;text-align:center"><span>🖼️ 갤러리</span><input type="file" accept="image/*" class="sff"></label></div><div class="sfr" style="margin-top:12px"></div><button class="ghost sfx" style="margin-top:10px;width:100%">닫기</button></div>';
     document.body.appendChild(m);
     const R = m.querySelector('.sfr'), close = () => m.remove();
     m.querySelector('.sfx').onclick = close; m.addEventListener('click', e => { if (e.target === m) close(); });
-    m.querySelector('.sff').onchange = async e => {
+    const onFile = async e => {
       const f = e.target.files[0]; if (!f) return;
       R.innerHTML = '<div class="mute">곡 이름을 읽는 중… (처음 한 번은 읽기 모델을 내려받느라 조금 걸려요)</div>';
       try {
@@ -60,6 +60,7 @@
       } catch (err) { R.innerHTML = '<div style="color:#ff8a8a">' + esc(err.message || err) + '</div>'; }
       e.target.value = '';
     };
+    m.querySelectorAll('.sff').forEach(i => { i.onchange = onFile; });
   }
   window.SRFind = { open, rank };
 })();
