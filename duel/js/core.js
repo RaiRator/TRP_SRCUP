@@ -60,9 +60,14 @@ async function boot() {
     const u = session.user, meta = u.user_metadata || {};
     if (C.USE_VERIFY_FUNCTION) {
       if (sessionStorage.getItem('guildOk') !== '1') {
-        if (!session.provider_token) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
-        const r = await sb.functions.invoke('verify-guild', { body: { provider_token: session.provider_token } });
-        if (r.error) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
+        if (!session.provider_token) {
+          // 로그인 직후가 아니면(토큰 갱신·새 탭·브라우저 재시작) 디스코드 토큰이 없다. 이미 가입 확인이 끝난 계정(프로필 있음)이면 그대로 이용하게 해서 로그인이 반복되지 않게 한다.
+          const pr0 = await sb.from('profiles').select('id').eq('id', u.id).maybeSingle();
+          if (!pr0.data) { await sb.auth.signOut(); return renderLogin('다시 로그인해 주세요.'); }
+        } else {
+          const r = await sb.functions.invoke('verify-guild', { body: { provider_token: session.provider_token } });
+          if (r.error) { await sb.auth.signOut(); return renderLogin('SR컵 디스코드 서버 멤버만 이용할 수 있습니다.'); }
+        }
         sessionStorage.setItem('guildOk', '1');
       }
       const pr = await sb.from('profiles').select('*').eq('id', u.id).single();
