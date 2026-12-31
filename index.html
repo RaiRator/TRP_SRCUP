@@ -1307,7 +1307,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
 <script src="duel/config.js"></script>
 <script src="duel/js/ocr.js?v=20261225l"></script>
 <script src="duel/js/grades.js"></script>
-<script src="drill.js?v=20261229a" charset="utf-8"></script>
+<script src="drill.js?v=20261231c" charset="utf-8"></script>
 <script>
 (function () {
   'use strict';
@@ -1432,6 +1432,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       goal_pass_normal: '적합격',
       goal_pass_gold: '금합격',
       goal_hint_default: '곡을 먼저 뽑으면 그 곡 난이도에 맞는 목표를 뽑을 수 있습니다.',
+      goal_hint_unranked: '서열표에 없는 곡이라 클리어가 목표예요. 결과 기록은 그대로 반영돼요.',
       goal_hint_choose_unit: '먼저 "내 단위"를 선택해주세요.',
       goal_hint_ready: '방금 뽑힌 곡 난이도에 맞는 목표를 뽑아보세요.',
       goal_hint_hard_unsupported: '어려움 난이도는 목표 뽑기를 지원하지 않습니다. 오니/우라 풀에서 뽑아주세요.',
@@ -1568,6 +1569,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       goal_pass_normal: 'Red Pass',
       goal_pass_gold: 'Gold Pass',
       goal_hint_default: 'Draw a song first to get a goal matching its difficulty.',
+      goal_hint_unranked: 'This song is not on the rank table, so the goal is just to clear it. Your result is still recorded.',
       goal_hint_choose_unit: 'Please select "My Rank" first.',
       goal_hint_ready: 'Draw a goal that matches the difficulty of the song you just drew.',
       goal_hint_hard_unsupported: 'Goal draws are not supported for Hard difficulty. Please draw from the Oni/Ura pool.',
@@ -1704,6 +1706,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       goal_pass_normal: '赤合格',
       goal_pass_gold: '金合格',
       goal_hint_default: '先に曲を引くと、その曲の難易度に合った目標を引けます。',
+      goal_hint_unranked: '序列表にない曲なので、クリアが目標です。結果の記録はそのまま反映されます。',
       goal_hint_choose_unit: 'まず「自分の段位」を選択してください。',
       goal_hint_ready: '今引いた曲の難易度に合った目標を引いてみましょう。',
       goal_hint_hard_unsupported: 'むずかしい難易度は目標抽選に対応していません。表/裏プールから引いてください。',
@@ -2549,12 +2552,12 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
   function rollGoal() {
     if (!lastDrawnGoalContext || !selectedUnitKey) return;
     const [unitType, unitName] = selectedUnitKey.split(':');
-    const { songLevel, songGrade } = lastDrawnGoalContext;
+    const { songLevel, songGrade, unranked } = lastDrawnGoalContext;
 
     // 진행 중인 도전이 있으면 목표를 다시 뽑을 수 없다 (쉬운 목표가 나올 때까지 다시 뽑기 방지)
     if (window.SRDrill && SRDrill.running()) return;
 
-    const situation = classifySongAgainstUnit(unitType, unitName, songLevel, songGrade);
+    const situation = unranked ? 'clear' : classifySongAgainstUnit(unitType, unitName, songLevel, songGrade);
     const timerMin = (window.SRDrill && SRDrill.timer()) || 12;
     const playTier = timerMin <= 6 ? 'hard' : 'mid';
     let goalInfo = null; // 도전 기록으로 넘길 목표 정보
@@ -2573,7 +2576,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       els.goalClearValue.textContent = t('goal_clear_label_clear');
       markGoalItemStyle(els.goalMissValue, null);
       markGoalItemStyle(els.goalClearValue, null);
-      els.goalHint.textContent = t('goal_hint_clear', situationLabel('clear'));
+      els.goalHint.textContent = unranked ? t('goal_hint_unranked') : t('goal_hint_clear', situationLabel('clear'));
       goalInfo = { kind: 'clear', miss: null, bad: null, tier: null };
     } else {
       const range = computeGoalRange(unitType, unitName, situation);
@@ -3683,15 +3686,12 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
         const n = Number(diffInfo.level);
         const grade = diffInfo.rank || null;
         const isNineOrTen = Number.isFinite(n) && (n === 9 || n === 10);
-        if (isNineOrTen && (grade === '개인차' || !grade)) {
-          lastDrawnGoalContext = null;
-          goalDisableReason = 'personal_or_empty';
-        } else {
-          lastDrawnGoalContext = {
-            songLevel: Number.isFinite(n) ? n : 0, songGrade: grade,
-            songNo: song.songNo, diff: diffInfo.diffKey, title: song.titleKr || song.titleJp,
-          };
-        }
+        // 서열표에 없는 곡(개인차/등급 없음)도 목표는 뽑는다: 기준이 없으니 "클리어"가 목표
+        lastDrawnGoalContext = {
+          songLevel: Number.isFinite(n) ? n : 0, songGrade: grade,
+          songNo: song.songNo, diff: diffInfo.diffKey, title: song.titleKr || song.titleJp,
+          unranked: !!(isNineOrTen && (grade === '개인차' || !grade)),
+        };
       }
 
       history.unshift({
