@@ -10,7 +10,7 @@ function wire(room, sl) {
   document.querySelectorAll('[data-sendspec]').forEach(b => b.onclick = () => rpc('send_to_spectate', { p_room: roomId, p_target: b.dataset.sendspec }));
   document.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => rpc('kick_player', { p_room: roomId, p_target: b.dataset.kick }));
   const rj = q('#rejoin'); if (rj) rj.onclick = async () => { try { const pw = rj.dataset.locked === '1' ? await askText(T('비밀번호를 입력하세요'), T('비밀번호')) : null; if (rj.dataset.locked === '1' && pw === null) return; const { error } = await sb.rpc('join_room', { p_room: roomId, p_password: pw, p_spectate: rj.dataset.spec === '1' }); if (error) throw error; $app.dataset.sig = ''; refreshRoom(); } catch (e) { fail(e); } };
-  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm(T('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?'))) return; try { const lr = await sb.rpc('leave_room', { p_room: roomId }); if (lr.error) throw lr.error; await dsync(true); location.href = location.pathname; } catch (e) { fail(e); } };
+  const lv = q('#leave'); if (lv) lv.onclick = async () => { if (lv.dataset.warn === '1' && !confirm(T('나가면 바로 아래 번호의 참가자가 방장이 됩니다. 나갈까요?'))) { window._leaveTo = null; return; } try { const lr = await sb.rpc('leave_room', { p_room: roomId }); if (lr.error) throw lr.error; await dsync(true); const to = window._leaveTo; window._leaveTo = null; location.href = to || location.pathname; } catch (e) { window._leaveTo = null; fail(e); } };
   document.querySelectorAll('[data-keep-radio]').forEach(i => i.onchange = () => { draft[i.name] = i.value; });
   bindFilter();
   const rb = q('#repbtn'); if (rb) rb.onclick = () => { const rc = q('.repcard'); if (rc) rc.open = true; };
@@ -199,4 +199,14 @@ setInterval(tick, 1000);
     if (document.querySelector('.modal-bg,.overlay,#sheet')) show = false;
     bar.hidden = !show;
   }, 700);
+})();
+
+// 로고를 눌러 허브로 가면 방에서도 나간다 (하단 탭 등 다른 이동은 방에 남음)
+(function () {
+  if (window._logoLeave) return; window._logoLeave = 1;
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest && e.target.closest('#brandlogo'); if (!a) return;
+    const lv = document.getElementById('leave'); if (!lv) return;
+    e.preventDefault(); window._leaveTo = a.getAttribute('href') || '../hub/'; lv.click();
+  }, true);
 })();

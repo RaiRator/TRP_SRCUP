@@ -358,5 +358,5 @@ document.getElementById('g-3').href = SRCUP.sites.duel + 'player.html?id=me';
   fetch(C.SUPABASE_URL + '/rest/v1/rpc/hub_stats', { method: 'POST', headers: { apikey: C.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + C.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (!d || typeof d !== 'object') return; show(d); try { sessionStorage.setItem('srHubStats', JSON.stringify({ t: Date.now(), d })); } catch (_) {} }).catch(() => {});
 })();
-</script><script src="./nav.js?v=20261231f"></script>
+</script><script src="./nav.js?v=20261231g"></script>
 </body></html>

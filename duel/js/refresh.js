@@ -322,8 +322,22 @@ async function refreshRoom() {
       wire(room, sl);
     }
     tick();
+    pickPop(isQueue && room.status === 'waiting' && amIn && !(room.config.host_only && !isHost) && queue.length < 16 && !queue.some(it => it.picked_by === me.id));
     netOk();
   } catch (e) { netFail(e); }
+}
+// 내가 올린 곡이 없을 때(대기열이 비었을 때 포함) 곡 고르기 팝업을 한 번 띄운다. 곡을 올리면 다시 준비됨
+function pickPop(need) {
+  const old = document.getElementById('pkpop');
+  if (!need) { window._pkShown = false; if (old) old.remove(); return; }
+  if (window._pkShown || old || document.querySelector('.sfmodal')) return; window._pkShown = true;
+  const d = document.createElement('div'); d.id = 'pkpop'; d.style.cssText = 'position:fixed;inset:0;z-index:1500;background:rgba(5,8,18,.72);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML = `<div class="card" style="max-width:420px;width:100%;text-align:center"><div style="font-size:34px">🎵</div><h3 style="margin:6px 0">${esc(T('곡을 골라 주세요'))}</h3><p class="mute" style="margin:0 0 14px">${esc(T('내가 올린 곡이 아직 없어요. 곡을 골라 대기열에 올려 주세요.'))}</p><button id="pp-rnd" class="btn-block">🎲 ${esc(T('랜덤 선곡'))}</button><button id="pp-q" class="ghost btn-block" style="margin-top:8px">🔍 ${esc(T('곡 검색'))}</button><button id="pp-x" class="ghost btn-block" style="margin-top:8px">${esc(T('나중에'))}</button></div>`;
+  document.body.appendChild(d);
+  const go = f => { d.remove(); setTimeout(f, 50); };
+  d.querySelector('#pp-x').onclick = () => d.remove();
+  d.querySelector('#pp-rnd').onclick = () => go(() => { const b = document.getElementById('qrnd'); if (b) b.click(); });
+  d.querySelector('#pp-q').onclick = () => go(() => { const i = document.getElementById('q'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus(); } });
 }
 function tick() { { const f = document.querySelector('[data-dl]'); document.title = f && roomId ? '⏱ ' + fmtLeft(new Date(f.dataset.dl) - Date.now()) + ' · SRCUP' : T('SRCUP 사설방'); } document.querySelectorAll('[data-dl]').forEach(L => { const ms = new Date(L.dataset.dl) - Date.now(); L.textContent = fmtLeft(ms); const bar = L.closest('.timerbar'); if (bar) bar.classList.toggle('warn', ms > 0 && ms < 60000); }); }
 
