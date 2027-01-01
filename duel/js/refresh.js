@@ -100,7 +100,7 @@ async function refreshRoom() {
     else if (room.status === 'waiting' && preview && !allReady) g = [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))];
     else if (room.status === 'waiting' && preview) g = isHost ? [T('곡이 정해졌어요'), (room.mode === 'random' ? T('곡이 마음에 안 들면 전원이 리롤에 찬성해야 바뀝니다. ') : T('다른 곡으로 바꾸려면 아래에서 다시 고르세요. ')) + T('준비되면 "경기 시작"을 누르세요.')] : [T('곡이 정해졌어요'), T('방장이 시작하면 타이머가 시작됩니다.') + (room.mode === 'random' ? T(' 곡이 마음에 안 들면 리롤에 찬성하세요.') : '')];
     else if (room.status === 'waiting' && room.mode === 'pick') g = players.length === 2 ? (isHost ? [T('준비됐습니다'), T('아래 "선곡 시작" 버튼을 누르면 각자 곡을 고릅니다. 설정을 바꾸려면 지금 바꾸세요.')] : [T('방장이 시작하기를 기다려요'), T('방장이 선곡을 시작하면 곡을 고를 수 있어요.')]) : [T('듀얼은 2명이 필요해요'), T('3명 이상이면 일반 모드나 랜덤 선곡으로 바꿔 주세요.')];
-    else if (room.status === 'waiting' && isQueue) g = !queue.length ? [T('대기열이 비어 있어요'), T('아래에서 곡을 검색해 대기열에 예약해 주세요.')] : !allReady ? [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))] : (isHost ? [T('모두 준비했어요'), T('"경기 시작"을 누르면 다음 곡이 시작됩니다.')] : [T('모두 준비했어요'), T('방장이 시작하기를 기다려요.')]);
+    else if (room.status === 'waiting' && isQueue) g = !queue.length ? [T('대기열이 비어 있어요'), ''] : !allReady ? [T('준비를 기다리는 중'), isHost ? T('모든 참가자가 "준비"를 누르면 시작할 수 있어요.') : (iReady ? T('다른 참가자를 기다려요.') : T('아래 "준비" 버튼을 눌러 주세요.'))] : (isHost ? [T('모두 준비했어요'), T('"경기 시작"을 누르면 다음 곡이 시작됩니다.')] : [T('모두 준비했어요'), T('방장이 시작하기를 기다려요.')]);
     else if (room.status === 'waiting' && isFree) g = isHost ? [rounds.length ? T('다음 곡을 골라 주세요') : T('곡을 골라 주세요'), T('아래에서 곡 이름을 검색해 난이도를 누르면 정해집니다.') + (rounds.length ? T(' 그만하려면 "경기 종료"를 누르세요.') : '')] : [T('방장이 곡을 고르는 중입니다'), T('잠시만 기다려 주세요.')];
     else if (room.status === 'waiting') g = isHost ? [T('준비됐습니다'), T('왼쪽 아래 "곡 뽑기" 버튼을 누르면 곡이 먼저 정해집니다. 리롤을 거친 뒤 "경기 시작"을 누르면 시간이 흐릅니다.')] : [T('방장이 곡을 뽑기를 기다려요'), T('곡이 정해지면 여기에 보여요.')];
     else if (room.status === 'picking') g = amIn && !picked.includes(me.id) ? [T('곡을 골라 주세요'), T('이름을 검색해서 곡과 난이도를 선택하세요. 시간 안에 못 고르면 패배입니다.')] : [T('상대가 고르는 중입니다'), T('두 사람이 모두 고르면 곡이 동시에 공개됩니다.')];
@@ -312,7 +312,6 @@ async function refreshRoom() {
     { const rk = present.map(p => p.profile_id + p.status).join(',') + room.status; if (rk !== window._rk) { window._rk = rk; dsync(); } }
     const evOpen = !!(document.getElementById('evlog') && document.getElementById('evlog').open);
     h += `<details class="evlog card" id="evlog" ${evOpen ? 'open' : ''}><summary>진행 기록 보기</summary><div class="mute" style="margin-top:6px">` + ev.data.map(e => `${new Date(e.created_at).toLocaleTimeString(window.SRI ? SRI.loc : 'ko-KR')} ${esc(evText(e, pname))}`).join('<br>') + '</div></details>';
-    if (room.status === 'waiting' || room.status === 'playing') h += `<p class="mute" style="text-align:center;font-size:12px">${esc(T('1시간 동안 아무 조작이 없으면 방이 자동으로 닫혀요.'))}</p>`;
     h = h.replace('<!--PICKTOP-->', pickTop || ''); h += pendHtml(); if (cardPopTarget) h += cardPopTarget;
     const busy = Date.now() < pickHold || [...document.querySelectorAll('input[type=file]')].some(i => i.files.length) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
     if ($app.dataset.sig !== h && !busy) {
