@@ -1071,7 +1071,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://ejfdohqpytqadocbkorg.supabase.co" crossorigin>
 <link rel="stylesheet" href="hub/tokens.css?v=20261225i">
-<link rel="stylesheet" href="rd-theme.css?v=20261229a">
+<link rel="stylesheet" href="rd-theme.css?v=20270101b">
 </head>
 <body>
 
@@ -1235,7 +1235,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
   <button class="drum-btn" id="drumBtn" aria-label="랜덤 선곡 뽑기">
     <span class="drum-btn-label" id="drumBtnLabel">뽑기</span>
   </button>
-  <div class="drum-hint" id="drumHint">버튼을 눌러 곡을 뽑아보세요.</div>
+  <div class="drum-hint" id="drumHint"></div>
 
   <div class="result-wrap">
     <div class="result-empty" id="resultEmpty">아직 뽑은 곡이 없습니다.</div>
@@ -1308,7 +1308,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
 <script src="duel/config.js?v=20261231k"></script>
 <script src="duel/js/ocr.js?v=20261225l"></script>
 <script src="duel/js/grades.js"></script>
-<script src="drill.js?v=20261231d" charset="utf-8"></script>
+<script src="drill.js?v=20270101a" charset="utf-8"></script>
 <script>
 (function () {
   'use strict';
@@ -1409,7 +1409,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       aria_drum_btn: '랜덤 선곡 뽑기',
       drum_btn_label: '뽑기',
       drum_btn_rolling: '두구두구',
-      drum_hint_default: '버튼을 눌러 곡을 뽑아보세요.',
+      drum_hint_default: '',
       drum_hint_picking: '곡을 고르는 중...',
       drum_hint_pool_done: '모든 곡을 다 뽑았습니다. 다시 누르면 처음부터 다시 섞습니다.',
       drum_hint_reset: '중복 방지 목록을 초기화했습니다.',
@@ -1546,7 +1546,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       aria_drum_btn: 'Draw a random song',
       drum_btn_label: 'Draw',
       drum_btn_rolling: 'Rolling',
-      drum_hint_default: 'Press the button to draw a song.',
+      drum_hint_default: '',
       drum_hint_picking: 'Picking a song...',
       drum_hint_pool_done: 'All songs have been drawn. Press again to reshuffle from the start.',
       drum_hint_reset: 'The no-repeat list has been reset.',
@@ -1683,7 +1683,7 @@ button,select,.filter-cat-btn,.drum-btn{touch-action:manipulation;-webkit-tap-hi
       aria_drum_btn: 'ランダム選曲を引く',
       drum_btn_label: '抽選',
       drum_btn_rolling: 'ドドドド',
-      drum_hint_default: 'ボタンを押して曲を引いてみましょう。',
+      drum_hint_default: '',
       drum_hint_picking: '曲を選んでいます...',
       drum_hint_pool_done: 'すべての曲を引きました。もう一度押すと最初からシャッフルします。',
       drum_hint_reset: '重複防止リストをリセットしました。',

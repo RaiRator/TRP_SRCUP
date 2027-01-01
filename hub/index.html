@@ -230,6 +230,20 @@ main.mob .lc{width:1em;height:1em;flex:none}
 .tile .go{display:grid;place-items:center;color:#8f99b8}.tile .go .lc{width:20px;height:20px}
 .tile b{font-size:16px}
 </style><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#12141a"><link rel="stylesheet" href="./tokens.css?v=20261229e">
+<style id="minimal">
+/* 미니멀 정리: 모바일에서 한눈에 보이도록 통계는 한 줄, 가이드는 제목만, 중복 타일 제거 */
+#mlive{display:grid!important;grid-template-columns:repeat(4,1fr);gap:0;padding:10px 4px}
+#mlive>div{padding:4px 6px;border:0!important;text-align:center}
+#mlive b{font-size:20px}#mlive span{font-size:11px;display:block;margin-top:2px}
+#mlive [data-c=members],#mlive #mRoom+*{}
+#mlive s,#mlive small,#mlive em{display:none}
+.guide{padding:10px 14px}.guide .gs span{display:none}.gs{padding:8px 4px}.gs b{font-size:14px}
+#t-rank{display:none}
+#logo svg,#logo img,#logo canvas{max-height:96px;width:auto;margin:0 auto;display:block}
+.sub{font-size:13px}
+.mh{margin-top:14px}
+.sub{margin-bottom:10px}
+</style>
 </head><body><div class="pcx" id="pcx">
 <header class="px-top"><a id="px-logo" href="./"></a>
  <nav class="px-nav"><a id="pn-random">랜덤 선곡</a><a id="pn-duel">대전</a><a id="pn-board">순위</a><a id="pn-songs">곡 열람</a></nav>

@@ -18,7 +18,7 @@
     ko: {
       mode: '기록 도전', mode_sub: '곡을 뽑으면 목표가 나오고 타이머가 시작돼요. 플레이하고 결과를 제출하면 내 프로필에서 체급을 확인할 수 있어요',
       timer: '제한 시간', m6: '6분', m12: '12분 (기본)',
-      login: '로그인해야 기록이 스탯에 반영돼요', login_link: 'SR컵 사설방에서 로그인', logged: '로그인됨 · 기록 가능', mine: '내 기록',
+      login: '기록하려면 로그인이 필요해요', login_link: '로그인', logged: '로그인됨 · 기록 가능', mine: '내 기록',
       need_unit: '기록 도전을 하려면 위에서 "내 단위"를 먼저 골라주세요.',
       running: '도전 중', time_over: '시간 종료! 지금 결과를 제출하세요', late: '제출 가능 시간이 지났어요. 이번 도전은 기록되지 않아요.',
       left: '제출 마감까지', song: '곡', goal: '목표', goal_clear: '완주(클리어)', goal_normal: function (m, b) { return '가 ' + m + '개 이내 · 불가 ' + b + '개 이내'; },
@@ -36,7 +36,7 @@
     en: {
       mode: 'Record challenge', mode_sub: 'Draw a song, get a goal and a timer. Play, submit your result, and check your rank on your profile',
       timer: 'Time limit', m6: '6 min', m12: '12 min (default)',
-      login: 'Log in to record your results', login_link: 'Log in at the SR Cup room', logged: 'Logged in · recording on', mine: 'My records',
+      login: 'Log in to record results', login_link: 'Log in', logged: 'Logged in · recording on', mine: 'My records',
       need_unit: 'Choose "My rank" above first to use goal mode.',
       running: 'In progress', time_over: 'Time is up! Submit your result now', late: 'The submission window has passed. This run will not be recorded.',
       left: 'Submission closes in', song: 'Song', goal: 'Goal', goal_clear: 'Clear the song', goal_normal: function (m, b) { return 'Within ' + m + ' Good · ' + b + ' Bad'; },
@@ -54,7 +54,7 @@
     ja: {
       mode: '記録チャレンジ', mode_sub: '曲を引くと目標が出てタイマーが始まります。プレイして結果を提出すると、マイプロフィールで階級を確認できます',
       timer: '制限時間', m6: '6分', m12: '12分 (基本)',
-      login: 'ログインすると結果が記録されます', login_link: 'SR杯ルームでログイン', logged: 'ログイン中 · 記録できます', mine: 'マイ記録',
+      login: '記録するにはログインが必要です', login_link: 'ログイン', logged: 'ログイン中 · 記録できます', mine: 'マイ記録',
       need_unit: '目標モードを使うには、先に「自分の段位」を選んでください。',
       running: '挑戦中', time_over: '時間終了！結果を提出してください', late: '提出可能時間が過ぎました。今回は記録されません。',
       left: '提出締切まで', song: '曲', goal: '目標', goal_clear: 'クリア', goal_normal: function (m, b) { return '可 ' + m + ' 個以内 · 不可 ' + b + ' 個以内'; },
@@ -155,7 +155,7 @@
     $('drM6').classList.toggle('on', timerMin === 6); $('drM12').classList.toggle('on', timerMin === 12);
     $('drMine').textContent = T('mine'); $('drMine').style.display = user ? '' : 'none';
     authEl.className = 'dr-auth' + (user ? ' ok' : '');
-    authEl.innerHTML = user ? esc(T('logged')) : esc(T('login')) + ' · <a href="duel/">' + esc(T('login_link')) + '</a>';
+    authEl.innerHTML = user ? '' : esc(T('login')) + ' · <a href="duel/">' + esc(T('login_link')) + '</a>';
     if (!sb) authEl.textContent = '';
   }
   modeEl.checked = lsGet(LS_MODE) !== '0';   // 기본 켜짐: 기록 도전이 메인
