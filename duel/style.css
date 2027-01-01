@@ -567,3 +567,4 @@ body.sub .card.pbox{background:none;border:0;box-shadow:none;padding:0;margin:8p
 /* ── 미니멀 정리 (2027-01-01) ── */
 .hello>.mute:not([style]){display:none}
 .devtag{display:none!important}
+.pkfold{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;margin-bottom:8px;border-radius:12px;border:1px solid #2f3856;background:rgba(80,110,220,.12);color:var(--text,#e8ecf8);font-size:14px;text-align:left}.pkfold span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkfold b{flex:none;color:#8fb0ff;font-size:13px}.pkbar[hidden]{display:none}

@@ -111,7 +111,7 @@ function wire(room, sl) {
     if (!window.PK) {
       let pl = null; try { pl = JSON.parse(localStorage.getItem('duelPickPlat')); } catch (_) {}
       const rf = room.config && room.config.filter && room.config.filter.plat;
-      window.PK = { plat: new Set(Array.isArray(rf) && rf.length ? rf : Array.isArray(pl) ? pl : ['NAC']), lv: 0, diff: 'any', view: 'search', sc: 0 };
+      window.PK = { plat: new Set(Array.isArray(rf) && rf.length ? rf : Array.isArray(pl) ? pl : ['NAC']), lv: 0, diff: 'any', view: 'search', sc: 0, fo: (() => { try { return localStorage.getItem('duelFoShut') !== '1'; } catch (_) { return true; } })() };
     }
     const PK = window.PK, box = q('#pk'), isRk = () => PK.view === 'rank';
     // 방의 곡 조건(서버 patch88과 같은 규칙): 난이도 풀·레벨·서열등급·카테고리·수록 환경
@@ -147,10 +147,12 @@ function wire(room, sl) {
         body = res.length ? res.slice(0, 40).map(row).join('') + (res.length > 40 ? `<p class="mute">${esc(T('{0}곡 중 40곡만 보여요. 더 검색해 보세요.', res.length))}</p>` : '') : `<p class="mute">${esc(T('이 조건에 맞는 곡이 없어요.'))}${PK.plat.size ? ' ' + esc(T('(수록 환경 필터가 켜져 있어요)')) : ''}</p>`;
       } else body = '';
       box.className = 'sheet';
-      box.innerHTML = `<div class="pkbar"><div class="pkrow"><span class="pkl">${esc(T('수록 환경'))}</span>${PLAT.map(([k, n]) => ch('plat', k, PK.plat.has(k), T(n))).join('')}</div>
+      const sumT = [...PK.plat].map(k => T((PLAT.find(x => x[0] === k) || [k, k])[1]).replace(/ \(.*\)/, '')).join('·') + ' · ' + (isRk() ? T('서열표') : PK.diff === 'any' ? T('전체') : T(PK.diff === 'ura' ? '우라' : '오니')) + ' · ' + (PK.lv ? '★' + PK.lv : T('전체') + '★');
+      box.innerHTML = `<button type="button" class="pkfold" data-fold="1"><span>🎛 ${esc(T('필터'))} · ${esc(sumT)}</span><b>${esc(PK.fo ? T('접기') + ' ⌃' : T('변경') + ' ⌄')}</b></button><div class="pkbar"${PK.fo ? '' : ' hidden'}><div class="pkrow"><span class="pkl">${esc(T('수록 환경'))}</span>${PLAT.map(([k, n]) => ch('plat', k, PK.plat.has(k), T(n))).join('')}</div>
         <div class="pkrow"><span class="pkl">${esc(T('보기'))}</span>${ch('view', 'search', !isRk(), T('검색'))}${ch('view', 'rank', isRk(), T('서열표'))}</div>
         <div class="pkrow"><span class="pkl">${esc(T('난이도'))}</span>${ch('diff', 'any', PK.diff === 'any', T('전체'))}${ch('diff', 'oni', PK.diff === 'oni', T('오니'))}${ch('diff', 'ura', PK.diff === 'ura', T('우라'))}</div>
         <div class="pkrow"><span class="pkl">${esc(T('레벨'))}</span>${isRk() ? '' : ch('lv', 0, !PK.lv, T('전체'))}${lvs.map(n => ch('lv', n, PK.lv === n, '★' + n)).join('')}</div></div><div class="pkbody">${body}</div>`;
+      const fb = box.querySelector('[data-fold]'); if (fb) fb.onclick = () => { PK.fo = !PK.fo; draw(); };
       const bd = box.querySelector('.pkbody'); if (bd) { bd.scrollTop = PK.sc || 0; bd.onscroll = () => { PK.sc = bd.scrollTop; }; }
       box.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => {
         const k = b.dataset.pc, v = b.dataset.v; PK.sc = 0;
@@ -159,7 +161,7 @@ function wire(room, sl) {
         else if (k === 'diff') PK.diff = v; else if (k === 'lv') PK.lv = Number(v);
         draw();
       });
-      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!isRk()) qi.value = ''; draw(); rpc(room.mode === 'queue' ? 'queue_add' : room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }); });
+      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!isRk()) qi.value = ''; if (PK.fo) { PK.fo = false; try { localStorage.setItem('duelFoShut', '1'); } catch (_) {} } draw(); rpc(room.mode === 'queue' ? 'queue_add' : room.mode === 'free' ? 'set_song' : 'pick_song', { p_room: roomId, p_song: Number(b.dataset.pk), p_diff: b.dataset.d }); });
     };
     qi.oninput = () => { if (isRk() && qi.value.trim()) PK.view = 'search'; PK.sc = 0; draw(); }; draw();
 
