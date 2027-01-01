@@ -149,7 +149,7 @@ async function refreshRoom() {
         cells += `<div class="pslotw"><button class="pslot ${canMove ? 'canmv' : ''}" data-slot="${n}" ${canMove ? '' : 'disabled'}><span class="pseat"><i class="sn">${n}</i></span><b>+</b><span class="pel">${esc(T('빈 자리'))}${PM === 'w' && canMove ? ' ' + esc(T('(클릭하여 입장)')) : ''}</span></button></div>`;
       }
       const closedRow = '';
-      const slotHelp = room.status === 'waiting' ? (canMove ? `<div class="mute" style="margin-top:8px;font-size:12px">${esc(T('카드를 누르면 메뉴가 열리고, 빈 자리를 누르면 옮겨요.'))}</div>` : '') : '';
+      const slotHelp = room.status === 'waiting' ? '' : '';
       h += `<div class="card pbox"><b>참가자</b> <span class="mute">${players.length} / ${cap}명</span><div class="pscroll"><div class="pgrid pg-${PM}">${cells}</div></div>${closedRow}${slotHelp}`
         + (() => { const bt = []; if (isHost && me.role === 'admin' && room.status === 'waiting') bt.push(`<button id="dadd" class="ghost mini">🤖 ${T('더미 추가')}</button>`); return bt.length ? `<div class="minirow">${bt.join('')}</div>` : ''; })() + '</div>'
         + (specs.length ? `<div class="card"><b>관전</b> <span class="mute">${specs.length}명</span><div style="margin-top:6px;line-height:2">${specs.map(p => `<span class="chip status">${esc(p.profiles?.display_name)}${p.profile_id === me.id ? ' (나)' : ''}</span>${isHost && p.profile_id !== me.id ? `<button class="ghost" data-kick="${p.profile_id}" style="min-height:28px;padding:0 8px;font-size:12px;margin:0 8px 0 2px">내보내기</button>` : ''}`).join(' ')}</div></div>` : '');

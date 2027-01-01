@@ -563,3 +563,7 @@ body.sub .card.pbox{background:none;border:0;box-shadow:none;padding:0;margin:8p
 #drawfx .song-title-jp,#drawfx .song-title-kr,#drawfx.done .song-title-jp,#drawfx.done .song-title-kr,#drawfx:not(.done) .song-title-jp,#drawfx:not(.done) .song-title-kr{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 /* 결과 제출 바로가기: 흔들림 없이 가운데 고정 */
 #subbar{left:12px;right:12px;transform:none;margin:0 auto;width:fit-content;animation:none;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+
+/* ── 미니멀 정리 (2027-01-01) ── */
+.hello>.mute:not([style]){display:none}
+.devtag{display:none!important}

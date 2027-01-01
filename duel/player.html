@@ -271,7 +271,7 @@ function showPlayer() {
   $ttl.textContent = who.name; $app.className = ''; document.querySelector('main').style.maxWidth = '960px';
   const hasData = st.now.songs > 0;
   $app.innerHTML = headCard() + cmpCard() + (hasData ? `<div class="cols"><div>${abilityCard()}${trendCard()}</div><div>${recCard()}</div></div>` : `<p class="mt" style="text-align:center">${esc(T('아직 기록이 없어요.'))}</p>`)
-    + `<p class="pnote">${esc(T('공개되는 정보만 보여요. 제출한 사진과 상세 기록은 공개되지 않아요.'))}</p>`;
+    + '';
   $app.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { recAx = b.dataset.ra; recAll = false; $app.querySelectorAll('[data-ra]').forEach(x => x.classList.toggle('on', x === b)); loadRec(); });
   if (hasData) loadRec();
 }
@@ -322,9 +322,9 @@ async function loadTab(k, box) {
       return `<button class="lr${t}${mine}" data-id="${esc(x.id)}"><span class="k">${x.rank}</span>${chgHtml(x.chg, r.has_prev)}<span class="p">${rowAv(x)}<span class="tx"><b>${esc(x.name)}</b><small>${gl(x.label)} ${lbAcc(x.acc)} · ${x.songs}${esc(T('곡'))}</small></span></span><span class="n key">${fmtN(x.score)}</span>${a3}<span class="n x">${lbAcc(x.acc)}</span><span class="n x">${x.songs}</span></button>`;
     }).join('');
     const myPg = r.me ? Math.ceil(r.me / r.size) : 0;
-    const tool = `<div class="lbtool"><span class="mt">${fmtN(r.total)}${esc(T('명'))} · ${pg}/${last}</span>${r.me ? `<button id="gome">${esc(T('내 순위'))} #${r.me}</button>` : ''}</div>`;
+    const tool = `<div class="lbtool"><span class="mt">${last > 1 ? fmtN(r.total) + esc(T('명')) + ' · ' + pg + '/' + last : ''}</span>${r.me ? `<button id="gome">${esc(T('내 순위'))} #${r.me}</button>` : ''}</div>`;
     box.innerHTML = scopeBar() + tool + pager(pg, last, k) + `<div class="lbw">${hdr}${body}</div>` + pager(pg, last, k)
-      + `<p class="mt" style="margin-top:6px">${esc(T(isRank ? '랭크 매치 배치를 마친 사람만 올라가요. ▲▼는 어제 대비 순위 변동이에요.' : '승인된 기록이 5곡 이상인 사람만 올라가요. 10분마다 갱신되고, ▲▼는 어제 대비 순위 변동이에요.'))}</p>`;
+      ;
     box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { lbPg[k] = Number(b.dataset.pg); loadTab(k, box); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     const g = box.querySelector('#gome'); if (g) g.onclick = () => { lbPg[k] = myPg; loadTab(k, box); };
     bindRows(box, '.lr'); bindScope(box, k);

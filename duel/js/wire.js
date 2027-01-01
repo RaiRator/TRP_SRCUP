@@ -145,7 +145,7 @@ function wire(room, sl) {
       } else if (term) {
         const res = all.filter(s => (s.title || '').toLowerCase().includes(term) || (SRI_KO && (s.title_ko || '').toLowerCase().includes(term)) || (SRI_LANG() === 'en' && (s.title_en || '').toLowerCase().includes(term)) || (!SRI_KO && (s.title_ko || '').toLowerCase().includes(term))).filter(s => btns(s));
         body = res.length ? res.slice(0, 40).map(row).join('') + (res.length > 40 ? `<p class="mute">${esc(T('{0}곡 중 40곡만 보여요. 더 검색해 보세요.', res.length))}</p>` : '') : `<p class="mute">${esc(T('이 조건에 맞는 곡이 없어요.'))}${PK.plat.size ? ' ' + esc(T('(수록 환경 필터가 켜져 있어요)')) : ''}</p>`;
-      } else body = `<p class="mute">${esc(T('곡 이름을 검색하거나 서열표로 골라 보세요.'))}</p>`;
+      } else body = '';
       box.className = 'sheet';
       box.innerHTML = `<div class="pkbar"><div class="pkrow"><span class="pkl">${esc(T('수록 환경'))}</span>${PLAT.map(([k, n]) => ch('plat', k, PK.plat.has(k), T(n))).join('')}</div>
         <div class="pkrow"><span class="pkl">${esc(T('보기'))}</span>${ch('view', 'search', !isRk(), T('검색'))}${ch('view', 'rank', isRk(), T('서열표'))}</div>
